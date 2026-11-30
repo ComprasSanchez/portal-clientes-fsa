@@ -17,7 +17,17 @@ export type ContenidoAdmin =
   | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number; condiciones: string | null }
   | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null }
   | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana: string | null }
-  | { tipo: "PREMIO"; stockTotal: number; queSeGana: string | null };
+  | { tipo: "RASPADITA"; premios: PremioAdmin[] };
+
+/** Premio de la raspadita: puntos o un regalo, con su stock y su chance en %. */
+export type PremioAdmin = {
+  id: string;
+  tipo: "PUNTOS" | "REGALO";
+  puntos: number | null;
+  queSeGana: string | null;
+  stock: number;
+  probabilidad: number;
+};
 
 export type ContenidoDe<T extends CalendarioTipoDia> = Extract<ContenidoAdmin, { tipo: T }>;
 
@@ -29,6 +39,8 @@ export type DiaAdmin = {
   contenido: ContenidoAdmin | null;
   /** Socios que ya lo abrieron. */
   aperturas: number;
+  /** Raspadita: cuántos salieron de cada premio (premioId → cantidad). */
+  salieron?: Record<string, number> | null;
   /** null = se puede editar. */
   bloqueo: BloqueoDia | null;
 };
@@ -47,7 +59,7 @@ export const TIPO_DIA_NOMBRE: Record<CalendarioTipoDia, string> = {
   DESCUENTO_GENERAL: "Descuento general",
   TRIVIA: "Trivia",
   SORTEO: "Sorteo",
-  PREMIO: "Regalo hasta agotar",
+  RASPADITA: "Raspadita",
 };
 
 export const TIPOS_DIA = Object.keys(TIPO_DIA_NOMBRE) as CalendarioTipoDia[];
@@ -71,9 +83,31 @@ export function resumenContenido(c: ContenidoAdmin): string {
     }
     case "SORTEO":
       return `${c.cantidadRegalos} ${c.cantidadRegalos === 1 ? "ganador" : "ganadores"} · ${c.queSeGana ?? "regalo sorpresa"}`;
-    case "PREMIO":
-      return `${c.stockTotal} ${c.stockTotal === 1 ? "regalo" : "regalos"} · ${c.queSeGana ?? "regalo sorpresa"}`;
+    case "RASPADITA": {
+      const n = c.premios.length;
+      return `${n} ${n === 1 ? "premio" : "premios"} · ${formatoPorcentaje(chanceTotal(c.premios))} de ganar`;
+    }
   }
+}
+
+/** Nombre corto de un premio: "500 puntos" o el regalo. */
+export const nombrePremio = (p: Pick<PremioAdmin, "tipo" | "puntos" | "queSeGana">) =>
+  p.tipo === "PUNTOS" ? `${p.puntos ?? "X"} puntos` : p.queSeGana || "Regalo";
+
+/** Suma de las chances en % (lo que falta para 100 es "seguí participando"). */
+export const chanceTotal = (premios: Pick<PremioAdmin, "probabilidad">[]) =>
+  Math.round(premios.reduce((s, p) => s + (Number.isFinite(p.probabilidad) ? p.probabilidad : 0), 0) * 100) / 100;
+
+/** "12,5%" */
+export const formatoPorcentaje = (n: number) =>
+  `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(n)}%`;
+
+/** Chance en % desde el texto ("12,5" o "12.5"): de 0,01 a 100 con hasta 2 decimales, o null. */
+export function porcentajeEntre(texto: string): number | null {
+  const limpio = texto.trim().replace(",", ".");
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(limpio)) return null;
+  const n = Number(limpio);
+  return n > 0 && n <= 100 ? n : null;
 }
 
 /** Número entero dentro del rango, o null. */

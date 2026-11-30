@@ -16,16 +16,27 @@ type CalendarioReveladoProps = {
   /** Primera vez: puertas, fichas que caen y textos escalonados. Si ya la abrió, va directo. */
   animado: boolean;
   esHoy: boolean;
-  /** Algo más debajo del texto (ej. las preguntas de la trivia). */
+  /** Algo más debajo del texto (ej. las preguntas de la trivia o la raspadita). */
   extra?: ReactNode;
+  /** Lo de abajo va en un recuadro punteado (raspadita). */
+  extraEnMarco?: boolean;
   onCerrar: () => void;
   onVerBases: () => void;
 };
 
 /** La sorpresa del día a pantalla completa (en la compu, tarjeta centrada). */
-export default function CalendarioRevelado({ dia, textos, animado, esHoy, extra, onCerrar, onVerBases }: CalendarioReveladoProps) {
+export default function CalendarioRevelado({
+  dia,
+  textos,
+  animado,
+  esHoy,
+  extra,
+  extraEnMarco = false,
+  onCerrar,
+  onVerBases,
+}: CalendarioReveladoProps) {
   const [cerrando, setCerrando] = useState(false);
-  const sorpresa = esHoy ? "Tu sorpresa de hoy" : `Tu sorpresa del ${fechaLegible(dia.dia)}`;
+  const sorpresa = textos.kicker ?? (esHoy ? "Tu sorpresa de hoy" : `Tu sorpresa del ${fechaLegible(dia.dia)}`);
 
   useEffect(() => {
     if (!cerrando) return;
@@ -67,7 +78,7 @@ export default function CalendarioRevelado({ dia, textos, animado, esHoy, extra,
               <b>{textos.recuadro.valor}</b>
             </div>
           )}
-          {extra && <div className={styles.extra}>{extra}</div>}
+          {extra && <div className={`${styles.extra} ${extraEnMarco ? styles.marco : ""}`}>{extra}</div>}
 
           <div className={styles.acciones}>
             <PortalButton variant="claro" onClick={() => setCerrando(true)}>

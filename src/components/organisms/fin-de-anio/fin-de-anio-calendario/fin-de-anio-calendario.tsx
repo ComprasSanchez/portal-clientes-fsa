@@ -1,16 +1,20 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Alert from "@/components/atoms/alert/alert";
 import PortalButton from "@/components/atoms/button/button";
 import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
 import QrScanner from "@/components/molecules/evento-stands/qr-scanner/qr-scanner";
-import ListaRegalos from "@/components/molecules/fin-de-anio/lista-regalos/lista-regalos";
 import CalendarioCartel from "@/components/molecules/fin-de-anio/calendario-cartel/calendario-cartel";
 import CalendarioDia from "@/components/molecules/fin-de-anio/calendario-dia/calendario-dia";
 import CalendarioRegalo from "@/components/molecules/fin-de-anio/calendario-regalo/calendario-regalo";
 import CalendarioSkeleton from "@/components/molecules/fin-de-anio/calendario-skeleton/calendario-skeleton";
+import Raspadita from "@/components/molecules/fin-de-anio/raspadita/raspadita";
+import RaspaditaCarta from "@/components/molecules/fin-de-anio/raspadita-carta/raspadita-carta";
+import RaspaditaRetiro from "@/components/molecules/fin-de-anio/raspadita-retiro/raspadita-retiro";
 import RegalosPendientes from "@/components/molecules/fin-de-anio/regalos-pendientes/regalos-pendientes";
+import RetiroComprobante from "@/components/molecules/fin-de-anio/retiro-comprobante/retiro-comprobante";
 import TriviaPreguntas from "@/components/molecules/fin-de-anio/trivia-preguntas/trivia-preguntas";
 import IdentityGate from "@/components/molecules/identity-gate/identity-gate";
 import CalendarioRevelado from "@/components/organisms/fin-de-anio/calendario-revelado/calendario-revelado";
@@ -19,6 +23,7 @@ import {
   BASES_CALENDARIO,
   CALENDARIO_DIAS,
   CALENDARIO_IMAGENES,
+  cartaDeRaspadita,
   casillaSinDatos,
   estadoCerrado,
   extraerCodigoRetiro,
@@ -26,21 +31,32 @@ import {
   fechaLegible,
   hoyArgentina,
   isModoPruebaCalendario,
+  RASPADITA,
   textosDeCasilla,
   type CalendarioDia as Dia,
 } from "@/lib/fin-de-anio";
 import { useIdentidad } from "@/lib/portal-identidad-context";
+import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalCalendario } from "@/lib/use-portal-calendario";
 import { usePrecargaImagenes } from "@/lib/use-precarga-imagenes";
-import type { CalendarioCasilla, CalendarioRegalo as RegaloDelSocio } from "@/types/portal-calendario";
+import { useRaspadas } from "@/lib/use-raspadas";
+import type { CalendarioCasilla, CalendarioRetiro } from "@/types/portal-calendario";
 import styles from "./fin-de-anio-calendario.module.scss";
 
 type Revelado = { dia: Dia; casilla: CalendarioCasilla; animado: boolean };
+
+const URL_VISTA = "/socios?view=fin-de-anio-calendario";
 
 /** Calendario de regalos de diciembre: cada casilla se abre solo en su día y una vez. */
 export default function FinDeAnioCalendario() {
   const identidad = useIdentidad();
   const cal = usePortalCalendario({ enabled: identidad.vinculada });
+  const { summary } = usePortalPerfilContext();
+  const { raspadas, marcar: marcarRaspada, olvidar: olvidarRaspadas } = useRaspadas();
+  const router = useRouter();
+  // El QR impreso abre /retiro/<codigo>, que redirige acá con ?retiro=<codigo>.
+  const codigoRetiro = useSearchParams().get("retiro");
+  const retiroProcesado = useRef(false);
   const imagenesListas = usePrecargaImagenes(CALENDARIO_IMAGENES);
   const { pushToast } = useGlobalToast();
 
@@ -50,7 +66,7 @@ export default function FinDeAnioCalendario() {
   const [escaneando, setEscaneando] = useState(false);
   const [retirando, setRetirando] = useState(false);
   // Lo que retiró recién: se muestra para que el personal sepa qué entregar.
-  const [retirados, setRetirados] = useState<RegaloDelSocio[] | null>(null);
+  const [retiro, setRetiro] = useState<CalendarioRetiro | null>(null);
   const [abriendo, setAbriendo] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
   const modoPrueba = isModoPruebaCalendario();
@@ -60,6 +76,9 @@ export default function FinDeAnioCalendario() {
   const casillaDe = (dia: Dia): CalendarioCasilla =>
     cal.calendario?.casillas.find((c) => c.fecha === fechaDelDia(dia.dia)) ?? casillaSinDatos(dia.dia, hoy);
   const avisar = (title: string, description: string) => pushToast({ variant: "info", title, description });
+  // Raspadita abierta que todavía no raspó en este navegador.
+  const sinRaspar = (casilla: CalendarioCasilla) =>
+    casilla.resultado?.tipo === "RASPADITA" && !raspadas.has(casilla.fecha);
 
   const abrirDia = async (dia: Dia) => {
     if (abriendo) return;
@@ -111,14 +130,13 @@ export default function FinDeAnioCalendario() {
     if (retirando) return;
     const codigo = extraerCodigoRetiro(texto);
     if (!codigo) {
-      avisar("Ese QR no es para retirar regalos", "Pedile al personal de la sucursal que te muestre su QR.");
+      avisar("Ese QR no es para retirar regalos", "Escaneá el QR del calendario que está en la sucursal.");
       return;
     }
     setRetirando(true);
     try {
-      const { retirados } = await cal.retirar(codigo);
+      setRetiro(await cal.retirar(codigo));
       setEscaneando(false);
-      setRetirados(retirados);
     } catch (e) {
       avisar("No pudimos registrar el retiro", e instanceof Error ? e.message : "Probá de nuevo.");
     } finally {
@@ -130,12 +148,76 @@ export default function FinDeAnioCalendario() {
     setReiniciando(true);
     try {
       await cal.reiniciar();
+      olvidarRaspadas();
       pushToast({ variant: "success", title: "Listo", description: "Todas las casillas quedaron cerradas otra vez." });
     } catch (e) {
       avisar("No se pudo reiniciar", e instanceof Error ? e.message : "Probá de nuevo.");
     } finally {
       setReiniciando(false);
     }
+  };
+
+  // Llegó desde el QR impreso: retira una sola vez y limpia la URL.
+  useEffect(() => {
+    if (!codigoRetiro || retiroProcesado.current || identidad.cargando || cal.isLoading) return;
+    retiroProcesado.current = true;
+    router.replace(URL_VISTA, { scroll: false });
+    if (!identidad.vinculada) setVerValidar(true);
+    else void leerQr(codigoRetiro);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega el código
+  }, [codigoRetiro, identidad.cargando, identidad.vinculada, cal.isLoading]);
+
+  // Debajo del texto: las preguntas de la trivia o la raspadita.
+  const extraDe = (casilla: CalendarioCasilla) => {
+    if (
+      casilla.contenido?.tipo === "TRIVIA" &&
+      !casilla.trivia?.respondida &&
+      (casilla.fecha === hoy || modoPrueba)
+    ) {
+      return (
+        <TriviaPreguntas
+          preguntas={casilla.contenido.preguntas}
+          onResponder={(respuestas) => responderTrivia(casilla.fecha, respuestas)}
+        />
+      );
+    }
+    if (casilla.resultado?.tipo !== "RASPADITA") return null;
+    const { premio } = casilla.resultado;
+    const carta = <RaspaditaCarta {...cartaDeRaspadita(premio, casilla.raspadita?.sinCuentaPuntos ?? false)} />;
+    if (sinRaspar(casilla)) {
+      return (
+        <Raspadita
+          capa={RASPADITA.capa}
+          bajada={RASPADITA.capaBajada}
+          pista={RASPADITA.pista}
+          onRevelada={() => marcarRaspada(casilla.fecha)}
+        >
+          {carta}
+        </Raspadita>
+      );
+    }
+    return (
+      <>
+        {carta}
+        {premio?.tipo === "REGALO" && (
+          <RaspaditaRetiro
+            pasos={RASPADITA.pasos}
+            textoBoton={RASPADITA.escanear}
+            aviso={
+              casilla.raspadita?.retiradoAt
+                ? { titulo: RASPADITA.entregado }
+                : casilla.raspadita?.vencido
+                  ? RASPADITA.vencido
+                  : null
+            }
+            onEscanear={() => {
+              setRevelado(null);
+              setEscaneando(true);
+            }}
+          />
+        )}
+      </>
+    );
   };
 
   if (!imagenesListas || (identidad.vinculada && cal.isLoading)) return <CalendarioSkeleton />;
@@ -176,7 +258,7 @@ export default function FinDeAnioCalendario() {
             <CalendarioRegalo
               key={dia.dia}
               dia={dia}
-              lineas={textosDeCasilla(casilla, dia.dia).lineas}
+              lineas={textosDeCasilla(casilla, dia.dia, !sinRaspar(casilla)).lineas}
               enGrilla
               esHoy={casilla.fecha === hoy}
               onClick={() => handleDia(dia)}
@@ -195,19 +277,11 @@ export default function FinDeAnioCalendario() {
       {revelado && (
         <CalendarioRevelado
           dia={revelado.dia}
-          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia)}
+          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia, !sinRaspar(revelado.casilla))}
           animado={revelado.animado}
           esHoy={revelado.casilla.fecha === hoy}
-          extra={
-            revelado.casilla.contenido?.tipo === "TRIVIA" &&
-            !revelado.casilla.trivia?.respondida &&
-            (revelado.casilla.fecha === hoy || modoPrueba) ? (
-              <TriviaPreguntas
-                preguntas={revelado.casilla.contenido.preguntas}
-                onResponder={(respuestas) => responderTrivia(revelado.casilla.fecha, respuestas)}
-              />
-            ) : null
-          }
+          extra={extraDe(revelado.casilla)}
+          extraEnMarco={revelado.casilla.resultado?.tipo === "RASPADITA"}
           onCerrar={cerrarRevelado}
           onVerBases={() => setVerBases(true)}
         />
@@ -219,27 +293,27 @@ export default function FinDeAnioCalendario() {
           onDetect={(texto) => void leerQr(texto)}
           onClose={() => setEscaneando(false)}
           paused={retirando}
-          hint="Apuntá al QR que te muestra el personal"
+          hint="Apuntá al QR del calendario de la sucursal"
         />
       </BottomSheet>
 
       <BottomSheet
-        open={retirados !== null}
-        onClose={() => setRetirados(null)}
+        open={retiro !== null}
+        onClose={() => setRetiro(null)}
         title="¡Listo! Mostrale esto al personal"
         footer={
-          <PortalButton tone="socios" onClick={() => setRetirados(null)}>
+          <PortalButton tone="socios" onClick={() => setRetiro(null)}>
             Entendido
           </PortalButton>
         }
       >
-        {retirados && (
-          <div className={styles.retiro}>
-            <p className={styles.retiroTexto}>
-              {retirados.length === 1 ? "Te tienen que entregar:" : `Te tienen que entregar ${retirados.length} regalos:`}
-            </p>
-            <ListaRegalos regalos={retirados} />
-          </div>
+        {retiro && (
+          <RetiroComprobante
+            regalos={retiro.retirados}
+            sucursal={retiro.sucursal}
+            nombre={summary.displayName === "Usuario" ? null : summary.displayName}
+            dni={summary.documentNumber || null}
+          />
         )}
       </BottomSheet>
 

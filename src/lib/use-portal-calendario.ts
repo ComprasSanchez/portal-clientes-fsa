@@ -73,8 +73,8 @@ export function usePortalCalendario({ enabled }: { enabled: boolean }) {
         {},
       );
       actualizarCasilla(casilla);
-      // El premio puede haber sumado un regalo para retirar.
-      if (casilla.resultado?.tipo === "PREMIO" && casilla.resultado.gano) void refresh();
+      // La raspadita puede haber sumado un regalo para retirar.
+      if (casilla.raspadita?.premio?.tipo === "REGALO") void refresh();
       return casilla;
     },
     [actualizarCasilla, refresh],
