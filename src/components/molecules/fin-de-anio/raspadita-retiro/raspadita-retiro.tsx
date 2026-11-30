@@ -4,14 +4,21 @@ type RaspaditaRetiroProps = {
   /** Pasos para retirar el premio. */
   pasos: readonly string[];
   textoBoton: string;
-  /** Texto cuando ya lo retiró ("✓ Premio entregado"); null = todavía no. */
-  entregado: string | null;
+  /** En lugar de los pasos (ya entregado o vencido); null = todavía se puede retirar. */
+  aviso: { titulo: string; detalle?: string } | null;
   onEscanear: () => void;
 };
 
-/** Debajo de la raspadita ganadora: cómo retirar el premio, o que ya se entregó. */
-export default function RaspaditaRetiro({ pasos, textoBoton, entregado, onEscanear }: RaspaditaRetiroProps) {
-  if (entregado) return <p className={styles.entregado}>{entregado}</p>;
+/** Debajo de la raspadita ganadora: cómo retirar el premio, o que ya se entregó o venció. */
+export default function RaspaditaRetiro({ pasos, textoBoton, aviso, onEscanear }: RaspaditaRetiroProps) {
+  if (aviso) {
+    return (
+      <div className={styles.aviso}>
+        <b>{aviso.titulo}</b>
+        {aviso.detalle && <span>{aviso.detalle}</span>}
+      </div>
+    );
+  }
   return (
     <div className={styles.retiro}>
       <ol className={styles.pasos}>

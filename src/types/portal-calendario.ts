@@ -55,6 +55,8 @@ export type CalendarioCasilla = {
     /** Regalo ya retirado: cuándo y dónde (null = pendiente). */
     retiradoAt?: string | null;
     sucursalRetiro?: string | null;
+    /** Regalo sin retirar de un día que ya pasó: se retiraba ese mismo día. */
+    vencido?: boolean;
   } | null;
   trivia: {
     respondida: boolean;

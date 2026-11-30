@@ -203,7 +203,13 @@ export default function FinDeAnioCalendario() {
           <RaspaditaRetiro
             pasos={RASPADITA.pasos}
             textoBoton={RASPADITA.escanear}
-            entregado={casilla.raspadita?.retiradoAt ? RASPADITA.entregado : null}
+            aviso={
+              casilla.raspadita?.retiradoAt
+                ? { titulo: RASPADITA.entregado }
+                : casilla.raspadita?.vencido
+                  ? RASPADITA.vencido
+                  : null
+            }
             onEscanear={() => {
               setRevelado(null);
               setEscaneando(true);

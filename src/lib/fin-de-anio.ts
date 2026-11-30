@@ -65,7 +65,7 @@ export const BASES_CALENDARIO = [
   "Cada día puede traer una trivia (si respondés bien, sumás puntos), un descuento, un sorteo o una raspadita que puede darte puntos o un regalo, hasta agotar los premios del día.",
   "Los puntos se suman a tu cuenta del programa de puntos. Si no estás adherido, adherite en tu sucursal.",
   "En los sorteos, el resultado se ve al día siguiente.",
-  "Los regalos se retiran en sucursal escaneando el QR de la sucursal desde el portal.",
+  "Los regalos se retiran en sucursal escaneando el QR de la sucursal desde el portal, el mismo día que los ganás. Pasado ese día, vencen.",
   "Descuentos válidos solo en sucursal, mostrando la pantalla en caja.",
 ];
 
@@ -208,7 +208,12 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
     };
   }
   if (r?.tipo === "RASPADITA") {
-    return textosDeRaspadita(r.premio, casilla.raspadita?.sinCuentaPuntos ?? false, raspada);
+    return textosDeRaspadita(
+      r.premio,
+      casilla.raspadita?.sinCuentaPuntos ?? false,
+      raspada,
+      casilla.raspadita?.vencido ?? false,
+    );
   }
   // Qué se sortea; sin cargar es sorpresa.
   const premio = (c?.tipo === "SORTEO" ? c.queSeGana : null) || null;
@@ -311,6 +316,10 @@ export const RASPADITA = {
   ],
   escanear: "Escanear QR",
   entregado: "✓ Premio entregado",
+  vencido: {
+    titulo: "Premio vencido",
+    detalle: "Se podía retirar solo el día que lo ganaste.",
+  },
 } as const;
 
 const ADHERITE = "Para sumar puntos, adherite al programa de puntos en tu sucursal.";
@@ -352,6 +361,7 @@ export function textosDeRaspadita(
   premio: CalendarioPremio | null,
   sinCuentaPuntos: boolean,
   raspada: boolean,
+  vencido = false,
 ): CalendarioTextos {
   const base = { kicker: RASPADITA.kicker, recuadro: null };
   if (!raspada) {
@@ -368,7 +378,7 @@ export function textosDeRaspadita(
     return {
       ...base,
       titulo: RASPADITA.regalo.titulo,
-      detalle: RASPADITA.regalo.detalle,
+      detalle: vencido ? RASPADITA.vencido.detalle : RASPADITA.regalo.detalle,
       lineas: [
         { texto: "¡Ganaste!", tamano: "l" },
         { texto: "producto sorpresa", tamano: "s" },
@@ -409,6 +419,7 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_TRIVIA_RESPUESTAS_INVALIDAS: "Respondé todas las preguntas.",
   CALENDARIO_QR_INVALIDO: "Ese QR no es para retirar regalos. Escaneá el QR del calendario que está en la sucursal.",
   CALENDARIO_SIN_REGALOS_PARA_RETIRAR: "No tenés regalos para retirar.",
+  CALENDARIO_REGALO_VENCIDO: "Ese regalo era para retirar el mismo día que lo ganaste y ya venció.",
   CALENDARIO_REINICIO_DESHABILITADO: "Reiniciar no está habilitado en este ambiente.",
   CALENDARIO_DIA_PASADO: "Ese día ya pasó y no se puede cambiar.",
   CALENDARIO_CONTENIDO_INVALIDO: "Revisá los datos del día: hay algo incompleto o fuera de rango.",
