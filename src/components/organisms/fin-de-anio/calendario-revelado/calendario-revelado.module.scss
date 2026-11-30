@@ -96,6 +96,15 @@
   margin-top: 18px;
 }
 
+// Recuadro punteado de la raspadita (como el diseño).
+.marco {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .acciones {
   display: flex;
   flex-direction: column;

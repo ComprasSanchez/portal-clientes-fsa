@@ -36,5 +36,16 @@ export function useRaspadas() {
     oyentes.forEach((o) => o());
   }, []);
 
-  return { raspadas, marcar };
+  // Solo pruebas: al reiniciar el calendario vuelven a quedar todas tapadas.
+  const olvidar = useCallback(() => {
+    memoria = "";
+    try {
+      localStorage.removeItem(CLAVE);
+    } catch {
+      // Sin almacenamiento: alcanza con la memoria.
+    }
+    oyentes.forEach((o) => o());
+  }, []);
+
+  return { raspadas, marcar, olvidar };
 }

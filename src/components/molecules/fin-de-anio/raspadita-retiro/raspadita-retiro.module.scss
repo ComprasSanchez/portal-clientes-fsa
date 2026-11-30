@@ -1,0 +1,31 @@
+.retiro {
+  width: 100%;
+}
+
+.pasos {
+  margin: 14px 0 0 20px;
+  padding: 0;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.boton {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #b13221;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entregado {
+  margin: 14px 0 0;
+  font-weight: 700;
+}

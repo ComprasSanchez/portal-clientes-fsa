@@ -3,7 +3,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import PortalButton from "@/components/atoms/button/button";
 import Nieve from "@/components/molecules/fin-de-anio/nieve/nieve";
-import Raspadita from "@/components/molecules/fin-de-anio/raspadita/raspadita";
 import ReveladoFichas from "@/components/molecules/fin-de-anio/revelado-fichas/revelado-fichas";
 import ReveladoPuertas from "@/components/molecules/fin-de-anio/revelado-puertas/revelado-puertas";
 import { fechaLegible, type CalendarioDia as Dia, type CalendarioTextos } from "@/lib/fin-de-anio";
@@ -17,10 +16,10 @@ type CalendarioReveladoProps = {
   /** Primera vez: puertas, fichas que caen y textos escalonados. Si ya la abrió, va directo. */
   animado: boolean;
   esHoy: boolean;
-  /** Algo más debajo del texto (ej. las preguntas de la trivia). */
+  /** Algo más debajo del texto (ej. las preguntas de la trivia o la raspadita). */
   extra?: ReactNode;
-  /** Raspadita sin raspar: el premio queda tapado hasta que lo raspe. */
-  onRaspada?: () => void;
+  /** Lo de abajo va en un recuadro punteado (raspadita). */
+  extraEnMarco?: boolean;
   onCerrar: () => void;
   onVerBases: () => void;
 };
@@ -32,24 +31,12 @@ export default function CalendarioRevelado({
   animado,
   esHoy,
   extra,
-  onRaspada,
+  extraEnMarco = false,
   onCerrar,
   onVerBases,
 }: CalendarioReveladoProps) {
   const [cerrando, setCerrando] = useState(false);
-  const sorpresa = esHoy ? "Tu sorpresa de hoy" : `Tu sorpresa del ${fechaLegible(dia.dia)}`;
-  const resultado = (
-    <>
-      <h2 className={styles.titulo}>{textos.titulo}</h2>
-      {textos.detalle && <p className={styles.detalle}>{textos.detalle}</p>}
-      {textos.recuadro && (
-        <div className={styles.recuadro}>
-          <span>{textos.recuadro.etiqueta}</span>
-          <b>{textos.recuadro.valor}</b>
-        </div>
-      )}
-    </>
-  );
+  const sorpresa = textos.kicker ?? (esHoy ? "Tu sorpresa de hoy" : `Tu sorpresa del ${fechaLegible(dia.dia)}`);
 
   useEffect(() => {
     if (!cerrando) return;
@@ -82,15 +69,16 @@ export default function CalendarioRevelado({
 
         <div className={styles.contenido}>
           <ReveladoFichas dia={dia.dia} animado={animado} />
-          <p className={styles.kicker}>
-            {onRaspada ? "¡Raspá y descubrí tu premio!" : animado ? sorpresa : `Ya abriste esta casilla · ${sorpresa}`}
-          </p>
-          {onRaspada ? (
-            <Raspadita onRevelada={onRaspada}>{resultado}</Raspadita>
-          ) : (
-            resultado
+          <p className={styles.kicker}>{animado ? sorpresa : `Ya abriste esta casilla · ${sorpresa}`}</p>
+          <h2 className={styles.titulo}>{textos.titulo}</h2>
+          {textos.detalle && <p className={styles.detalle}>{textos.detalle}</p>}
+          {textos.recuadro && (
+            <div className={styles.recuadro}>
+              <span>{textos.recuadro.etiqueta}</span>
+              <b>{textos.recuadro.valor}</b>
+            </div>
           )}
-          {extra && <div className={styles.extra}>{extra}</div>}
+          {extra && <div className={`${styles.extra} ${extraEnMarco ? styles.marco : ""}`}>{extra}</div>}
 
           <div className={styles.acciones}>
             <PortalButton variant="claro" onClick={() => setCerrando(true)}>

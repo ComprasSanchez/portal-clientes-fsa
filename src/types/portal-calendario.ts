@@ -52,6 +52,9 @@ export type CalendarioCasilla = {
     premio: CalendarioPremio | null;
     /** Ganó puntos pero no tiene cuenta de puntos: no se le acreditan. */
     sinCuentaPuntos: boolean;
+    /** Regalo ya retirado: cuándo y dónde (null = pendiente). */
+    retiradoAt?: string | null;
+    sucursalRetiro?: string | null;
   } | null;
   trivia: {
     respondida: boolean;

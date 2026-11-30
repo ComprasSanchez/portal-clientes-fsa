@@ -173,6 +173,8 @@ export const estadoCerrado = (estado: CalendarioEstadoCasilla): "futuro" | "hoy"
 const FRASE_POR_DEFECTO = "Cada día trae su magia. Y mañana puede ser tu día…";
 
 export type CalendarioTextos = {
+  /** Línea chica de arriba; si falta, "Tu sorpresa de hoy". */
+  kicker?: string;
   titulo: string;
   detalle: string | null;
   recuadro: { etiqueta: string; valor: string } | null;
@@ -181,7 +183,7 @@ export type CalendarioTextos = {
 };
 
 /** Textos de un día ya abierto, según su tipo y lo que le tocó al socio. */
-export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): CalendarioTextos {
+export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada = true): CalendarioTextos {
   const c = casilla.contenido;
   const r = casilla.resultado;
   const enCaja = { etiqueta: "Mostrá esta pantalla en caja", valor: `Válido el ${fechaLegible(dia)}` };
@@ -206,7 +208,7 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): Calend
     };
   }
   if (r?.tipo === "RASPADITA") {
-    return textosDeRaspadita(r.premio, casilla.raspadita?.sinCuentaPuntos ?? false, casilla.mensaje);
+    return textosDeRaspadita(r.premio, casilla.raspadita?.sinCuentaPuntos ?? false, raspada);
   }
   // Qué se sortea; sin cargar es sorpresa.
   const premio = (c?.tipo === "SORTEO" ? c.queSeGana : null) || null;
@@ -280,53 +282,120 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): Calend
   return { titulo: "¡Sorpresa!", detalle: null, recuadro: null, lineas: [{ texto: "¡Sorpresa!", tamano: "l" }] };
 }
 
-/** Lo que le salió en la raspadita: puntos, un regalo o "seguí participando". */
+// Textos de la raspadita: tal cual el diseño de Marketing (los de puntos siguen su estilo).
+export const RASPADITA = {
+  kicker: "Raspadita del día",
+  sinRaspar: {
+    titulo: "Raspá y descubrí",
+    detalle: "Pasá el dedo sobre la tarjeta para ver si ganaste un producto sorpresa.",
+  },
+  capa: "Raspá acá",
+  capaBajada: "TU SORPRESA DE HOY",
+  etiqueta: "Raspadita SocioSA",
+  pista: "Raspá la tarjeta para descubrir tu resultado",
+  regalo: {
+    titulo: "¡Ganaste un producto sorpresa!",
+    detalle: "Acercate a la sucursal de FSA más cercana y te lo entregamos. Descubrís qué es cuando lo retirás.",
+    carta: "¡Ganaste un producto sorpresa!",
+    cartaDetalle: "Acercate a tu sucursal para retirarlo",
+  },
+  nada: {
+    titulo: "¡La magia continúa! ✨",
+    detalle: "Esta vez no ganaste, pero todavía quedan muchas sorpresas por descubrir.",
+    carta: "¡La magia continúa!",
+  },
+  pasos: [
+    "Acercate a la sucursal de FSA más cercana.",
+    "Mostrale al colaborador tu raspadita ganada.",
+    "Escaneá el QR de la sucursal desde el portal o la app SocioSA, y te entrega tu premio.",
+  ],
+  escanear: "Escanear QR",
+  entregado: "✓ Premio entregado",
+} as const;
+
+const ADHERITE = "Para sumar puntos, adherite al programa de puntos en tu sucursal.";
+
+export type CartaRaspadita = { gano: boolean; imagen: string; etiqueta: string; titulo: string; detalle: string };
+
+/** Lo que dice la tarjeta raspada: si ganó (guarda roja) o no (guarda teal), dibujo y textos. */
+export function cartaDeRaspadita(premio: CalendarioPremio | null, sinCuentaPuntos: boolean): CartaRaspadita {
+  const etiqueta = RASPADITA.etiqueta;
+  if (premio?.tipo === "REGALO") {
+    return {
+      gano: true,
+      imagen: "/fin-de-anio/regalo.webp",
+      etiqueta,
+      titulo: RASPADITA.regalo.carta,
+      detalle: RASPADITA.regalo.cartaDetalle,
+    };
+  }
+  if (premio?.tipo === "PUNTOS") {
+    return {
+      gano: true,
+      imagen: "/fin-de-anio/campana.webp",
+      etiqueta,
+      titulo: `¡Ganaste ${premio.puntos} puntos!`,
+      detalle: sinCuentaPuntos ? ADHERITE : "Ya están en tu cuenta de puntos",
+    };
+  }
+  return {
+    gano: false,
+    imagen: "/fin-de-anio/reno.webp",
+    etiqueta,
+    titulo: RASPADITA.nada.carta,
+    detalle: RASPADITA.nada.detalle,
+  };
+}
+
+/** Textos de la raspadita: tapada, o lo que le salió (puntos, producto sorpresa o nada). */
 export function textosDeRaspadita(
   premio: CalendarioPremio | null,
   sinCuentaPuntos: boolean,
-  mensaje: string | null,
+  raspada: boolean,
 ): CalendarioTextos {
+  const base = { kicker: RASPADITA.kicker, recuadro: null };
+  if (!raspada) {
+    return {
+      ...base,
+      ...RASPADITA.sinRaspar,
+      lineas: [
+        { texto: "Raspadita", tamano: "m" },
+        { texto: "¡raspá!", tamano: "s" },
+      ],
+    };
+  }
+  if (premio?.tipo === "REGALO") {
+    return {
+      ...base,
+      titulo: RASPADITA.regalo.titulo,
+      detalle: RASPADITA.regalo.detalle,
+      lineas: [
+        { texto: "¡Ganaste!", tamano: "l" },
+        { texto: "producto sorpresa", tamano: "s" },
+      ],
+    };
+  }
   if (premio?.tipo === "PUNTOS") {
     return {
+      ...base,
       titulo: `¡Ganaste ${premio.puntos} puntos!`,
-      detalle: sinCuentaPuntos
-        ? "Para sumar puntos, adherite al programa de puntos en tu sucursal."
-        : "Ya los sumamos a tu cuenta de puntos.",
-      recuadro: null,
+      detalle: sinCuentaPuntos ? ADHERITE : "Ya los sumamos a tu cuenta de puntos.",
       lineas: [
         { texto: "¡Ganaste!", tamano: "l" },
         { texto: `${premio.puntos} puntos`, tamano: "s" },
       ],
     };
   }
-  if (premio?.tipo === "REGALO") {
-    const que = premio.queSeGana || "un regalo sorpresa";
-    return {
-      titulo: `¡Ganaste ${que}!`,
-      detalle: "Retiralo en cualquier sucursal escaneando el QR de la sucursal.",
-      recuadro: null,
-      lineas: [
-        { texto: "¡Ganaste!", tamano: "l" },
-        { texto: que, tamano: "s" },
-      ],
-    };
-  }
   return {
-    titulo: "¡Seguí participando!",
-    detalle: mensaje ?? FRASE_POR_DEFECTO,
-    recuadro: null,
+    ...base,
+    titulo: RASPADITA.nada.titulo,
+    detalle: RASPADITA.nada.detalle,
     lineas: [
-      { texto: "Seguí", tamano: "m" },
-      { texto: "participando", tamano: "s" },
+      { texto: "La magia", tamano: "m" },
+      { texto: "continúa", tamano: "s" },
     ],
   };
 }
-
-/** Lo que se ve en la grilla si abrió la raspadita pero todavía no la raspó. */
-export const LINEAS_SIN_RASPAR: CalendarioRegaloLinea[] = [
-  { texto: "Raspadita", tamano: "m" },
-  { texto: "¡raspá!", tamano: "s" },
-];
 
 // Mensajes de error para el socio (sin jerga técnica).
 const MENSAJES_ERROR: Record<string, string> = {

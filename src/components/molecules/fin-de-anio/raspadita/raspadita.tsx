@@ -1,170 +1,224 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { instrumentSerif, jost } from "@/lib/fuentes-navidad";
 import styles from "./raspadita.module.scss";
 
 type RaspaditaProps = {
-  /** Lo que queda debajo (el premio). */
+  /** La cara que queda debajo (el resultado). */
   children: ReactNode;
+  /** Texto grande de la capa ("Raspá acá"). */
+  capa: string;
+  /** Texto chico debajo ("TU SORPRESA DE HOY"). */
+  bajada: string;
+  /** Ayuda debajo de la tarjeta. */
+  pista: string;
   /** Se llama cuando terminó de destaparse. */
   onRevelada: () => void;
 };
 
-const RADIO = 24;
-/** Con más de la mitad raspada se destapa sola. */
-const UMBRAL = 0.5;
-const DURACION_FUNDIDO_MS = 600;
+// Medidas internas del dibujo (se escala al tamaño de la tarjeta), como el diseño.
+const ANCHO = 600;
+const ALTO = 380;
+const TRAZO = 70;
+/** Con más del 72% raspado se destapa sola. */
+const UMBRAL = 0.72;
+/** Después de destapar, cuánto se ve la tarjeta antes de pasar al resultado. */
+const ESPERA_RESULTADO_MS = 1600;
+const DIBUJOS = { campana: "/fin-de-anio/campana.webp", baston: "/fin-de-anio/caramelo.webp" };
+const ESTRELLAS: [number, number][] = [
+  [150, 80],
+  [460, 72],
+  [300, 58],
+  [478, 186],
+  [124, 196],
+];
 
 type Punto = { x: number; y: number };
+type Dibujos = Record<keyof typeof DIBUJOS, HTMLImageElement>;
 
-/** Dibuja la capa plateada con la invitación a raspar. */
-function pintarCapa(canvas: HTMLCanvasElement, ancho: number, alto: number) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(ancho * dpr);
-  canvas.height = Math.round(alto * dpr);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const fondo = ctx.createLinearGradient(0, 0, ancho, alto);
-  fondo.addColorStop(0, "#c9ced6");
-  fondo.addColorStop(0.45, "#eef1f4");
-  fondo.addColorStop(0.55, "#d6dbe1");
-  fondo.addColorStop(1, "#aeb5bf");
-  ctx.fillStyle = fondo;
-  ctx.fillRect(0, 0, ancho, alto);
-  // Rayitas diagonales para que parezca metalizado.
-  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+/** Dibuja la imagen dentro de la caja sin deformarla, apoyada abajo. */
+function dibujar(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  if (!img.complete || !img.naturalWidth) return;
+  const escala = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * escala;
+  const dh = img.naturalHeight * escala;
+  ctx.drawImage(img, x + (w - dw) / 2, y + h - dh, dw, dh);
+}
+
+/** Capa teal con rombos, borde amarillo, campana, bastón y "Raspá acá". */
+function pintarCapa(ctx: CanvasRenderingContext2D, dibujos: Dibujos, capa: string, bajada: string) {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "#007C98";
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  const w = 60;
+  const h = 84;
+  ctx.fillStyle = "#095B69";
+  for (let r = -1; (r * h) / 2 < ALTO + h; r++) {
+    for (let c = -1; c * w < ANCHO + w; c++) {
+      const x = c * w + (r % 2 ? w / 2 : 0);
+      const y = (r * h) / 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - h / 2);
+      ctx.lineTo(x + w / 2, y);
+      ctx.lineTo(x, y + h / 2);
+      ctx.lineTo(x - w / 2, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.strokeStyle = "rgba(255,255,255,.06)";
   ctx.lineWidth = 2;
-  for (let x = -alto; x < ancho; x += 14) {
+  for (let x = -ALTO; x < ANCHO; x += 10) {
     ctx.beginPath();
-    ctx.moveTo(x, alto);
-    ctx.lineTo(x + alto, 0);
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + ALTO, ALTO);
     ctx.stroke();
   }
-  ctx.fillStyle = "#4b5563";
+  ctx.strokeStyle = "#F1BA05";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, ANCHO - 28, ALTO - 28, 14);
+  ctx.stroke();
+  dibujar(ctx, dibujos.campana, ANCHO - 128, ALTO - 146, 98, 119);
+  dibujar(ctx, dibujos.baston, 32, ALTO - 148, 64, 116);
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "700 20px system-ui, sans-serif";
-  ctx.fillText("✨ Raspá acá ✨", ancho / 2, alto / 2 - 10);
-  ctx.font = "500 14px system-ui, sans-serif";
-  ctx.fillText("con el dedo o el mouse", ancho / 2, alto / 2 + 16);
+  ctx.fillStyle = "#F2F2E6";
+  ctx.font = `96px ${instrumentSerif.style.fontFamily}`;
+  ctx.fillText(capa, ANCHO / 2, ALTO / 2 + 10);
+  ctx.fillStyle = "#F1BA05";
+  ctx.font = `500 18px ${jost.style.fontFamily}`;
+  // Letras separadas como el diseño ("T U   S O R P R E S A").
+  ctx.fillText(bajada.split("").join(" "), ANCHO / 2, ALTO / 2 + 48);
+  ctx.font = "24px Arial, sans-serif";
+  ESTRELLAS.forEach(([x, y]) => ctx.fillText("✦", x, y));
+  ctx.restore();
+  // De acá en adelante, dibujar = borrar.
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.fillStyle = "#000";
+  ctx.strokeStyle = "#000";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = TRAZO;
 }
 
-/** Parte destapada (0 a 1), mirando 1 de cada 16 píxeles. */
-function destapado(canvas: HTMLCanvasElement): number {
-  const ctx = canvas.getContext("2d");
-  if (!ctx || !canvas.width || !canvas.height) return 0;
-  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  let transparentes = 0;
+/** Parte borrada (0 a 1), mirando 1 de cada 40 píxeles. */
+function raspado(ctx: CanvasRenderingContext2D): number {
+  const { data } = ctx.getImageData(0, 0, ANCHO, ALTO);
+  let borrados = 0;
   let total = 0;
-  for (let i = 3; i < data.length; i += 64) {
+  for (let i = 3; i < data.length; i += 160) {
     total++;
-    if (data[i] < 128) transparentes++;
+    if (data[i] === 0) borrados++;
   }
-  return total ? transparentes / total : 0;
+  return total ? borrados / total : 0;
 }
 
-/** Tarjeta para raspar: tapa el premio con una capa plateada que se borra con el dedo. */
-export default function Raspadita({ children, onRevelada }: RaspaditaProps) {
-  const zonaRef = useRef<HTMLDivElement>(null);
+/** Tarjeta para raspar: la capa navideña tapa el resultado hasta rasparla con el dedo o el mouse. */
+export default function Raspadita({ children, capa, bajada, pista, onRevelada }: RaspaditaProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ultimo = useRef<Punto | null>(null);
-  const raspando = useRef(false);
-  const trazos = useRef(0);
+  const apretado = useRef(false);
+  const tocada = useRef(false);
+  const movimientos = useRef(0);
   const [revelada, setRevelada] = useState(false);
 
-  const revelar = useCallback(() => setRevelada(true), []);
+  const contexto = () => canvasRef.current?.getContext("2d", { willReadFrequently: true }) ?? null;
 
-  // Pinta la capa al montar y la repinta si cambia el tamaño antes de empezar a raspar.
+  // Pinta ya y otra vez cuando cargan fuentes y dibujos (si todavía no empezó a raspar).
   useEffect(() => {
-    const zona = zonaRef.current;
-    const canvas = canvasRef.current;
-    if (!zona || !canvas) return;
-    const pintar = () => {
-      if (trazos.current > 0) return;
-      const { width, height } = zona.getBoundingClientRect();
-      pintarCapa(canvas, width, height);
+    const ctx = contexto();
+    if (!ctx) return;
+    const dibujos = Object.fromEntries(
+      Object.entries(DIBUJOS).map(([k, src]) => {
+        const img = new Image();
+        img.src = src;
+        return [k, img];
+      }),
+    ) as Dibujos;
+    let vigente = true;
+    pintarCapa(ctx, dibujos, capa, bajada);
+    void Promise.all([
+      document.fonts?.load(`96px ${instrumentSerif.style.fontFamily}`),
+      document.fonts?.load(`500 18px ${jost.style.fontFamily}`),
+      ...Object.values(dibujos).map((img) => img.decode().catch(() => undefined)),
+    ])
+      .catch(() => undefined)
+      .then(() => {
+        if (vigente && !tocada.current) pintarCapa(ctx, dibujos, capa, bajada);
+      });
+    return () => {
+      vigente = false;
     };
-    pintar();
-    const observador = new ResizeObserver(pintar);
-    observador.observe(zona);
-    return () => observador.disconnect();
-  }, []);
+  }, [capa, bajada]);
 
-  // Después del fundido avisa (así el premio queda a la vista sin saltos).
   useEffect(() => {
     if (!revelada) return;
-    const id = window.setTimeout(onRevelada, DURACION_FUNDIDO_MS);
+    const id = window.setTimeout(onRevelada, ESPERA_RESULTADO_MS);
     return () => window.clearTimeout(id);
   }, [revelada, onRevelada]);
 
+  // Del puntero a las medidas internas del dibujo.
   const punto = (e: PointerEvent<HTMLCanvasElement>): Punto => {
     const r = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return { x: ((e.clientX - r.left) * ANCHO) / r.width, y: ((e.clientY - r.top) * ALTO) / r.height };
   };
 
-  const raspar = (desde: Punto, hasta: Punto) => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = RADIO * 2;
-    ctx.beginPath();
-    ctx.moveTo(desde.x, desde.y);
-    ctx.lineTo(hasta.x + 0.01, hasta.y);
-    ctx.stroke();
-    trazos.current++;
-  };
-
-  const revisar = () => {
-    if (canvasRef.current && destapado(canvasRef.current) >= UMBRAL) revelar();
+  const revisar = (ctx: CanvasRenderingContext2D) => {
+    if (raspado(ctx) > UMBRAL) setRevelada(true);
   };
 
   const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (revelada) return;
+    const ctx = contexto();
+    if (!ctx || revelada) return;
+    apretado.current = true;
+    tocada.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
-    raspando.current = true;
     const p = punto(e);
-    raspar(p, p);
     ultimo.current = p;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, TRAZO / 2, 0, Math.PI * 2);
+    ctx.fill();
   };
 
   const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!raspando.current || revelada) return;
+    const ctx = contexto();
+    if (!ctx || !apretado.current || revelada) return;
     const p = punto(e);
-    raspar(ultimo.current ?? p, p);
+    const desde = ultimo.current ?? p;
+    ctx.beginPath();
+    ctx.moveTo(desde.x, desde.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
     ultimo.current = p;
-    if (trazos.current % 15 === 0) revisar();
+    if (++movimientos.current % 6 === 0) revisar(ctx);
   };
 
   const onUp = () => {
-    raspando.current = false;
+    apretado.current = false;
     ultimo.current = null;
-    revisar();
+    const ctx = contexto();
+    if (ctx && !revelada) revisar(ctx);
   };
 
   return (
     <div className={styles.raspadita}>
-      <div ref={zonaRef} className={styles.zona}>
-        <div className={styles.premio} aria-hidden={!revelada}>
-          {children}
-        </div>
+      <div className={styles.tarjeta}>
+        <div aria-hidden={!revelada}>{children}</div>
         <canvas
           ref={canvasRef}
+          width={ANCHO}
+          height={ALTO}
           className={`${styles.capa} ${revelada ? styles.fuera : ""}`}
-          aria-hidden
+          aria-label={revelada ? undefined : "Tarjeta para raspar"}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
         />
       </div>
-      {!revelada && (
-        <button type="button" className={styles.revelar} onClick={revelar}>
-          Prefiero verlo sin raspar
-        </button>
-      )}
+      <p className={styles.pista}>{pista}</p>
     </div>
   );
 }

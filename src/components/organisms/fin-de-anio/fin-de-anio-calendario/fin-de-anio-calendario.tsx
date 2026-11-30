@@ -10,6 +10,9 @@ import CalendarioCartel from "@/components/molecules/fin-de-anio/calendario-cart
 import CalendarioDia from "@/components/molecules/fin-de-anio/calendario-dia/calendario-dia";
 import CalendarioRegalo from "@/components/molecules/fin-de-anio/calendario-regalo/calendario-regalo";
 import CalendarioSkeleton from "@/components/molecules/fin-de-anio/calendario-skeleton/calendario-skeleton";
+import Raspadita from "@/components/molecules/fin-de-anio/raspadita/raspadita";
+import RaspaditaCarta from "@/components/molecules/fin-de-anio/raspadita-carta/raspadita-carta";
+import RaspaditaRetiro from "@/components/molecules/fin-de-anio/raspadita-retiro/raspadita-retiro";
 import RegalosPendientes from "@/components/molecules/fin-de-anio/regalos-pendientes/regalos-pendientes";
 import RetiroComprobante from "@/components/molecules/fin-de-anio/retiro-comprobante/retiro-comprobante";
 import TriviaPreguntas from "@/components/molecules/fin-de-anio/trivia-preguntas/trivia-preguntas";
@@ -20,6 +23,7 @@ import {
   BASES_CALENDARIO,
   CALENDARIO_DIAS,
   CALENDARIO_IMAGENES,
+  cartaDeRaspadita,
   casillaSinDatos,
   estadoCerrado,
   extraerCodigoRetiro,
@@ -27,7 +31,7 @@ import {
   fechaLegible,
   hoyArgentina,
   isModoPruebaCalendario,
-  LINEAS_SIN_RASPAR,
+  RASPADITA,
   textosDeCasilla,
   type CalendarioDia as Dia,
 } from "@/lib/fin-de-anio";
@@ -48,7 +52,7 @@ export default function FinDeAnioCalendario() {
   const identidad = useIdentidad();
   const cal = usePortalCalendario({ enabled: identidad.vinculada });
   const { summary } = usePortalPerfilContext();
-  const { raspadas, marcar: marcarRaspada } = useRaspadas();
+  const { raspadas, marcar: marcarRaspada, olvidar: olvidarRaspadas } = useRaspadas();
   const router = useRouter();
   // El QR impreso abre /retiro/<codigo>, que redirige acá con ?retiro=<codigo>.
   const codigoRetiro = useSearchParams().get("retiro");
@@ -144,6 +148,7 @@ export default function FinDeAnioCalendario() {
     setReiniciando(true);
     try {
       await cal.reiniciar();
+      olvidarRaspadas();
       pushToast({ variant: "success", title: "Listo", description: "Todas las casillas quedaron cerradas otra vez." });
     } catch (e) {
       avisar("No se pudo reiniciar", e instanceof Error ? e.message : "Probá de nuevo.");
@@ -161,6 +166,53 @@ export default function FinDeAnioCalendario() {
     else void leerQr(codigoRetiro);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega el código
   }, [codigoRetiro, identidad.cargando, identidad.vinculada, cal.isLoading]);
+
+  // Debajo del texto: las preguntas de la trivia o la raspadita.
+  const extraDe = (casilla: CalendarioCasilla) => {
+    if (
+      casilla.contenido?.tipo === "TRIVIA" &&
+      !casilla.trivia?.respondida &&
+      (casilla.fecha === hoy || modoPrueba)
+    ) {
+      return (
+        <TriviaPreguntas
+          preguntas={casilla.contenido.preguntas}
+          onResponder={(respuestas) => responderTrivia(casilla.fecha, respuestas)}
+        />
+      );
+    }
+    if (casilla.resultado?.tipo !== "RASPADITA") return null;
+    const { premio } = casilla.resultado;
+    const carta = <RaspaditaCarta {...cartaDeRaspadita(premio, casilla.raspadita?.sinCuentaPuntos ?? false)} />;
+    if (sinRaspar(casilla)) {
+      return (
+        <Raspadita
+          capa={RASPADITA.capa}
+          bajada={RASPADITA.capaBajada}
+          pista={RASPADITA.pista}
+          onRevelada={() => marcarRaspada(casilla.fecha)}
+        >
+          {carta}
+        </Raspadita>
+      );
+    }
+    return (
+      <>
+        {carta}
+        {premio?.tipo === "REGALO" && (
+          <RaspaditaRetiro
+            pasos={RASPADITA.pasos}
+            textoBoton={RASPADITA.escanear}
+            entregado={casilla.raspadita?.retiradoAt ? RASPADITA.entregado : null}
+            onEscanear={() => {
+              setRevelado(null);
+              setEscaneando(true);
+            }}
+          />
+        )}
+      </>
+    );
+  };
 
   if (!imagenesListas || (identidad.vinculada && cal.isLoading)) return <CalendarioSkeleton />;
 
@@ -200,7 +252,7 @@ export default function FinDeAnioCalendario() {
             <CalendarioRegalo
               key={dia.dia}
               dia={dia}
-              lineas={sinRaspar(casilla) ? LINEAS_SIN_RASPAR : textosDeCasilla(casilla, dia.dia).lineas}
+              lineas={textosDeCasilla(casilla, dia.dia, !sinRaspar(casilla)).lineas}
               enGrilla
               esHoy={casilla.fecha === hoy}
               onClick={() => handleDia(dia)}
@@ -219,20 +271,11 @@ export default function FinDeAnioCalendario() {
       {revelado && (
         <CalendarioRevelado
           dia={revelado.dia}
-          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia)}
+          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia, !sinRaspar(revelado.casilla))}
           animado={revelado.animado}
           esHoy={revelado.casilla.fecha === hoy}
-          extra={
-            revelado.casilla.contenido?.tipo === "TRIVIA" &&
-            !revelado.casilla.trivia?.respondida &&
-            (revelado.casilla.fecha === hoy || modoPrueba) ? (
-              <TriviaPreguntas
-                preguntas={revelado.casilla.contenido.preguntas}
-                onResponder={(respuestas) => responderTrivia(revelado.casilla.fecha, respuestas)}
-              />
-            ) : null
-          }
-          onRaspada={sinRaspar(revelado.casilla) ? () => marcarRaspada(revelado.casilla.fecha) : undefined}
+          extra={extraDe(revelado.casilla)}
+          extraEnMarco={revelado.casilla.resultado?.tipo === "RASPADITA"}
           onCerrar={cerrarRevelado}
           onVerBases={() => setVerBases(true)}
         />
