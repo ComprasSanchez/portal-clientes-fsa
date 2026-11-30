@@ -9,7 +9,7 @@ import EmptyState from "@/components/molecules/empty-state/empty-state";
 import CalendarioMesAdmin from "@/components/molecules/fin-de-anio/calendario-mes-admin/calendario-mes-admin";
 import DescuentoGeneralForm from "@/components/molecules/fin-de-anio/descuento-general-form/descuento-general-form";
 import DescuentoMarcaForm from "@/components/molecules/fin-de-anio/descuento-marca-form/descuento-marca-form";
-import PremioForm from "@/components/molecules/fin-de-anio/premio-form/premio-form";
+import RaspaditaForm from "@/components/molecules/fin-de-anio/raspadita-form/raspadita-form";
 import SorteoForm from "@/components/molecules/fin-de-anio/sorteo-form/sorteo-form";
 import TriviaForm from "@/components/molecules/fin-de-anio/trivia-form/trivia-form";
 import SegmentedControl from "@/components/molecules/segmented-control/segmented-control";
@@ -18,6 +18,7 @@ import {
   fechaLarga,
   guardarDiaAdmin,
   listarDiasAdmin,
+  nombrePremio,
   resumenContenido,
   TIPO_DIA_NOMBRE,
   TIPOS_DIA,
@@ -119,8 +120,8 @@ export default function CalendarioContenidoEditor() {
       {tipo === "SORTEO" && (
         <SorteoForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
       )}
-      {tipo === "PREMIO" && (
-        <PremioForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
+      {tipo === "RASPADITA" && (
+        <RaspaditaForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
       )}
     </>
   );
@@ -130,7 +131,7 @@ export default function CalendarioContenidoEditor() {
       <header className={styles.encabezado}>
         <h1 className={styles.titulo}>Calendario de regalos</h1>
         <p className={styles.bajada}>
-          Tocá un día para elegir qué trae: un descuento, una trivia, un sorteo o un regalo hasta agotar.
+          Tocá un día para elegir qué trae: un descuento, una trivia, un sorteo o una raspadita con puntos o regalos.
         </p>
       </header>
 
@@ -179,6 +180,15 @@ export default function CalendarioContenidoEditor() {
                 ? `${TIPO_DIA_NOMBRE[editando.contenido.tipo]}: ${resumenContenido(editando.contenido)}`
                 : "Este día no tuvo contenido."}
             </p>
+            {editando.contenido?.tipo === "RASPADITA" && (
+              <ul className={styles.salieron}>
+                {editando.contenido.premios.map((p) => (
+                  <li key={p.id}>
+                    {nombrePremio(p)}: salieron {editando.salieron?.[p.id] ?? 0} de {p.stock}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ) : (
           editando && (

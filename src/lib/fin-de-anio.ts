@@ -1,7 +1,7 @@
 // Fin de año (temporal): calendario de regalos de diciembre. Lógica pura, sin UI.
 // Los datos (qué abrió, stock, trivia, retiros) vienen de eventos-back vía /api/portal/me/calendario.
 
-import type { CalendarioCasilla, CalendarioEstadoCasilla } from "@/types/portal-calendario";
+import type { CalendarioCasilla, CalendarioEstadoCasilla, CalendarioPremio } from "@/types/portal-calendario";
 
 /** Se prende con NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO=true; apagado, la sección no aparece. */
 export const isFinDeAnioActivo = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO === "true";
@@ -62,9 +62,10 @@ export const BASES_CALENDARIO = [
   "Vigencia: del 1 al 31 de diciembre de 2026.",
   "Participan socios con su cuenta del portal validada.",
   "Se abre una casilla por día, solo en su fecha y una sola vez. Si no la abrís ese día, se pierde.",
-  "Cada día puede traer una trivia (si respondés bien, sumás puntos), un descuento, un sorteo o un regalo hasta agotar los del día.",
+  "Cada día puede traer una trivia (si respondés bien, sumás puntos), un descuento, un sorteo o una raspadita que puede darte puntos o un regalo, hasta agotar los premios del día.",
+  "Los puntos se suman a tu cuenta del programa de puntos. Si no estás adherido, adherite en tu sucursal.",
   "En los sorteos, el resultado se ve al día siguiente.",
-  "Los regalos se retiran en sucursal escaneando el QR de la sucursal desde el portal.",
+  "Los regalos se retiran en sucursal escaneando el QR de la sucursal desde el portal, el mismo día que los ganás. Pasado ese día, vencen.",
   "Descuentos válidos solo en sucursal, mostrando la pantalla en caja.",
 ];
 
@@ -159,6 +160,7 @@ export function casillaSinDatos(dia: number, hoy: string): CalendarioCasilla {
     contenido: null,
     resultado: null,
     mensaje: null,
+    raspadita: null,
     trivia: null,
     sorteo: null,
   };
@@ -171,6 +173,8 @@ export const estadoCerrado = (estado: CalendarioEstadoCasilla): "futuro" | "hoy"
 const FRASE_POR_DEFECTO = "Cada día trae su magia. Y mañana puede ser tu día…";
 
 export type CalendarioTextos = {
+  /** Línea chica de arriba; si falta, "Tu sorpresa de hoy". */
+  kicker?: string;
   titulo: string;
   detalle: string | null;
   recuadro: { etiqueta: string; valor: string } | null;
@@ -179,7 +183,7 @@ export type CalendarioTextos = {
 };
 
 /** Textos de un día ya abierto, según su tipo y lo que le tocó al socio. */
-export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): CalendarioTextos {
+export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada = true): CalendarioTextos {
   const c = casilla.contenido;
   const r = casilla.resultado;
   const enCaja = { etiqueta: "Mostrá esta pantalla en caja", valor: `Válido el ${fechaLegible(dia)}` };
@@ -203,29 +207,16 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): Calend
       lineas: [{ texto: c.titulo, tamano: "m" }],
     };
   }
-  // Qué se gana (premio o sorteo); sin cargar es sorpresa.
-  const premio = (c?.tipo === "PREMIO" || c?.tipo === "SORTEO" ? c.queSeGana : null) || null;
-  if (r?.tipo === "PREMIO") {
-    return r.gano
-      ? {
-          titulo: premio ? `¡Ganaste ${premio}!` : "¡Ganaste un regalo sorpresa!",
-          detalle: "Retiralo en cualquier sucursal escaneando el QR de la sucursal desde acá.",
-          recuadro: { etiqueta: "Regalos de hoy", valor: `Quedan ${r.quedan} de ${r.total}` },
-          lineas: [
-            { texto: "¡Ganaste!", tamano: "l" },
-            { texto: premio ?? "regalo sorpresa", tamano: "s" },
-          ],
-        }
-      : {
-          titulo: casilla.mensaje ?? FRASE_POR_DEFECTO,
-          detalle: null,
-          recuadro: null,
-          lineas: [
-            { texto: "Mañana", tamano: "m" },
-            { texto: "puede ser tu día", tamano: "s" },
-          ],
-        };
+  if (r?.tipo === "RASPADITA") {
+    return textosDeRaspadita(
+      r.premio,
+      casilla.raspadita?.sinCuentaPuntos ?? false,
+      raspada,
+      casilla.raspadita?.vencido ?? false,
+    );
   }
+  // Qué se sortea; sin cargar es sorpresa.
+  const premio = (c?.tipo === "SORTEO" ? c.queSeGana : null) || null;
   if (r?.tipo === "SORTEO") {
     if (casilla.sorteo === "GANASTE") {
       return {
@@ -267,7 +258,9 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): Calend
       return t.correcta
         ? {
             titulo: "¡Respuesta correcta!",
-            detalle: `Sumaste ${t.puntos} puntos.`,
+            detalle: t.sinCuentaPuntos
+              ? "Para sumar puntos, adherite al programa de puntos en tu sucursal."
+              : `Sumaste ${t.puntos} puntos.`,
             recuadro: null,
             lineas: [
               { texto: "Trivia", tamano: "l" },
@@ -294,6 +287,126 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number): Calend
   return { titulo: "¡Sorpresa!", detalle: null, recuadro: null, lineas: [{ texto: "¡Sorpresa!", tamano: "l" }] };
 }
 
+// Textos de la raspadita: tal cual el diseño de Marketing (los de puntos siguen su estilo).
+export const RASPADITA = {
+  kicker: "Raspadita del día",
+  sinRaspar: {
+    titulo: "Raspá y descubrí",
+    detalle: "Pasá el dedo sobre la tarjeta para ver si ganaste un producto sorpresa.",
+  },
+  capa: "Raspá acá",
+  capaBajada: "TU SORPRESA DE HOY",
+  etiqueta: "Raspadita SocioSA",
+  pista: "Raspá la tarjeta para descubrir tu resultado",
+  regalo: {
+    titulo: "¡Ganaste un producto sorpresa!",
+    detalle: "Acercate a la sucursal de FSA más cercana y te lo entregamos. Descubrís qué es cuando lo retirás.",
+    carta: "¡Ganaste un producto sorpresa!",
+    cartaDetalle: "Acercate a tu sucursal para retirarlo",
+  },
+  nada: {
+    titulo: "¡La magia continúa! ✨",
+    detalle: "Esta vez no ganaste, pero todavía quedan muchas sorpresas por descubrir.",
+    carta: "¡La magia continúa!",
+  },
+  pasos: [
+    "Acercate a la sucursal de FSA más cercana.",
+    "Mostrale al colaborador tu raspadita ganada.",
+    "Escaneá el QR de la sucursal desde el portal o la app SocioSA, y te entrega tu premio.",
+  ],
+  escanear: "Escanear QR",
+  entregado: "✓ Premio entregado",
+  vencido: {
+    titulo: "Premio vencido",
+    detalle: "Se podía retirar solo el día que lo ganaste.",
+  },
+} as const;
+
+const ADHERITE = "Para sumar puntos, adherite al programa de puntos en tu sucursal.";
+
+export type CartaRaspadita = { gano: boolean; imagen: string; etiqueta: string; titulo: string; detalle: string };
+
+/** Lo que dice la tarjeta raspada: si ganó (guarda roja) o no (guarda teal), dibujo y textos. */
+export function cartaDeRaspadita(premio: CalendarioPremio | null, sinCuentaPuntos: boolean): CartaRaspadita {
+  const etiqueta = RASPADITA.etiqueta;
+  if (premio?.tipo === "REGALO") {
+    return {
+      gano: true,
+      imagen: "/fin-de-anio/regalo.webp",
+      etiqueta,
+      titulo: RASPADITA.regalo.carta,
+      detalle: RASPADITA.regalo.cartaDetalle,
+    };
+  }
+  if (premio?.tipo === "PUNTOS") {
+    return {
+      gano: true,
+      imagen: "/fin-de-anio/campana.webp",
+      etiqueta,
+      titulo: `¡Ganaste ${premio.puntos} puntos!`,
+      detalle: sinCuentaPuntos ? ADHERITE : "Ya están en tu cuenta de puntos",
+    };
+  }
+  return {
+    gano: false,
+    imagen: "/fin-de-anio/reno.webp",
+    etiqueta,
+    titulo: RASPADITA.nada.carta,
+    detalle: RASPADITA.nada.detalle,
+  };
+}
+
+/** Textos de la raspadita: tapada, o lo que le salió (puntos, producto sorpresa o nada). */
+export function textosDeRaspadita(
+  premio: CalendarioPremio | null,
+  sinCuentaPuntos: boolean,
+  raspada: boolean,
+  vencido = false,
+): CalendarioTextos {
+  const base = { kicker: RASPADITA.kicker, recuadro: null };
+  if (!raspada) {
+    return {
+      ...base,
+      ...RASPADITA.sinRaspar,
+      lineas: [
+        { texto: "Raspadita", tamano: "m" },
+        { texto: "¡raspá!", tamano: "s" },
+      ],
+    };
+  }
+  if (premio?.tipo === "REGALO") {
+    return {
+      ...base,
+      titulo: RASPADITA.regalo.titulo,
+      detalle: vencido ? RASPADITA.vencido.detalle : RASPADITA.regalo.detalle,
+      lineas: [
+        { texto: "¡Ganaste!", tamano: "l" },
+        { texto: "producto sorpresa", tamano: "s" },
+      ],
+    };
+  }
+  if (premio?.tipo === "PUNTOS") {
+    return {
+      ...base,
+      titulo: `¡Ganaste ${premio.puntos} puntos!`,
+      detalle: sinCuentaPuntos ? ADHERITE : "Ya los sumamos a tu cuenta de puntos.",
+      lineas: [
+        { texto: "¡Ganaste!", tamano: "l" },
+        { texto: `${premio.puntos} puntos`, tamano: "s" },
+      ],
+    };
+  }
+  return {
+    ...base,
+    titulo: RASPADITA.nada.titulo,
+    detalle: RASPADITA.nada.detalle,
+    lineas: [
+      { texto: "La magia", tamano: "m" },
+      { texto: "continúa", tamano: "s" },
+    ],
+  };
+}
+
 // Mensajes de error para el socio (sin jerga técnica).
 const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_DIA_YA_ABIERTO: "Ya abriste este día.",
@@ -304,10 +417,9 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_DIA_NO_ABIERTO: "Primero abrí el día.",
   CALENDARIO_TRIVIA_YA_RESPONDIDA: "Ya respondiste la trivia de hoy.",
   CALENDARIO_TRIVIA_RESPUESTAS_INVALIDAS: "Respondé todas las preguntas.",
-  CALENDARIO_QR_INVALIDO: "Ese QR no es para retirar regalos. Pedile al personal el suyo.",
-  CALENDARIO_QR_VENCIDO: "El QR ya cambió. Pedile al personal que te lo muestre otra vez.",
-  CALENDARIO_QR_NO_CONFIGURADO: "Todavía no se pueden entregar regalos. Probá en un rato.",
+  CALENDARIO_QR_INVALIDO: "Ese QR no es para retirar regalos. Escaneá el QR del calendario que está en la sucursal.",
   CALENDARIO_SIN_REGALOS_PARA_RETIRAR: "No tenés regalos para retirar.",
+  CALENDARIO_REGALO_VENCIDO: "Ese regalo era para retirar el mismo día que lo ganaste y ya venció.",
   CALENDARIO_REINICIO_DESHABILITADO: "Reiniciar no está habilitado en este ambiente.",
   CALENDARIO_DIA_PASADO: "Ese día ya pasó y no se puede cambiar.",
   CALENDARIO_CONTENIDO_INVALIDO: "Revisá los datos del día: hay algo incompleto o fuera de rango.",
@@ -333,11 +445,11 @@ export function extraerCodigoRetiro(texto: string): string | null {
 }
 
 /** "Regalo del viernes 4/12: un kit Dermaglós" (o "regalo sorpresa"). */
-export function textoRegalo(r: { fecha: string; origen: "PREMIO" | "SORTEO"; queSeGana?: string | null }): string {
+export function textoRegalo(r: { fecha: string; origen: "RASPADITA" | "SORTEO"; queSeGana?: string | null }): string {
   const dia = new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "long" }).format(
     new Date(`${r.fecha}T12:00:00Z`),
   );
   const [, mes, d] = r.fecha.split("-");
   const que = r.queSeGana || "regalo sorpresa";
-  return `${r.origen === "SORTEO" ? "Sorteo" : "Regalo"} del ${dia} ${Number(d)}/${Number(mes)}: ${que}`;
+  return `${r.origen === "SORTEO" ? "Sorteo" : "Raspadita"} del ${dia} ${Number(d)}/${Number(mes)}: ${que}`;
 }
