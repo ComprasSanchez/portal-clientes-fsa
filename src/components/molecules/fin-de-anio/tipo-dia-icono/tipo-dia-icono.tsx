@@ -1,4 +1,4 @@
-import { Gift, HelpCircle, Percent, Tag, Ticket } from "lucide-react";
+import { HelpCircle, Percent, Sparkles, Tag, Ticket } from "lucide-react";
 import type { CalendarioTipoDia } from "@/types/portal-calendario";
 
 const ICONOS = {
@@ -6,7 +6,7 @@ const ICONOS = {
   DESCUENTO_MARCA: Tag,
   DESCUENTO_GENERAL: Percent,
   SORTEO: Ticket,
-  PREMIO: Gift,
+  RASPADITA: Sparkles,
 } as const;
 
 /** Ícono de cada tipo de día del calendario. */
