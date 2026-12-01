@@ -14,7 +14,7 @@ import { usePortalInvitacion } from "@/lib/use-portal-invitacion";
 import { usePermisoCalendario, usePermisoClaves, usePermisoIdentidad } from "@/lib/use-permiso-claves";
 import { isFiestaActiva } from "@/lib/fiesta";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
-import { isFinDeAnioActivo } from "@/lib/fin-de-anio";
+import { FOTOS_FIN_DE_ANIO_ACTIVO, isFinDeAnioActivo } from "@/lib/fin-de-anio";
 import { useFinDeAnioAcceso } from "@/lib/use-fin-de-anio-acceso";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import {
@@ -38,6 +38,7 @@ const parseView = (value: string | null): SociosView | null => {
   // Con la fiesta apagada, el link directo o el QR llevan a Inicio.
   if (view === "colaboradores-fiesta" && !isFiestaActiva()) return null;
   if (isFinDeAnioView(view as SociosView) && !isFinDeAnioActivo()) return null;
+  if (view === "fin-de-anio-fotos" && !FOTOS_FIN_DE_ANIO_ACTIVO) return null;
   // AutoBeauty apagado: el link directo lleva a Inicio.
   if (view === "beauty" && !isBeautyActivo()) return null;
   return VALID_VIEWS.includes(view as SociosView) ? (view as SociosView) : null;
@@ -95,6 +96,8 @@ export function SociosPageClient() {
     isColaboradorLoading,
   );
   const { verFinDeAnio, isLoading: isFinDeAnioLoading } = useFinDeAnioAcceso();
+  // El editor del calendario también exige estar en FIN_DE_ANIO_DNIS.
+  const puedeEditarCalendario = puedeCargarCalendario && verFinDeAnio;
   // Los invitados al evento (ej. PPP) ven solo la vista del evento, no el resto de Colaboradores.
   const puedeVerVista = (view: SociosView) =>
     isFinDeAnioView(view)
@@ -106,7 +109,7 @@ export function SociosPageClient() {
       : view === "colaboradores-identidad"
       ? esColaborador && puedeValidarIdentidades
       : view === "colaboradores-calendario"
-      ? esColaborador && puedeCargarCalendario
+      ? esColaborador && puedeEditarCalendario
       : !isColaboradoresView(view) || esColaborador || (view === "colaboradores-fiesta" && invitadoEvento);
   const { pushToast } = useGlobalToast();
 
@@ -126,7 +129,7 @@ export function SociosPageClient() {
     setCurrentView(DEFAULT_VIEW);
     router.replace("/socios", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- puedeVerVista depende de estos mismos valores
-  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeCargarCalendario, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, router]);
+  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeEditarCalendario, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, router]);
 
   const principalPhone =
     perfil?.contactos?.find((c) => c.tipo === "TELEFONO" && c.principal) ??
@@ -246,7 +249,7 @@ export function SociosPageClient() {
         esColaborador={esColaborador}
         puedeCambiarClaves={puedeCambiarClaves}
         puedeValidarIdentidades={puedeValidarIdentidades}
-        puedeCargarCalendario={puedeCargarCalendario}
+        puedeCargarCalendario={puedeEditarCalendario}
         verFinDeAnio={verFinDeAnio}
         invitadoEvento={invitadoEvento}
         invitadoDosis={invitadoDosis}

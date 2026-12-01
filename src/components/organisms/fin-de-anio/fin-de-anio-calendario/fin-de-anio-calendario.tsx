@@ -183,7 +183,16 @@ export default function FinDeAnioCalendario() {
     }
     if (casilla.resultado?.tipo !== "RASPADITA") return null;
     const { premio } = casilla.resultado;
-    const carta = <RaspaditaCarta {...cartaDeRaspadita(premio, casilla.raspadita?.sinCuentaPuntos ?? false)} />;
+    const carta = (
+      <RaspaditaCarta
+        {...cartaDeRaspadita(
+          premio,
+          casilla.raspadita?.sinCuentaPuntos ?? false,
+          Boolean(casilla.raspadita?.retiradoAt),
+          casilla.raspadita?.vencido ?? false,
+        )}
+      />
+    );
     if (sinRaspar(casilla)) {
       return (
         <Raspadita
