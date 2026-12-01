@@ -1,0 +1,149 @@
+// Franja de Inicio: rojo navidad con rombos, como la casilla "navidad".
+// Se acomoda según el ancho que le deja Inicio (con o sin menú lateral).
+.contenedor {
+  container-type: inline-size;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  border: 2px solid #f0b91c;
+  border-radius: 18px;
+  background-color: #a82a25;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='100' viewBox='0 0 60 100'%3E%3Cpath d='M30 0L60 50L30 100L0 50Z' fill='%23b8352f'/%3E%3C/svg%3E");
+  background-size: auto 70px;
+  color: #f6f1e6;
+  box-shadow: 0 8px 20px rgba(168, 42, 37, 0.2);
+}
+
+.numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f6f1e6;
+  color: #a82a25;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  small {
+    color: #f0b91c;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+}
+
+.regalo {
+  flex: none;
+  width: 64px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.acciones {
+  display: flex;
+  flex: none;
+  gap: 10px;
+
+  button {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #f6f1e6;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.principal {
+  border: 0;
+  background: #f0b91c;
+  color: #3d2f05;
+}
+
+.secundario {
+  border: 2px solid rgba(246, 241, 230, 0.7);
+  background: transparent;
+  color: #f6f1e6;
+}
+
+// Poco ancho: los botones bajan a un segundo renglón.
+@container (max-width: 760px) {
+  .banner {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+
+  .acciones {
+    flex: 1 1 100%;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
+@container (max-width: 480px) {
+  .banner {
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+
+  .numero {
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+  }
+
+  .textos {
+    small {
+      font-size: 10px;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+  }
+
+  .regalo {
+    width: 48px;
+  }
+
+  .acciones button {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}

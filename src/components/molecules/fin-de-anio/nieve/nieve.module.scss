@@ -15,6 +15,17 @@
   animation: caer linear infinite;
 }
 
+// Toda la pantalla, sobre el contenido pero debajo del menú y los modales.
+.pantalla {
+  position: fixed;
+  z-index: 30;
+
+  .copo {
+    background: #cfe3ea;
+    box-shadow: 0 0 3px rgba(0, 92, 112, 0.45);
+  }
+}
+
 @keyframes caer {
   from {
     transform: translateY(0) scale(var(--escala, 1));

@@ -1,0 +1,39 @@
+// Moñito con acebo arriba de la campana.
+.mono {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 15px;
+  transform: translateX(-50%);
+}
+
+// Temporada navideña: la campana se balancea un par de veces al aparecer.
+.navidad {
+  transform-origin: 50% 10%;
+  animation: balanceo 1.6s ease-in-out 0.6s 2;
+}
+
+@keyframes balanceo {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navidad {
+    animation: none;
+  }
+}

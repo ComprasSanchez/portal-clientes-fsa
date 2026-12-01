@@ -53,6 +53,9 @@ import { SociosDosisConexionView } from "./SociosDosisConexionView";
 import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
 import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calendario-contenido-editor/calendario-contenido-editor";
+import FinDeAnioBanner from "@/components/molecules/fin-de-anio/fin-de-anio-banner/fin-de-anio-banner";
+import { diaDeHoyCalendario } from "@/lib/fin-de-anio";
+import { isTemaNavidad } from "@/lib/tema-navidad";
 import { SorteoCard } from "@/components/molecules/socios/SorteoCard";
 import { SucursalesPromoCard } from "@/components/molecules/socios/SucursalesPromoCard";
 import { BannerCarousel } from "@/components/molecules/socios/BannerCarousel";
@@ -87,6 +90,8 @@ interface SociosViewsProps {
   isProfileLoading?: boolean;
   convenio?: string | null;
   convenioLocked?: boolean;
+  /** Ve "Fin de año": muestra la invitación en Inicio. */
+  verFinDeAnio?: boolean;
 }
 
 const viewContent: Record<
@@ -191,6 +196,7 @@ export function SociosViews({
   isProfileLoading = false,
   convenio,
   convenioLocked,
+  verFinDeAnio = false,
 }: SociosViewsProps) {
   const FACTURAS_PAGE_SIZE = 5;
   const router = useRouter();
@@ -200,6 +206,13 @@ export function SociosViews({
   const hasAffiliateNumber = Boolean(affiliateNumber?.trim());
   const { error: expedientesError } = usePortalExpedientesContext();
   const identidad = useIdentidad();
+  const bannerFinDeAnio = verFinDeAnio ? (
+    <FinDeAnioBanner
+      dia={diaDeHoyCalendario()}
+      onCalendario={() => onNavigate("fin-de-anio-calendario")}
+      onTour={() => onNavigate("fin-de-anio-tour")}
+    />
+  ) : null;
   const {
     summary: puntosSummary,
     isLoading: isPointsLoading,
@@ -368,6 +381,7 @@ export function SociosViews({
             </p>
           </div>
           {gate}
+          {bannerFinDeAnio}
           <div className="hidden sm:block">
             <BannerCarousel />
           </div>
@@ -874,6 +888,8 @@ export function SociosViews({
           </p>
         </div>
 
+        {bannerFinDeAnio}
+
         {/* Desktop */}
         <div className="hidden sm:block">
           <BannerCarousel />
@@ -890,6 +906,7 @@ export function SociosViews({
               key={item.view ?? item.label}
               item={item}
               onNavigate={onNavigate}
+              navidad={isTemaNavidad()}
             />
           ))}
         </div>

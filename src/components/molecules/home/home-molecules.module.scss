@@ -21,6 +21,42 @@
   }
 }
 
+// Temporada navideña: nieve acumulada arriba y círculos rojo / dorado / verde por turno.
+.quickAccessCardNavidad {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: 6px;
+    left: 6px;
+    height: 22px;
+    border-radius: 12px 12px 0 0;
+    background:
+      linear-gradient(#fff, #fff) top / 100% 9px no-repeat,
+      radial-gradient(circle at 20px 8px, #fff 11px, transparent 11.5px) 0 0 / 46px 22px repeat-x,
+      radial-gradient(circle at 8px 8px, #fff 6px, transparent 6.5px) 23px 0 / 46px 18px repeat-x;
+    filter: drop-shadow(0 2px 2px rgba(0, 92, 112, 0.3)) drop-shadow(0 0 1px rgba(0, 92, 112, 0.25));
+    pointer-events: none;
+  }
+
+  .quickAccessIconWrap {
+    background: #fbe6e4;
+    color: #b3302a;
+  }
+
+  &:nth-child(3n + 2) .quickAccessIconWrap {
+    background: #fbf0d2;
+    color: #9a7400;
+  }
+
+  &:nth-child(3n) .quickAccessIconWrap {
+    background: #e2f3e7;
+    color: #2b7a47;
+  }
+}
+
 .quickAccessIconWrap {
   margin: 0 auto 0.75rem;
   display: flex;

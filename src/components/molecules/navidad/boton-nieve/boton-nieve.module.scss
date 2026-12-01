@@ -1,0 +1,49 @@
+// Abajo a la izquierda del contenido (en escritorio, al lado del menú).
+.boton {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d3dee2;
+  border-radius: 50%;
+  background: #fff;
+  color: #007c98;
+  box-shadow: 0 6px 16px rgba(23, 52, 61, 0.15);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #007c98;
+    outline-offset: 2px;
+  }
+}
+
+// En escritorio, a la derecha del menú lateral.
+.conMenu {
+  @media (min-width: 1024px) {
+    left: calc(16rem + 16px);
+  }
+}
+
+// Apagada: ícono gris y tachado.
+.apagada {
+  color: #8aa0a7;
+
+  &::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(-45deg);
+  }
+}

@@ -125,13 +125,31 @@
   .pill {
     font-size: 12cqb;
   }
+  // El año nuevo no entra en una fila: va en columna y pegado a la izquierda.
+  .anioNuevo {
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .saludo {
+    max-width: 100%;
+    margin-top: 6cqb;
+    margin-right: 0;
+  }
   .feliz {
-    font-size: min(40cqb, 19cqi);
+    margin-left: 0;
+    font-size: min(36cqb, 16cqi);
+  }
+  .filaNuevo {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 3cqb;
+    margin-top: 0;
   }
   .nuevo {
-    font-size: min(42cqb, 17cqi);
+    font-size: min(30cqb, 16cqi);
   }
   .pillChica {
-    font-size: min(10cqb, 4cqi);
+    margin-bottom: 0;
+    font-size: min(9cqb, 4cqi);
   }
 }
