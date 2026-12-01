@@ -34,6 +34,10 @@ import { isFiestaActiva } from "@/lib/fiesta";
 import { FOTOS_FIN_DE_ANIO_ACTIVO } from "@/lib/fin-de-anio";
 import sociosaLogo from "@/assets/sociosa-color.png";
 import sociosaIcon from "@/assets/icono-estrella.png";
+import sociosaLogoNavidad from "@/assets/navidad/sociosa-color-navidad.png";
+import sociosaIconNavidad from "@/assets/navidad/icono-estrella-navidad.png";
+import Guirnalda from "@/components/molecules/navidad/guirnalda/guirnalda";
+import { isTemaNavidad } from "@/lib/tema-navidad";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { useOcultarChat } from "@/lib/use-ocultar-chat";
 import { NotificationBell } from "./NotificationBell";
@@ -143,6 +147,10 @@ export function SociosSidebar({
   invitadoDosis = false,
 }: SociosSidebarProps) {
   const router = useRouter();
+  // En temporada navideña: logo con gorro y guirnalda de luces.
+  const navidad = isTemaNavidad();
+  const logo = navidad ? sociosaLogoNavidad : sociosaLogo;
+  const icono = navidad ? sociosaIconNavidad : sociosaIcon;
   // "Fin de año" va antes de Sucursales, solo para quien la puede ver.
   const items = verFinDeAnio
     ? menuItems.flatMap((item) => (item.id === "sucursales" ? [finDeAnioMenuItem, item] : [item]))
@@ -174,9 +182,11 @@ export function SociosSidebar({
   // Grupos desplegados. El grupo de la vista actual se muestra abierto
   // aunque el usuario no lo haya abierto a mano.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  // "Fin de año" arranca desplegado para que se vean Calendario y Tour.
   const isGroupOpen = (group: MenuGroup) =>
     openGroups[group.id] ??
-    group.children.some((child) => child.id === currentView);
+    (group.id === finDeAnioMenuItem.id ||
+      group.children.some((child) => child.id === currentView));
   const toggleGroup = (group: MenuGroup) =>
     setOpenGroups((prev) => ({ ...prev, [group.id]: !isGroupOpen(group) }));
 
@@ -215,7 +225,7 @@ export function SociosSidebar({
             className="shrink-0"
           >
             <Image
-              src={sociosaLogo}
+              src={logo}
               alt="SocioSA"
               width={140}
               height={40}
@@ -225,9 +235,11 @@ export function SociosSidebar({
           </button>
           <NotificationBell
             tone="socios"
+            navidad={navidad}
             onOpenInbox={() => handleNavigate("notificaciones")}
           />
         </div>
+        {navidad && <Guirnalda colgada />}
       </div>
 
       {isMobileOpen && (
@@ -258,7 +270,7 @@ export function SociosSidebar({
               >
                 {isCollapsed ? (
                   <Image
-                    src={sociosaIcon}
+                    src={icono}
                     alt="SocioSA"
                     width={72}
                     height={72}
@@ -267,7 +279,7 @@ export function SociosSidebar({
                   />
                 ) : (
                   <Image
-                    src={sociosaLogo}
+                    src={logo}
                     alt="SocioSA"
                     width={140}
                     height={40}
@@ -291,6 +303,7 @@ export function SociosSidebar({
             </div>
           </div>
 
+          {navidad && <Guirnalda className="hidden shrink-0 lg:block" />}
           <nav className="flex flex-1 flex-col overflow-y-auto py-4">
             <ul className="space-y-1 px-3">
               {visibleMenuItems.map((item) => {
@@ -325,7 +338,14 @@ export function SociosSidebar({
                         aria-controls={isCollapsed ? undefined : submenuId}
                         type="button"
                       >
-                        <Icon size={18} className="shrink-0" />
+                        <span className="relative shrink-0">
+                          <Icon size={18} />
+                          {navidad && item.id === finDeAnioMenuItem.id && (
+                            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#f2f5f6] bg-[#e2342b]">
+                              <span className="sr-only">Nuevo</span>
+                            </span>
+                          )}
+                        </span>
                         <span
                           className={`flex-1 text-left text-[15px] font-semibold ${isCollapsed ? "lg:hidden" : ""}`}
                         >
@@ -353,6 +373,9 @@ export function SociosSidebar({
                                   type="button"
                                 >
                                   {child.label}
+                                  {navidad && isChildActive && (
+                                    <Star size={12} className="ml-auto fill-[#f0b91c] text-[#f0b91c]" aria-hidden />
+                                  )}
                                 </button>
                               </li>
                             );
@@ -373,7 +396,7 @@ export function SociosSidebar({
                     )}
                     <button
                       onClick={() => handleNavigate(item.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-all ${isActive ? "bg-linear-to-r from-[#007c98] to-[#0a6c84] text-white shadow-[0_8px_18px_rgba(0,124,152,0.22)]" : isCoraShortcut ? "text-[#8f63d9] hover:bg-[#ede8f8]" : "text-[#17343d] hover:bg-[#e2ecef]"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-all ${isActive ? `bg-linear-to-r from-[#007c98] to-[#0a6c84] text-white shadow-[0_8px_18px_rgba(0,124,152,0.22)] ${navidad ? "ring-2 ring-[#f0b91c]" : ""}` : isCoraShortcut ? "text-[#8f63d9] hover:bg-[#ede8f8]" : "text-[#17343d] hover:bg-[#e2ecef]"}`}
                       title={isCollapsed ? item.label : undefined}
                       type="button"
                     >
@@ -387,6 +410,13 @@ export function SociosSidebar({
                         <span className="text-[15px] font-semibold lg:hidden">
                           {item.label}
                         </span>
+                      )}
+                      {navidad && isActive && (
+                        <Star
+                          size={14}
+                          className={`ml-auto shrink-0 fill-[#f0b91c] text-[#f0b91c] ${isCollapsed ? "lg:hidden" : ""}`}
+                          aria-hidden
+                        />
                       )}
                     </button>
                   </li>
