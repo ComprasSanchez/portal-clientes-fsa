@@ -6,6 +6,9 @@ import type { CalendarioCasilla, CalendarioEstadoCasilla, CalendarioPremio } fro
 /** Se prende con NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO=true; apagado, la sección no aparece. */
 export const isFinDeAnioActivo = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO === "true";
 
+/** "Mis fotos" oculto hasta definir qué va a tener. */
+export const FOTOS_FIN_DE_ANIO_ACTIVO = false;
+
 /** Solo para probar (nunca en prod): muestra la sección antes del 1/12. */
 export const isModoPruebaCalendario = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_MODO_PRUEBA === "true";
 
@@ -213,6 +216,7 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
       casilla.raspadita?.sinCuentaPuntos ?? false,
       raspada,
       casilla.raspadita?.vencido ?? false,
+      Boolean(casilla.raspadita?.retiradoAt),
     );
   }
   // Qué se sortea; sin cargar es sorpresa.
@@ -300,9 +304,12 @@ export const RASPADITA = {
   pista: "Raspá la tarjeta para descubrir tu resultado",
   regalo: {
     titulo: "¡Ganaste un producto sorpresa!",
-    detalle: "Acercate a la sucursal de FSA más cercana y te lo entregamos. Descubrís qué es cuando lo retirás.",
+    detalle: "Retiralo hoy, antes de las 23:59 h, en la sucursal de FSA más cercana. Descubrís qué es cuando lo retirás.",
     carta: "¡Ganaste un producto sorpresa!",
     cartaDetalle: "Acercate a tu sucursal para retirarlo",
+    retirado: "Ya retiraste tu premio. ¡Que lo disfrutes!",
+    cartaRetirado: "Ya lo retiraste en la sucursal",
+    cartaVencido: "Venció sin retirar",
   },
   nada: {
     titulo: "¡La magia continúa! ✨",
@@ -310,7 +317,7 @@ export const RASPADITA = {
     carta: "¡La magia continúa!",
   },
   pasos: [
-    "Acercate a la sucursal de FSA más cercana.",
+    "Acercate hoy, antes de las 23:59 h, a la sucursal de FSA más cercana. Si no lo retirás hoy, el premio se pierde.",
     "Mostrale al colaborador tu raspadita ganada.",
     "Escaneá el QR de la sucursal desde el portal o la app SocioSA, y te entrega tu premio.",
   ],
@@ -327,7 +334,12 @@ const ADHERITE = "Para sumar puntos, adherite al programa de puntos en tu sucurs
 export type CartaRaspadita = { gano: boolean; imagen: string; etiqueta: string; titulo: string; detalle: string };
 
 /** Lo que dice la tarjeta raspada: si ganó (guarda roja) o no (guarda teal), dibujo y textos. */
-export function cartaDeRaspadita(premio: CalendarioPremio | null, sinCuentaPuntos: boolean): CartaRaspadita {
+export function cartaDeRaspadita(
+  premio: CalendarioPremio | null,
+  sinCuentaPuntos: boolean,
+  retirado = false,
+  vencido = false,
+): CartaRaspadita {
   const etiqueta = RASPADITA.etiqueta;
   if (premio?.tipo === "REGALO") {
     return {
@@ -335,7 +347,11 @@ export function cartaDeRaspadita(premio: CalendarioPremio | null, sinCuentaPunto
       imagen: "/fin-de-anio/regalo.webp",
       etiqueta,
       titulo: RASPADITA.regalo.carta,
-      detalle: RASPADITA.regalo.cartaDetalle,
+      detalle: retirado
+        ? RASPADITA.regalo.cartaRetirado
+        : vencido
+          ? RASPADITA.regalo.cartaVencido
+          : RASPADITA.regalo.cartaDetalle,
     };
   }
   if (premio?.tipo === "PUNTOS") {
@@ -362,6 +378,7 @@ export function textosDeRaspadita(
   sinCuentaPuntos: boolean,
   raspada: boolean,
   vencido = false,
+  retirado = false,
 ): CalendarioTextos {
   const base = { kicker: RASPADITA.kicker, recuadro: null };
   if (!raspada) {
@@ -378,7 +395,11 @@ export function textosDeRaspadita(
     return {
       ...base,
       titulo: RASPADITA.regalo.titulo,
-      detalle: vencido ? RASPADITA.vencido.detalle : RASPADITA.regalo.detalle,
+      detalle: retirado
+        ? RASPADITA.regalo.retirado
+        : vencido
+          ? RASPADITA.vencido.detalle
+          : RASPADITA.regalo.detalle,
       lineas: [
         { texto: "¡Ganaste!", tamano: "l" },
         { texto: "producto sorpresa", tamano: "s" },
@@ -420,6 +441,7 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_QR_INVALIDO: "Ese QR no es para retirar regalos. Escaneá el QR del calendario que está en la sucursal.",
   CALENDARIO_SIN_REGALOS_PARA_RETIRAR: "No tenés regalos para retirar.",
   CALENDARIO_REGALO_VENCIDO: "Ese regalo era para retirar el mismo día que lo ganaste y ya venció.",
+  CALENDARIO_SIN_ACCESO: "El calendario no está disponible para vos.",
   CALENDARIO_REINICIO_DESHABILITADO: "Reiniciar no está habilitado en este ambiente.",
   CALENDARIO_DIA_PASADO: "Ese día ya pasó y no se puede cambiar.",
   CALENDARIO_CONTENIDO_INVALIDO: "Revisá los datos del día: hay algo incompleto o fuera de rango.",

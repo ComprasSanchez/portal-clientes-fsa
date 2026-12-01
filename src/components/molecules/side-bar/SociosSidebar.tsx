@@ -31,6 +31,7 @@ import { type SociosView } from "@/types/socios";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
 import { isEventoStandsActivo } from "@/lib/evento-stands";
 import { isFiestaActiva } from "@/lib/fiesta";
+import { FOTOS_FIN_DE_ANIO_ACTIVO } from "@/lib/fin-de-anio";
 import sociosaLogo from "@/assets/sociosa-color.png";
 import sociosaIcon from "@/assets/icono-estrella.png";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
@@ -107,7 +108,7 @@ const finDeAnioMenuItem: MenuGroup = {
   children: [
     { id: "fin-de-anio-calendario", label: "Calendario" },
     { id: "fin-de-anio-tour", label: "Tour Papá Noel" },
-    { id: "fin-de-anio-fotos", label: "Mis fotos" },
+    ...(FOTOS_FIN_DE_ANIO_ACTIVO ? [{ id: "fin-de-anio-fotos" as const, label: "Mis fotos" }] : []),
   ],
 };
 
