@@ -14,7 +14,7 @@ import { usePortalInvitacion } from "@/lib/use-portal-invitacion";
 import { usePermisoCalendario, usePermisoClaves, usePermisoIdentidad } from "@/lib/use-permiso-claves";
 import { isFiestaActiva } from "@/lib/fiesta";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
-import { isFinDeAnioActivo } from "@/lib/fin-de-anio";
+import { FOTOS_FIN_DE_ANIO_ACTIVO, isFinDeAnioActivo } from "@/lib/fin-de-anio";
 import { useFinDeAnioAcceso } from "@/lib/use-fin-de-anio-acceso";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import {
@@ -38,6 +38,7 @@ const parseView = (value: string | null): SociosView | null => {
   // Con la fiesta apagada, el link directo o el QR llevan a Inicio.
   if (view === "colaboradores-fiesta" && !isFiestaActiva()) return null;
   if (isFinDeAnioView(view as SociosView) && !isFinDeAnioActivo()) return null;
+  if (view === "fin-de-anio-fotos" && !FOTOS_FIN_DE_ANIO_ACTIVO) return null;
   // AutoBeauty apagado: el link directo lleva a Inicio.
   if (view === "beauty" && !isBeautyActivo()) return null;
   return VALID_VIEWS.includes(view as SociosView) ? (view as SociosView) : null;
