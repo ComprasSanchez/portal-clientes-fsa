@@ -16,6 +16,8 @@ import { isFiestaActiva } from "@/lib/fiesta";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
 import { FOTOS_FIN_DE_ANIO_ACTIVO, isFinDeAnioActivo } from "@/lib/fin-de-anio";
 import { useFinDeAnioAcceso } from "@/lib/use-fin-de-anio-acceso";
+import { isTemaNavidad } from "@/lib/tema-navidad";
+import DecoracionNavidad from "@/components/organisms/navidad/decoracion-navidad/decoracion-navidad";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import {
   COLABORADORES_VIEWS,
@@ -238,8 +240,10 @@ export function SociosPageClient() {
       )}
 
       <div className="fixed right-6 top-6 z-40 hidden lg:flex">
-        <NotificationBell tone="socios" />
+        <NotificationBell tone="socios" navidad={isTemaNavidad()} />
       </div>
+
+      <DecoracionNavidad conMenu iconoPestana />
 
       <SociosSidebar
         currentView={currentView}
@@ -268,6 +272,7 @@ export function SociosPageClient() {
           isProfileLoading={isLoading || convenioChecking}
           convenio={convenio}
           convenioLocked={convenioLocked}
+          verFinDeAnio={verFinDeAnio}
         />
       </div>
     </div>

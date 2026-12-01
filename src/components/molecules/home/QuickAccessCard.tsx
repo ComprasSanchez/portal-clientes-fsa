@@ -14,9 +14,11 @@ export interface QuickAccessItem<TView extends string = HomeView> {
 interface QuickAccessCardProps<TView extends string> {
   item: QuickAccessItem<TView>;
   onNavigate?: (view: TView) => void;
+  /** Temporada navideña: techito de nieve y círculo del ícono en colores de fiesta. */
+  navidad?: boolean;
 }
 
-export function QuickAccessCard<TView extends string>({ item, onNavigate }: QuickAccessCardProps<TView>) {
+export function QuickAccessCard<TView extends string>({ item, onNavigate, navidad = false }: QuickAccessCardProps<TView>) {
   const Icon = item.icon;
   const isSociosTone = item.tone === "socios";
   const isPlainTone = item.tone === "plain";
@@ -35,7 +37,7 @@ export function QuickAccessCard<TView extends string>({ item, onNavigate }: Quic
 
   return (
     <button
-      className={`${styles.quickAccessCard} ${isSociosTone ? styles.quickAccessCardSocios : ""} cursor-pointer`}
+      className={`${styles.quickAccessCard} ${isSociosTone ? styles.quickAccessCardSocios : ""} ${navidad ? styles.quickAccessCardNavidad : ""} cursor-pointer`}
       onClick={handleClick}
       type="button"
     >

@@ -292,6 +292,21 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
 }
 
 // Textos de la raspadita: tal cual el diseño de Marketing (los de puntos siguen su estilo).
+/** Día del calendario que corresponde hoy (1 a 31), o null fuera de diciembre. */
+export const diaDeHoyCalendario = (hoy = hoyArgentina()): number | null => {
+  const [anio, mes, dia] = hoy.split("-").map(Number);
+  return anio === CALENDARIO_ANIO && mes === 12 ? dia : null;
+};
+
+/** Banner de Inicio que invita al calendario y al tour. */
+export const BANNER_INICIO = {
+  kicker: "Calendario de fin de año",
+  tituloDia: (dia: number) => `Hoy te espera la casilla ${dia}`,
+  tituloSinDia: "Del 1 al 31 de diciembre",
+  calendario: "Abrir el calendario",
+  tour: "Tour de Papá Noel",
+} as const;
+
 export const RASPADITA = {
   kicker: "Raspadita del día",
   sinRaspar: {
