@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import { usePortalNotificacionesContext } from "@/lib/portal-notificaciones-context";
 import { toneClass, type UiTone } from "@/types/ui-tone";
 import { NotificationListItem } from "./NotificationListItem";
+import MonoNavidad from "@/components/atoms/mono-navidad/mono-navidad";
 import styles from "./NotificationBell.module.scss";
 
 type NotificationBellProps = {
@@ -51,7 +52,10 @@ export function NotificationBell({ onOpenInbox, tone = "cora", navidad = false }
         className="relative rounded-lg p-2 text-(--tone-muted) transition-colors hover:bg-(--tone-soft)"
         aria-label="Notificaciones"
       >
-        <Bell size={20} className={navidad ? styles.navidad : undefined} />
+        <span className={`relative block ${navidad ? styles.navidad : ""}`}>
+          <Bell size={20} />
+          {navidad && <MonoNavidad className={styles.mono} />}
+        </span>
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#dd3f62] px-1 text-[10px] font-bold text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
