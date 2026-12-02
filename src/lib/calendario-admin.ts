@@ -1,4 +1,5 @@
 // Carga del calendario de fin de año desde Colaboradores (solo personal habilitado).
+import { descargarExcel } from "@/lib/excel-simple";
 import { pedir } from "@/lib/use-portal-calendario";
 import type { CalendarioTipoDia } from "@/types/portal-calendario";
 
@@ -200,3 +201,46 @@ export function fechaLarga(fecha: string): string {
 export const huecosAntesDe = (fecha: string) => (new Date(`${fecha}T12:00:00Z`).getUTCDay() + 6) % 7;
 
 export const DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+const fechaHoraCordoba = (iso: string | null) =>
+  iso
+    ? new Intl.DateTimeFormat("es-AR", {
+        timeZone: "America/Argentina/Cordoba",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(iso))
+    : "";
+
+/** Descarga en Excel quiénes participaron del sorteo, con sus datos de contacto. */
+export function descargarParticipantesSorteo(sorteo: SorteoAdmin) {
+  const hecho = sorteo.ejecutadoAt !== null;
+  descargarExcel(
+    `sorteo-${sorteo.fecha}-participantes`,
+    `Sorteo ${fechaNumerica(sorteo.fecha).replace("/", "-")}`,
+    [
+      { titulo: "Nombre", ancho: 30 },
+      { titulo: "DNI", ancho: 12 },
+      { titulo: "Teléfono", ancho: 16 },
+      { titulo: "Email", ancho: 32 },
+      { titulo: "Abrió la casilla", ancho: 18 },
+      { titulo: "Ganador", ancho: 9 },
+      { titulo: "Retiró", ancho: 18 },
+      { titulo: "Sucursal de retiro", ancho: 16 },
+      { titulo: "Código de cliente", ancho: 38 },
+    ],
+    sorteo.participantes.map((p) => [
+      p.socio?.nombre ?? "Sin datos del socio",
+      p.socio?.dni,
+      p.socio?.telefono,
+      p.socio?.email,
+      fechaHoraCordoba(p.abiertaAt),
+      hecho ? (p.ganador ? "Sí" : "No") : "",
+      fechaHoraCordoba(p.retiradaAt),
+      p.sucursalRetiro,
+      p.clienteId,
+    ]),
+  );
+}

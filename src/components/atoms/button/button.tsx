@@ -20,6 +20,8 @@ type PortalButtonProps = {
   loading?: boolean;
   /** Sin tono = violeta del formulario de CORA (comportamiento original). */
   tone?: UiTone;
+  /** `sm`: compacto y del ancho del texto, para acciones secundarias dentro de un panel. */
+  size?: "md" | "sm";
 };
 
 const VARIANT_STYLES = {
@@ -40,6 +42,7 @@ export default function PortalButton({
   icon,
   loading = false,
   tone,
+  size = "md",
 }: PortalButtonProps) {
   const toned = tone ? `${styles.toned} ${toneClass(tone)}` : "";
   return (
@@ -48,7 +51,7 @@ export default function PortalButton({
       onClick={onClick}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`${styles.button} ${VARIANT_STYLES[variant]} ${toned}`}
+      className={`${styles.button} ${VARIANT_STYLES[variant]} ${toned} ${size === "sm" ? styles.sm : ""}`}
     >
       {loading ? (
         <Loader2 size={20} className={`${styles.icon} ${styles.spin}`} aria-hidden />
