@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import { CalendarDays, Clock, ExternalLink, Gift, MapPin, PartyPopper, Ticket } from "lucide-react";
-import { DOSIS, DOSIS_COLABORACION, horaCorta } from "@/lib/dosis";
+import { DOSIS, DOSIS_COLABORACION, horaCorta, linkColaboracion } from "@/lib/dosis";
 import { usePortalInvitacion } from "@/lib/use-portal-invitacion";
 import { DosisDrCallCard } from "./DosisDrCallCard";
 import styles from "./SociosDosisConexionView.module.scss";
@@ -35,6 +35,28 @@ function QrIngreso({ token }: { token: string }) {
       <rect x={-borde} y={-borde} width={lado} height={lado} fill="#fff" />
       <path d={qr.d} fill="#0c4f5f" />
     </svg>
+  );
+}
+
+/** Banner de Dr. Call: abre la tienda de apps que corresponde al equipo (o la web en la compu). */
+function BannerColaboracion() {
+  const c = DOSIS_COLABORACION;
+  const [href, setHref] = useState<string | undefined>(c?.url ?? c?.googlePlay ?? c?.appStore);
+  useEffect(() => {
+    if (c) setHref(linkColaboracion(c, navigator.userAgent));
+  }, [c]);
+  if (!c) return null;
+  const img = <img src={c.imagen} alt={c.nombre} width={1080} height={360} />;
+  return (
+    <aside className={styles.colaboracion}>
+      {href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${c.nombre}: descargá la app`}>
+          {img}
+        </a>
+      ) : (
+        img
+      )}
+    </aside>
   );
 }
 
@@ -158,17 +180,7 @@ export function SociosDosisConexionView() {
         </article>
       </div>
 
-      {DOSIS_COLABORACION && (
-        <aside className={styles.colaboracion}>
-          {DOSIS_COLABORACION.url ? (
-            <a href={DOSIS_COLABORACION.url} target="_blank" rel="noopener noreferrer">
-              <img src={DOSIS_COLABORACION.imagen} alt={DOSIS_COLABORACION.nombre} width={1080} height={360} />
-            </a>
-          ) : (
-            <img src={DOSIS_COLABORACION.imagen} alt={DOSIS_COLABORACION.nombre} width={1080} height={360} />
-          )}
-        </aside>
-      )}
+      {DOSIS_COLABORACION && <BannerColaboracion />}
     </section>
   );
 }
