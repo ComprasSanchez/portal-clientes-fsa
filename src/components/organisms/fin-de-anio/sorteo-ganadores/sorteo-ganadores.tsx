@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Trophy, Users } from "lucide-react";
+import { Download, Trophy, Users } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
 import Badge from "@/components/atoms/badge/badge";
 import PortalButton from "@/components/atoms/button/button";
@@ -12,6 +12,7 @@ import SearchInput from "@/components/molecules/search-input/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   confirmarSorteoAdmin,
+  descargarParticipantesSorteo,
   fechaNumerica,
   nombreParticipante,
   obtenerSorteoAdmin,
@@ -95,7 +96,31 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
   if (!sorteo) return <Skeleton className={styles.skeleton} />;
 
   const { participantes, cantidadRegalos } = sorteo;
-  const resumen = `${participantes.length} ${participantes.length === 1 ? "participante" : "participantes"} · ${cantidadRegalos} ${cantidadRegalos === 1 ? "regalo" : "regalos"} · ${sorteo.queSeGana ?? "regalo sorpresa"}`;
+  const resumen = (
+    <div className={styles.encabezado}>
+      <p className={styles.resumen}>
+        {participantes.length} {participantes.length === 1 ? "participante" : "participantes"} · {cantidadRegalos}{" "}
+        {cantidadRegalos === 1 ? "regalo" : "regalos"} · {sorteo.queSeGana ?? "regalo sorpresa"}
+      </p>
+      {participantes.length > 0 && (
+        <PortalButton
+          tone="socios"
+          variant="secondary"
+          icon={<Download size={16} />}
+          onClick={() => descargarParticipantesSorteo(sorteo)}
+        >
+          Descargar Excel
+        </PortalButton>
+      )}
+    </div>
+  );
+  const datosDe = (p: (typeof participantes)[number], conHora = false) =>
+    [p.socio?.dni && `DNI ${p.socio.dni}`, p.socio?.telefono, p.socio?.email, conHora && `abrió el ${horaApertura(p.abiertaAt)}`]
+      .filter(Boolean)
+      .join(" · ");
+  const buscador = (
+    <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o DNI" ariaLabel="Buscar participante" />
+  );
 
   // Ya hecho: quiénes ganaron y si retiraron.
   if (sorteo.ejecutadoAt) {
@@ -103,7 +128,7 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
     const vencio = sorteo.retirarHasta !== null && sorteo.retirarHasta < hoy;
     return (
       <section className={styles.panel} aria-label="Ganadores del sorteo">
-        <p className={styles.resumen}>{resumen}</p>
+        {resumen}
         <Alert color="success" icon={<Trophy size={18} />}>
           Ganadores confirmados.{" "}
           {sorteo.retirarHasta ? `Retiran hasta el ${fechaNumerica(sorteo.retirarHasta)}.` : ""}
@@ -120,9 +145,7 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
             <li key={p.clienteId} className={styles.fila}>
               <span className={styles.datos}>
                 <strong>{nombreParticipante(p)}</strong>
-                <span className={styles.detalle}>
-                  {[p.socio?.dni && `DNI ${p.socio.dni}`, p.socio?.telefono, p.socio?.email].filter(Boolean).join(" · ")}
-                </span>
+                <span className={styles.detalle}>{datosDe(p)}</span>
               </span>
               {p.retiradaAt ? (
                 <Badge color="success" size="sm">
@@ -147,10 +170,26 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
   if (!sorteo.sePuedeSortear) {
     return (
       <section className={styles.panel} aria-label="Sorteo">
-        <p className={styles.resumen}>{resumen}</p>
+        {resumen}
         <Alert color="info" icon={<Users size={18} />}>
           Los ganadores se eligen cuando termina el día. Hasta ahora participan {participantes.length}.
         </Alert>
+        {participantes.length > 0 && (
+          <>
+            {buscador}
+            <ul className={styles.lista}>
+              {visibles.map((p) => (
+                <li key={p.clienteId} className={styles.fila}>
+                  <span className={styles.datos}>
+                    <strong>{nombreParticipante(p)}</strong>
+                    <span className={styles.detalle}>{datosDe(p, true)}</span>
+                  </span>
+                </li>
+              ))}
+              {!visibles.length && <li className={styles.vacio}>Nadie coincide con la búsqueda.</li>}
+            </ul>
+          </>
+        )}
       </section>
     );
   }
@@ -198,12 +237,12 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
 
   return (
     <section className={styles.panel} aria-label="Elegir ganadores">
-      <p className={styles.resumen}>{resumen}</p>
+      {resumen}
       <Alert color="info" icon={<Trophy size={18} />}>
         Tildá a los ganadores. Al confirmar, les llega un aviso y ven el premio en su calendario. No se puede deshacer.
       </Alert>
 
-      <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o DNI" ariaLabel="Buscar participante" />
+      {buscador}
       <p className={styles.contador} aria-live="polite">
         Elegidos: {elegidos.size} de {cantidadRegalos}
         {lleno && " · ya están todos los regalos"}
@@ -219,9 +258,7 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
                 checked={tildado}
                 onChange={(si) => (!si || !lleno) && tildar(p.clienteId, si)}
                 label={nombreParticipante(p)}
-                hint={[p.socio?.dni && `DNI ${p.socio.dni}`, p.socio?.telefono, `abrió el ${horaApertura(p.abiertaAt)}`]
-                  .filter(Boolean)
-                  .join(" · ")}
+                hint={datosDe(p, true)}
               />
             </li>
           );
