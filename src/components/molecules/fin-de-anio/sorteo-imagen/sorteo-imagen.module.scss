@@ -1,0 +1,55 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.etiqueta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tone-text);
+}
+
+.vista {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  // Cuadriculado para que se note si la foto tiene fondo transparente.
+  background: repeating-conic-gradient(#eef2f4 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.vacio {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+}
+
+.botones {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quitar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: #b42318;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}

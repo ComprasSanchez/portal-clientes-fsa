@@ -1,0 +1,85 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeleton {
+  height: 14rem;
+  border-radius: 1rem;
+}
+
+.resumen {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.contador {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tone-muted);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #e3ecef;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.apagada {
+  opacity: 0.55;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  color: var(--tone-text);
+}
+
+.detalle {
+  font-size: 0.8rem;
+  color: var(--tone-muted);
+  overflow-wrap: anywhere;
+}
+
+.vacio {
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+}
+
+.confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.botones {
+  display: flex;
+  gap: 0.75rem;
+
+  > * {
+    flex: 1;
+  }
+}

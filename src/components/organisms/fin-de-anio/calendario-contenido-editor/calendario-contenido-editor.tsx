@@ -11,15 +11,19 @@ import DescuentoGeneralForm from "@/components/molecules/fin-de-anio/descuento-g
 import DescuentoMarcaForm from "@/components/molecules/fin-de-anio/descuento-marca-form/descuento-marca-form";
 import RaspaditaForm from "@/components/molecules/fin-de-anio/raspadita-form/raspadita-form";
 import SorteoForm from "@/components/molecules/fin-de-anio/sorteo-form/sorteo-form";
+import SorteoImagen from "@/components/molecules/fin-de-anio/sorteo-imagen/sorteo-imagen";
 import TriviaForm from "@/components/molecules/fin-de-anio/trivia-form/trivia-form";
 import SegmentedControl from "@/components/molecules/segmented-control/segmented-control";
+import SorteoGanadores from "@/components/organisms/fin-de-anio/sorteo-ganadores/sorteo-ganadores";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   fechaLarga,
   guardarDiaAdmin,
   listarDiasAdmin,
   nombrePremio,
+  quitarImagenSorteo,
   resumenContenido,
+  subirImagenSorteo,
   TIPO_DIA_NOMBRE,
   TIPOS_DIA,
   vaciarDiaAdmin,
@@ -27,6 +31,7 @@ import {
   type ContenidoDe,
   type DiaAdmin,
 } from "@/lib/calendario-admin";
+import { achicarImagen } from "@/lib/achicar-imagen";
 import { mensajeErrorCalendario } from "@/lib/fin-de-anio";
 import type { CalendarioTipoDia } from "@/types/portal-calendario";
 import styles from "./calendario-contenido-editor.module.scss";
@@ -35,7 +40,7 @@ const mensaje = (e: unknown) => (e instanceof Error ? e.message : mensajeErrorCa
 const OPCIONES_TIPO = TIPOS_DIA.map((t) => ({ value: t, label: TIPO_DIA_NOMBRE[t] }));
 
 const MOTIVO_BLOQUEO = {
-  PASADO: "Este día ya pasó y no se puede cambiar.",
+  PASADO: "Este día ya pasó y su contenido no se puede cambiar.",
   CON_PARTICIPANTES: "Este día ya lo abrieron socios: queda como estaba.",
   SORTEO_HECHO: "El sorteo de este día ya se hizo.",
 } as const;
@@ -53,6 +58,8 @@ export default function CalendarioContenidoEditor() {
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
   const [vaciando, setVaciando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -69,6 +76,7 @@ export default function CalendarioContenidoEditor() {
 
   const abrir = (dia: DiaAdmin) => {
     setErrorGuardar(null);
+    setErrorFoto(null);
     setAviso(null);
     setTipo(dia.contenido?.tipo ?? null);
     setEditando(dia);
@@ -104,6 +112,42 @@ export default function CalendarioContenidoEditor() {
       setVaciando(false);
     }
   };
+
+  /** La foto se sube aparte del formulario, así se puede cambiar aunque el día ya tenga participantes. */
+  const cambiarFoto = async (accion: () => Promise<string | null>) => {
+    if (!editando) return;
+    setSubiendoFoto(true);
+    setErrorFoto(null);
+    try {
+      const actualizado = { ...editando, imagenUrl: await accion() };
+      reemplazar(actualizado);
+      setEditando(actualizado);
+    } catch (e) {
+      setErrorFoto(mensaje(e));
+    } finally {
+      setSubiendoFoto(false);
+    }
+  };
+
+  const fotoSorteo = editando && (
+    <SorteoImagen
+      imagenUrl={editando.imagenUrl ?? null}
+      subiendo={subiendoFoto}
+      error={errorFoto}
+      onElegir={(archivo) =>
+        void cambiarFoto(async () => {
+          const { imagenUrl } = await subirImagenSorteo(editando.fecha, await achicarImagen(archivo));
+          return imagenUrl;
+        })
+      }
+      onQuitar={() =>
+        void cambiarFoto(async () => {
+          await quitarImagenSorteo(editando.fecha);
+          return null;
+        })
+      }
+    />
+  );
 
   const faltan = dias?.filter((d) => !d.bloqueo && !d.contenido).length ?? 0;
   const formulario = editando && tipo && (
@@ -189,6 +233,12 @@ export default function CalendarioContenidoEditor() {
                 ))}
               </ul>
             )}
+            {editando.contenido?.tipo === "SORTEO" && (
+              <>
+                {fotoSorteo}
+                <SorteoGanadores key={editando.fecha} fecha={editando.fecha} onConfirmado={() => void cargar()} />
+              </>
+            )}
           </div>
         ) : (
           editando && (
@@ -212,6 +262,12 @@ export default function CalendarioContenidoEditor() {
               ) : (
                 <p className={styles.elegi}>Elegí una opción para cargar el día.</p>
               )}
+              {tipo === "SORTEO" &&
+                (editando.contenido?.tipo === "SORTEO" ? (
+                  fotoSorteo
+                ) : (
+                  <p className={styles.elegi}>Guardá el sorteo para poder subir la foto del premio.</p>
+                ))}
               {editando.contenido && (
                 <button type="button" className={styles.vaciar} onClick={() => void vaciar()} disabled={vaciando}>
                   <Trash2 size={16} /> {vaciando ? "Vaciando…" : "Dejar el día sin cargar"}
