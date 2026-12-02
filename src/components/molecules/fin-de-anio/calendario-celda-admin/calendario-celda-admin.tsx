@@ -12,7 +12,9 @@ type CalendarioCeldaAdminProps = {
 export default function CalendarioCeldaAdmin({ dia, onAbrir }: CalendarioCeldaAdminProps) {
   const { contenido, bloqueo } = dia;
   const estado = contenido ? TIPO_DIA_NOMBRE[contenido.tipo] : "Sin cargar";
-  const etiqueta = `${fechaLarga(dia.fecha)}: ${estado}${bloqueo ? `, ${BLOQUEO_TEXTO[bloqueo].toLowerCase()}` : ""}`;
+  // Sorteo que ya terminó y todavía no tiene ganadores.
+  const faltaSortear = contenido?.tipo === "SORTEO" && bloqueo === "PASADO" && !dia.sorteoHecho;
+  const etiqueta = `${fechaLarga(dia.fecha)}: ${estado}${bloqueo ? `, ${BLOQUEO_TEXTO[bloqueo].toLowerCase()}` : ""}${faltaSortear ? ", falta elegir ganadores" : ""}`;
 
   return (
     <button
@@ -34,6 +36,7 @@ export default function CalendarioCeldaAdmin({ dia, onAbrir }: CalendarioCeldaAd
           </span>
           <span className={styles.tipo}>{TIPO_DIA_NOMBRE[contenido.tipo]}</span>
           <span className={styles.resumen}>{resumenContenido(contenido)}</span>
+          {faltaSortear && <span className={styles.faltaSortear}>Falta sortear</span>}
         </span>
       ) : (
         <span className={styles.sinCargar}>{bloqueo ? "" : "Cargar"}</span>

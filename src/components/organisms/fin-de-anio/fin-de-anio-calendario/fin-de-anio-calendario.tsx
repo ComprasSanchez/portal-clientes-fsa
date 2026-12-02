@@ -17,6 +17,7 @@ import RegalosPendientes from "@/components/molecules/fin-de-anio/regalos-pendie
 import RetiroComprobante from "@/components/molecules/fin-de-anio/retiro-comprobante/retiro-comprobante";
 import TriviaPreguntas from "@/components/molecules/fin-de-anio/trivia-preguntas/trivia-preguntas";
 import IdentityGate from "@/components/molecules/identity-gate/identity-gate";
+import PremioSorteo from "@/components/molecules/fin-de-anio/premio-sorteo/premio-sorteo";
 import CalendarioRevelado from "@/components/organisms/fin-de-anio/calendario-revelado/calendario-revelado";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import {
@@ -181,6 +182,15 @@ export default function FinDeAnioCalendario() {
         />
       );
     }
+    if (casilla.contenido?.tipo === "SORTEO") {
+      return (
+        <PremioSorteo
+          cantidad={casilla.contenido.cantidadRegalos}
+          nombre={casilla.contenido.queSeGana ?? null}
+          imagenUrl={casilla.contenido.imagenUrl}
+        />
+      );
+    }
     if (casilla.resultado?.tipo !== "RASPADITA") return null;
     const { premio } = casilla.resultado;
     const carta = (
@@ -290,7 +300,7 @@ export default function FinDeAnioCalendario() {
           animado={revelado.animado}
           esHoy={revelado.casilla.fecha === hoy}
           extra={extraDe(revelado.casilla)}
-          extraEnMarco={revelado.casilla.resultado?.tipo === "RASPADITA"}
+          extraEnMarco={revelado.casilla.resultado?.tipo === "RASPADITA" || revelado.casilla.contenido?.tipo === "SORTEO"}
           onCerrar={cerrarRevelado}
           onVerBases={() => setVerBases(true)}
         />

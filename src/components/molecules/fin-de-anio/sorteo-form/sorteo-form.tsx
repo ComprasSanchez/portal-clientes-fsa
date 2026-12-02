@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import TextField from "@/components/atoms/text-field/text-field";
+import PremioSorteo from "@/components/molecules/fin-de-anio/premio-sorteo/premio-sorteo";
 import DiaFormPie from "@/components/molecules/fin-de-anio/dia-form-pie/dia-form-pie";
 import VistaPreviaSocio from "@/components/molecules/fin-de-anio/vista-previa-socio/vista-previa-socio";
 import { enteroEntre, type ContenidoAdmin, type ContenidoDe } from "@/lib/calendario-admin";
@@ -13,10 +14,14 @@ type SorteoFormProps = {
   onGuardar: (contenido: ContenidoAdmin) => Promise<void>;
   /** Error del guardado (ya en lenguaje para el colaborador). */
   error?: string | null;
+  /** Campo para subir la foto del premio. */
+  foto?: ReactNode;
+  /** Foto actual, para la vista previa. */
+  fotoUrl?: string | null;
 };
 
 /** Sorteo del día: cuántos ganan y qué se sortea. */
-export default function SorteoForm({ inicial, onGuardar, error }: SorteoFormProps) {
+export default function SorteoForm({ inicial, onGuardar, error, foto, fotoUrl }: SorteoFormProps) {
   const [cantidad, setCantidad] = useState(inicial ? String(inicial.cantidadRegalos) : "");
   const [queSeGana, setQueSeGana] = useState(inicial?.queSeGana ?? "");
   const [errorCantidad, setErrorCantidad] = useState<string | null>(null);
@@ -59,15 +64,10 @@ export default function SorteoForm({ inicial, onGuardar, error }: SorteoFormProp
         value={queSeGana}
         onChange={(e) => setQueSeGana(e.target.value)}
       />
-      <VistaPreviaSocio
-        titulo="¡Ya estás participando!"
-        detalle={
-          queSeGana.trim()
-            ? `Se sortea ${queSeGana.trim()}. El resultado sale mañana: volvé a ver si ganaste.`
-            : "El resultado sale mañana. Volvé a ver si ganaste."
-        }
-        extra={`${queSeGana.trim() ? "Ganadores" : "Regalos sorpresa en juego"}: ${numero ?? "X"}`}
-      />
+      {foto}
+      <VistaPreviaSocio titulo="¡Ya estás participando!" detalle="El resultado sale mañana. Volvé a ver si ganaste.">
+        <PremioSorteo key={fotoUrl ?? ""} cantidad={numero ?? 0} nombre={queSeGana.trim() || null} imagenUrl={fotoUrl} />
+      </VistaPreviaSocio>
       <DiaFormPie error={error} guardando={guardando} />
     </form>
   );

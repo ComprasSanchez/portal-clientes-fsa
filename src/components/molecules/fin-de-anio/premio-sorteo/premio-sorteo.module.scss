@@ -1,0 +1,36 @@
+// Como el diseño "Sorteo · Día" de Marketing: va dentro del recuadro punteado.
+.premio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.cantidad {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 4px;
+}
+
+.foto {
+  display: block;
+  width: 62%;
+  max-width: 220px;
+  height: auto;
+  margin: 8px auto 0;
+  filter: drop-shadow(0 12px 14px rgba(90, 60, 0, 0.3));
+}
+
+.nombre {
+  margin: 6px 0 0;
+  font-size: 24px;
+  line-height: 1.05;
+}
