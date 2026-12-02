@@ -60,6 +60,17 @@ export default function CalendarioContenidoEditor() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  // Foto elegida antes de guardar el sorteo: se sube recién al guardar.
+  const [fotoPendiente, setFotoPendiente] = useState<{ archivo: File; url: string } | null>(null);
+
+  const cambiarPendiente = (archivo: File | null) =>
+    setFotoPendiente((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return archivo ? { archivo, url: URL.createObjectURL(archivo) } : null;
+    });
+
+  const subirFoto = async (fecha: string, archivo: File) =>
+    (await subirImagenSorteo(fecha, await achicarImagen(archivo))).imagenUrl;
 
   const cargar = useCallback(async () => {
     try {
@@ -77,6 +88,7 @@ export default function CalendarioContenidoEditor() {
   const abrir = (dia: DiaAdmin) => {
     setErrorGuardar(null);
     setErrorFoto(null);
+    cambiarPendiente(null);
     setAviso(null);
     setTipo(dia.contenido?.tipo ?? null);
     setEditando(dia);
@@ -86,16 +98,35 @@ export default function CalendarioContenidoEditor() {
 
   const guardar = async (contenido: ContenidoAdmin) => {
     if (!editando) return;
+    let guardado: DiaAdmin;
     try {
       setErrorGuardar(null);
-      reemplazar(await guardarDiaAdmin(editando.fecha, contenido));
-      setAviso(`Listo, quedó cargado el ${fechaLarga(editando.fecha).toLowerCase()}.`);
-      setEditando(null);
+      guardado = await guardarDiaAdmin(editando.fecha, contenido);
     } catch (e) {
       setErrorGuardar(mensaje(e));
       // Puede que alguien lo haya abierto mientras tanto: se refresca la lista.
       void cargar();
+      return;
     }
+    if (contenido.tipo === "SORTEO" && fotoPendiente) {
+      setSubiendoFoto(true);
+      try {
+        guardado = { ...guardado, imagenUrl: await subirFoto(editando.fecha, fotoPendiente.archivo) };
+        cambiarPendiente(null);
+      } catch (e) {
+        // El sorteo ya quedó guardado: se deja la hoja abierta para reintentar la foto.
+        reemplazar(guardado);
+        setEditando(guardado);
+        cambiarPendiente(null);
+        setErrorFoto(`El sorteo quedó guardado, pero la foto no se pudo subir. ${mensaje(e)}`);
+        return;
+      } finally {
+        setSubiendoFoto(false);
+      }
+    }
+    reemplazar(guardado);
+    setAviso(`Listo, quedó cargado el ${fechaLarga(editando.fecha).toLowerCase()}.`);
+    setEditando(null);
   };
 
   const vaciar = async () => {
@@ -129,23 +160,25 @@ export default function CalendarioContenidoEditor() {
     }
   };
 
+  // Sorteo sin guardar: la foto queda pendiente y se sube con el Guardar.
+  const sorteoGuardado = editando?.contenido?.tipo === "SORTEO";
   const fotoSorteo = editando && (
     <SorteoImagen
-      imagenUrl={editando.imagenUrl ?? null}
+      imagenUrl={fotoPendiente?.url ?? editando.imagenUrl ?? null}
       subiendo={subiendoFoto}
       error={errorFoto}
-      onElegir={(archivo) =>
-        void cambiarFoto(async () => {
-          const { imagenUrl } = await subirImagenSorteo(editando.fecha, await achicarImagen(archivo));
-          return imagenUrl;
-        })
-      }
-      onQuitar={() =>
+      onElegir={(archivo) => {
+        setErrorFoto(null);
+        if (!sorteoGuardado) return cambiarPendiente(archivo);
+        void cambiarFoto(() => subirFoto(editando.fecha, archivo));
+      }}
+      onQuitar={() => {
+        if (fotoPendiente) return cambiarPendiente(null);
         void cambiarFoto(async () => {
           await quitarImagenSorteo(editando.fecha);
           return null;
-        })
-      }
+        });
+      }}
     />
   );
 
@@ -162,7 +195,13 @@ export default function CalendarioContenidoEditor() {
         <TriviaForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
       )}
       {tipo === "SORTEO" && (
-        <SorteoForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
+        <SorteoForm
+          inicial={delTipo(editando.contenido, tipo)}
+          onGuardar={guardar}
+          error={errorGuardar}
+          foto={fotoSorteo}
+          fotoUrl={fotoPendiente?.url ?? editando.imagenUrl ?? null}
+        />
       )}
       {tipo === "RASPADITA" && (
         <RaspaditaForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
@@ -262,12 +301,6 @@ export default function CalendarioContenidoEditor() {
               ) : (
                 <p className={styles.elegi}>Elegí una opción para cargar el día.</p>
               )}
-              {tipo === "SORTEO" &&
-                (editando.contenido?.tipo === "SORTEO" ? (
-                  fotoSorteo
-                ) : (
-                  <p className={styles.elegi}>Guardá el sorteo para poder subir la foto del premio.</p>
-                ))}
               {editando.contenido && (
                 <button type="button" className={styles.vaciar} onClick={() => void vaciar()} disabled={vaciando}>
                   <Trash2 size={16} /> {vaciando ? "Vaciando…" : "Dejar el día sin cargar"}
