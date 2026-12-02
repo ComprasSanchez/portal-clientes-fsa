@@ -28,6 +28,14 @@ $shadow: rgba(0, 0, 0, 0.08);
   }
 }
 
+.sm {
+  width: auto;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
 .primary {
   background: $purple;
   color: $white;

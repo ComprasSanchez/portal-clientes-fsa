@@ -32,6 +32,7 @@ export default function SorteoImagen({ imagenUrl, subiendo, error, onElegir, onQ
         <PortalButton
           tone="socios"
           variant="secondary"
+          size="sm"
           loading={subiendo}
           icon={<ImagePlus size={18} />}
           onClick={() => input.current?.click()}
