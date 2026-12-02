@@ -223,14 +223,31 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
   const premio = (c?.tipo === "SORTEO" ? c.queSeGana : null) || null;
   if (r?.tipo === "SORTEO") {
     if (casilla.sorteo === "GANASTE") {
+      const sp = casilla.sorteoPremio;
+      const lineas: CalendarioRegaloLinea[] = [
+        { texto: "¡Ganaste!", tamano: "l" },
+        { texto: "el sorteo", tamano: "s" },
+      ];
+      if (sp?.retiradoAt) {
+        return { titulo: "¡Ganaste el sorteo!", detalle: `Ya retiraste ${premio ?? "tu regalo"}.`, recuadro: null, lineas };
+      }
+      if (sp?.vencido) {
+        return {
+          titulo: "¡Ganaste el sorteo!",
+          detalle: `Se pasó la fecha para retirar ${premio ?? "el regalo"}${sp.retirarHasta ? ` (era hasta el ${fechaCortaCalendario(sp.retirarHasta)})` : ""}.`,
+          recuadro: null,
+          lineas,
+        };
+      }
       return {
         titulo: "¡Ganaste el sorteo!",
-        detalle: `Te llevás ${premio ?? "un regalo sorpresa"}. Retiralo en cualquier sucursal escaneando el QR desde acá.`,
-        recuadro: null,
-        lineas: [
-          { texto: "¡Ganaste!", tamano: "l" },
-          { texto: "el sorteo", tamano: "s" },
-        ],
+        detalle:
+          `Te llevás ${premio ?? "un regalo sorpresa"}. Retiralo en cualquier sucursal escaneando el QR desde acá.` +
+          (sp?.condiciones ? ` ${sp.condiciones}` : ""),
+        recuadro: sp?.retirarHasta
+          ? { etiqueta: "Retiralo hasta el", valor: fechaCortaCalendario(sp.retirarHasta) }
+          : null,
+        lineas,
       };
     }
     if (casilla.sorteo === "NO_GANASTE") {
@@ -244,12 +261,11 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
         ],
       };
     }
+    // Lo que está en juego (cantidad, foto y premio) va en PremioSorteo.
     return {
       titulo: "¡Ya estás participando!",
-      detalle: premio
-        ? `Se sortea ${premio}. El resultado sale mañana: volvé a ver si ganaste.`
-        : "El resultado sale mañana. Volvé a ver si ganaste.",
-      recuadro: { etiqueta: premio ? "Ganadores" : "Regalos sorpresa en juego", valor: String(r.cantidadRegalos) },
+      detalle: "El resultado sale mañana. Volvé a ver si ganaste.",
+      recuadro: null,
       lineas: [
         { texto: "Sorteo", tamano: "l" },
         { texto: `${r.cantidadRegalos} regalos`, tamano: "s" },
@@ -462,6 +478,13 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_CONTENIDO_INVALIDO: "Revisá los datos del día: hay algo incompleto o fuera de rango.",
   CALENDARIO_DIA_CON_PARTICIPANTES: "Ese día ya lo abrieron socios y no se puede cambiar.",
   CALENDARIO_SORTEO_YA_EJECUTADO: "El sorteo de ese día ya se hizo.",
+  CALENDARIO_SORTEO_TODAVIA_NO: "Los ganadores se eligen cuando termina el día del sorteo.",
+  CALENDARIO_SORTEO_GANADORES_INVALIDOS: "Revisá los ganadores: tienen que haber participado y no pueden ser más que los regalos.",
+  CALENDARIO_SORTEO_PLAZO_INVALIDO: "La fecha para retirar no puede ser anterior a hoy.",
+  CALENDARIO_SORTEO_VENCIDO: "Se pasó la fecha para retirar el regalo del sorteo.",
+  CALENDARIO_TIPO_INCORRECTO: "Ese día no es un sorteo.",
+  CALENDARIO_IMAGEN_INVALIDA: "La foto tiene que ser PNG, JPG o WebP y no muy pesada.",
+  CALENDARIO_IMAGENES_SIN_CONFIGURAR: "Todavía no se pueden subir fotos. Avisale al equipo de sistemas.",
   CALENDARIO_SIN_PERMISO: "No tenés permiso para cargar el calendario.",
 };
 
@@ -481,12 +504,25 @@ export function extraerCodigoRetiro(texto: string): string | null {
   }
 }
 
-/** "Regalo del viernes 4/12: un kit Dermaglós" (o "regalo sorpresa"). */
-export function textoRegalo(r: { fecha: string; origen: "RASPADITA" | "SORTEO"; queSeGana?: string | null }): string {
+/** "5 de diciembre" (fecha YYYY-MM-DD). */
+export function fechaCortaCalendario(fecha: string): string {
+  return new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", day: "numeric", month: "long" }).format(
+    new Date(`${fecha}T12:00:00Z`),
+  );
+}
+
+/** "Sorteo del jueves 2/12: un kit Dermaglós (retiralo hasta el 10/12)" (o "regalo sorpresa"). */
+export function textoRegalo(r: {
+  fecha: string;
+  origen: "RASPADITA" | "SORTEO";
+  queSeGana?: string | null;
+  retirarHasta?: string | null;
+}): string {
   const dia = new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "long" }).format(
     new Date(`${r.fecha}T12:00:00Z`),
   );
   const [, mes, d] = r.fecha.split("-");
   const que = r.queSeGana || "regalo sorpresa";
-  return `${r.origen === "SORTEO" ? "Sorteo" : "Raspadita"} del ${dia} ${Number(d)}/${Number(mes)}: ${que}`;
+  const plazo = r.retirarHasta ? ` (retiralo hasta el ${fechaCortaCalendario(r.retirarHasta)})` : "";
+  return `${r.origen === "SORTEO" ? "Sorteo" : "Raspadita"} del ${dia} ${Number(d)}/${Number(mes)}: ${que}${plazo}`;
 }

@@ -43,6 +43,41 @@ export type DiaAdmin = {
   salieron?: Record<string, number> | null;
   /** null = se puede editar. */
   bloqueo: BloqueoDia | null;
+  /** Sorteo: ya se confirmaron los ganadores. */
+  sorteoHecho?: boolean;
+  /** Sorteo: link a la foto del premio. */
+  imagenUrl?: string | null;
+};
+
+/** Datos del socio al abrir el día (null si abrió antes de que se guardaran). */
+export type SocioParticipante = {
+  nombre: string | null;
+  dni: string | null;
+  telefono: string | null;
+  email: string | null;
+};
+
+export type ParticipanteSorteo = {
+  clienteId: string;
+  socio: SocioParticipante | null;
+  abiertaAt: string;
+  ganador: boolean;
+  retiradaAt: string | null;
+  sucursalRetiro: string | null;
+};
+
+export type SorteoAdmin = {
+  fecha: string;
+  cantidadRegalos: number;
+  queSeGana: string | null;
+  /** null = todavía no se eligieron ganadores. */
+  ejecutadoAt: string | null;
+  retirarHasta: string | null;
+  condiciones: string | null;
+  /** El día ya terminó y todavía no se confirmaron ganadores. */
+  sePuedeSortear: boolean;
+  imagenUrl: string | null;
+  participantes: ParticipanteSorteo[];
 };
 
 export const consultarPermisoCalendario = () => pedir<{ habilitado: boolean }>(`${BASE}/permiso`);
@@ -53,6 +88,39 @@ export const guardarDiaAdmin = (fecha: string, contenido: ContenidoAdmin) =>
   pedir<DiaAdmin>(`${BASE}/dias/${fecha}`, { contenido }, "PUT");
 
 export const vaciarDiaAdmin = (fecha: string) => pedir<void>(`${BASE}/dias/${fecha}`, undefined, "DELETE");
+
+export const obtenerSorteoAdmin = (fecha: string) => pedir<SorteoAdmin>(`${BASE}/dias/${fecha}/sorteo`);
+
+/** Confirma ganadores (clienteId); `avisosFallidos` = a cuántos no se les pudo avisar. */
+export const confirmarSorteoAdmin = (
+  fecha: string,
+  datos: { ganadores: string[]; retirarHasta: string; condiciones: string | null },
+) => pedir<SorteoAdmin & { avisosFallidos: number }>(`${BASE}/dias/${fecha}/sorteo`, datos);
+
+/** Sube la foto del premio (ya achicada) y devuelve el link para verla. */
+export const subirImagenSorteo = (fecha: string, imagen: { imagenBase64: string; tipo: string }) =>
+  pedir<{ imagenUrl: string | null }>(`${BASE}/dias/${fecha}/imagen`, imagen, "PUT");
+
+export const quitarImagenSorteo = (fecha: string) => pedir<void>(`${BASE}/dias/${fecha}/imagen`, undefined, "DELETE");
+
+/** Nombre del participante para la lista ("Sin datos" si abrió antes de guardarse). */
+export const nombreParticipante = (p: ParticipanteSorteo) =>
+  p.socio?.nombre || (p.socio?.dni ? `DNI ${p.socio.dni}` : "Sin datos del socio");
+
+/** Para buscar por nombre o DNI sin importar tildes ni mayúsculas. */
+export const textoBuscable = (p: ParticipanteSorteo) =>
+  [p.socio?.nombre, p.socio?.dni]
+    .filter(Boolean)
+    .join(" ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/** "10/12" */
+export const fechaNumerica = (fecha: string) => {
+  const [, mes, dia] = fecha.split("-");
+  return `${Number(dia)}/${Number(mes)}`;
+};
 
 export const TIPO_DIA_NOMBRE: Record<CalendarioTipoDia, string> = {
   DESCUENTO_MARCA: "Descuento de marca",

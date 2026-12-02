@@ -18,7 +18,7 @@ export type CalendarioPregunta = {
 export type CalendarioContenido =
   | { tipo: "TRIVIA"; puntos: number; preguntas: CalendarioPregunta[] }
   | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number; condiciones: string | null; imagenUrl: string | null }
-  | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana?: string | null }
+  | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana?: string | null; imagenUrl?: string | null }
   | { tipo: "RASPADITA"; premios: Pick<CalendarioPremio, "tipo" | "puntos" | "queSeGana">[] }
   | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null };
 
@@ -66,6 +66,14 @@ export type CalendarioCasilla = {
     sinCuentaPuntos?: boolean;
   } | null;
   sorteo: "PENDIENTE" | "GANASTE" | "NO_GANASTE" | null;
+  /** Solo si ganó el sorteo: hasta cuándo retira, condiciones y si ya lo retiró. */
+  sorteoPremio?: {
+    retirarHasta: string | null;
+    condiciones: string | null;
+    retiradoAt: string | null;
+    sucursalRetiro: string | null;
+    vencido: boolean;
+  } | null;
 };
 
 export type CalendarioRegalo = {
@@ -75,6 +83,8 @@ export type CalendarioRegalo = {
   sucursalRetiro: string | null;
   /** Qué se gana (si se cargó); null o ausente = sorpresa. */
   queSeGana?: string | null;
+  /** Solo sorteo: último día para retirarlo. */
+  retirarHasta?: string | null;
 };
 
 export type CalendarioDelSocio = {
