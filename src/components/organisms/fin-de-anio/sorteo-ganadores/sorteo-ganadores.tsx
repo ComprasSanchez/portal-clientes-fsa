@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, Trophy, Users } from "lucide-react";
+import { FileSpreadsheet, Trophy, Users } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
 import Badge from "@/components/atoms/badge/badge";
 import PortalButton from "@/components/atoms/button/button";
@@ -103,14 +103,14 @@ export default function SorteoGanadores({ fecha, onConfirmado }: SorteoGanadores
         {cantidadRegalos === 1 ? "regalo" : "regalos"} · {sorteo.queSeGana ?? "regalo sorpresa"}
       </p>
       {participantes.length > 0 && (
-        <PortalButton
-          tone="socios"
-          variant="secondary"
-          icon={<Download size={16} />}
+        <button
+          type="button"
+          className={styles.descargar}
           onClick={() => descargarParticipantesSorteo(sorteo)}
+          title="Descargar participantes en Excel"
         >
-          Descargar Excel
-        </PortalButton>
+          <FileSpreadsheet size={16} aria-hidden /> Excel
+        </button>
       )}
     </div>
   );

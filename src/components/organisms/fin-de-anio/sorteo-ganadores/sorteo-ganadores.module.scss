@@ -91,3 +91,22 @@
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
 }
+
+.descargar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--tone-primary-text, var(--tone-primary));
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tone-primary) 10%, transparent);
+  }
+}
