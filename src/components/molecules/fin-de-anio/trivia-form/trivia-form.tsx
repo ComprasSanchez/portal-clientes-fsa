@@ -6,6 +6,7 @@ import TextField from "@/components/atoms/text-field/text-field";
 import DiaFormPie from "@/components/molecules/fin-de-anio/dia-form-pie/dia-form-pie";
 import VistaPreviaSocio from "@/components/molecules/fin-de-anio/vista-previa-socio/vista-previa-socio";
 import { enteroEntre, type ContenidoAdmin, type ContenidoDe } from "@/lib/calendario-admin";
+import { textoPuntosTrivia } from "@/lib/fin-de-anio";
 import { useEnvioFormulario } from "@/lib/use-envio-formulario";
 import styles from "./trivia-form.module.scss";
 
@@ -79,6 +80,13 @@ export default function TriviaForm({ inicial, onGuardar, error }: TriviaFormProp
         maxLength={7}
         autoComplete="off"
         placeholder="Ej.: 500"
+        hint={
+          preguntas.length > 1
+            ? numero !== null
+              ? `Con ${preguntas.length} preguntas, cada una bien suma ${Math.floor(numero / preguntas.length)}.`
+              : "Cada pregunta bien suma su parte de los puntos."
+            : undefined
+        }
         value={puntos}
         onChange={(e) => {
           setPuntos(e.target.value.replace(/\D/g, ""));
@@ -160,7 +168,7 @@ export default function TriviaForm({ inicial, onGuardar, error }: TriviaFormProp
 
       <VistaPreviaSocio
         titulo="Trivia del día"
-        detalle={`Respondé bien y sumá ${numero ?? "X"} puntos.`}
+        detalle={textoPuntosTrivia(numero, preguntas.length)}
         extra={preguntas[0]?.texto.trim() || null}
       />
       <DiaFormPie error={aviso ?? error} guardando={guardando} />
