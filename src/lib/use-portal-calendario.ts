@@ -5,6 +5,7 @@ import { mensajeErrorCalendario } from "@/lib/fin-de-anio";
 import type {
   CalendarioCasilla,
   CalendarioDelSocio,
+  CalendarioGanadoresSorteo,
   CalendarioRetiro,
 } from "@/types/portal-calendario";
 
@@ -14,6 +15,10 @@ export class CalendarioAccionError extends Error {
     super(mensajeErrorCalendario(code));
   }
 }
+
+/** Ganadores de un sorteo ya hecho (los ve cualquier socio). */
+export const obtenerGanadoresSorteo = (fecha: string) =>
+  pedir<CalendarioGanadoresSorteo>(`/api/portal/me/calendario/dias/${fecha}/ganadores`);
 
 export async function pedir<T>(url: string, body?: unknown, method?: "DELETE" | "PUT"): Promise<T> {
   const res = await fetch(url, {
@@ -101,11 +106,26 @@ export function usePortalCalendario({ enabled }: { enabled: boolean }) {
     [refresh],
   );
 
+  // El aviso "¡Ganaste!" se muestra una vez: se marca enseguida para no repetirlo.
+  const marcarAvisoVisto = useCallback(async (fecha: string) => {
+    setCalendario((prev) =>
+      prev
+        ? {
+            ...prev,
+            casillas: prev.casillas.map((c) =>
+              c.fecha === fecha && c.sorteoPremio ? { ...c, sorteoPremio: { ...c.sorteoPremio, avisoVisto: true } } : c,
+            ),
+          }
+        : prev,
+    );
+    await pedir<void>(`/api/portal/me/calendario/dias/${fecha}/sorteo/aviso-visto`, {}).catch(() => undefined);
+  }, []);
+
   // Solo pruebas: vuelve a cerrar todas las casillas.
   const reiniciar = useCallback(async () => {
     await pedir<{ borradas: number }>("/api/portal/me/calendario/aperturas", undefined, "DELETE");
     await refresh();
   }, [refresh]);
 
-  return { calendario, isLoading, error, refresh, abrir, responderTrivia, retirar, reiniciar };
+  return { calendario, isLoading, error, refresh, abrir, responderTrivia, retirar, reiniciar, marcarAvisoVisto };
 }

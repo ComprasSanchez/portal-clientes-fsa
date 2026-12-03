@@ -186,20 +186,34 @@ export type CalendarioTextos = {
 };
 
 /** Textos de un día ya abierto, según su tipo y lo que le tocó al socio. */
-export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada = true): CalendarioTextos {
+/** Para el texto del ganador: si se lo puede contactar y qué día es hoy. */
+export type DatosGanador = { celularVerificado: boolean; hoy: string };
+
+const diaAnterior = (fecha: string) =>
+  new Date(Date.parse(`${fecha}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+export function textosDeCasilla(
+  casilla: CalendarioCasilla,
+  dia: number,
+  raspada = true,
+  ganador?: DatosGanador,
+): CalendarioTextos {
   const c = casilla.contenido;
   const r = casilla.resultado;
   const enCaja = { etiqueta: "Mostrá esta pantalla en caja", valor: `Válido el ${fechaLegible(dia)}` };
 
   if (c?.tipo === "DESCUENTO_MARCA") {
     return {
-      titulo: `¡${c.porcentaje}% OFF en ${c.marca}!`,
+      titulo: tituloDescuentoMarca(c),
       detalle: c.condiciones ?? "Exclusivo para socios, solo en sucursal.",
       recuadro: enCaja,
-      lineas: [
-        { texto: `${c.porcentaje}% off en`, tamano: "l" },
-        { texto: c.marca, tamano: "m" },
-      ],
+      // Con título propio va ese texto; si no, "50% off en / Isdin".
+      lineas: c.titulo?.trim()
+        ? [{ texto: c.titulo.trim(), tamano: "m" }]
+        : [
+            { texto: `${c.porcentaje}% off en`, tamano: "l" },
+            { texto: c.marca, tamano: "m" },
+          ],
     };
   }
   if (c?.tipo === "DESCUENTO_GENERAL") {
@@ -239,10 +253,17 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
           lineas,
         };
       }
+      const cuando =
+        ganador && diaAnterior(ganador.hoy) === casilla.fecha
+          ? "de ayer"
+          : `del ${fechaCortaCalendario(casilla.fecha)}`;
       return {
-        titulo: "¡Ganaste el sorteo!",
+        titulo: "🎉 ¡Felicitaciones, ganaste!",
         detalle:
-          `Te llevás ${premio ?? "un regalo sorpresa"}. Retiralo en cualquier sucursal escaneando el QR desde acá.` +
+          `Ganaste el sorteo ${cuando} del Calendario SocioSA. ` +
+          (ganador?.celularVerificado === false
+            ? "Para coordinar la entrega, completá tus datos personales así podemos comunicarnos con vos."
+            : "Nos vamos a contactar con vos para coordinar la entrega de tu premio.") +
           (sp?.condiciones ? ` ${sp.condiciones}` : ""),
         recuadro: sp?.retirarHasta
           ? { etiqueta: "Retiralo hasta el", valor: fechaCortaCalendario(sp.retirarHasta) }
@@ -546,3 +567,7 @@ export function textoPuntosTrivia(puntos: number | null, preguntas: number): str
   if (puntos === null || preguntas <= 1) return `Respondé bien y sumá ${puntos ?? "X"} puntos.`;
   return `Cada respuesta correcta suma ${Math.floor(puntos / preguntas)} puntos. Si acertás todas, ${puntos}.`;
 }
+
+/** Título del descuento de marca: el que escribió el colaborador o "¡50% OFF en Isdin!". */
+export const tituloDescuentoMarca = (c: { titulo?: string | null; porcentaje: number | null; marca: string }) =>
+  c.titulo?.trim() || `¡${c.porcentaje ?? "X"}% OFF en ${c.marca || "la marca"}!`;
