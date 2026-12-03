@@ -193,13 +193,16 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
 
   if (c?.tipo === "DESCUENTO_MARCA") {
     return {
-      titulo: `¡${c.porcentaje}% OFF en ${c.marca}!`,
+      titulo: tituloDescuentoMarca(c),
       detalle: c.condiciones ?? "Exclusivo para socios, solo en sucursal.",
       recuadro: enCaja,
-      lineas: [
-        { texto: `${c.porcentaje}% off en`, tamano: "l" },
-        { texto: c.marca, tamano: "m" },
-      ],
+      // Con título propio va ese texto; si no, "50% off en / Isdin".
+      lineas: c.titulo?.trim()
+        ? [{ texto: c.titulo.trim(), tamano: "m" }]
+        : [
+            { texto: `${c.porcentaje}% off en`, tamano: "l" },
+            { texto: c.marca, tamano: "m" },
+          ],
     };
   }
   if (c?.tipo === "DESCUENTO_GENERAL") {
@@ -546,3 +549,7 @@ export function textoPuntosTrivia(puntos: number | null, preguntas: number): str
   if (puntos === null || preguntas <= 1) return `Respondé bien y sumá ${puntos ?? "X"} puntos.`;
   return `Cada respuesta correcta suma ${Math.floor(puntos / preguntas)} puntos. Si acertás todas, ${puntos}.`;
 }
+
+/** Título del descuento de marca: el que escribió el colaborador o "¡50% OFF en Isdin!". */
+export const tituloDescuentoMarca = (c: { titulo?: string | null; porcentaje: number | null; marca: string }) =>
+  c.titulo?.trim() || `¡${c.porcentaje ?? "X"}% OFF en ${c.marca || "la marca"}!`;

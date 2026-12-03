@@ -17,7 +17,16 @@ export type CalendarioPregunta = {
 
 export type CalendarioContenido =
   | { tipo: "TRIVIA"; puntos: number; preguntas: CalendarioPregunta[] }
-  | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number; condiciones: string | null; imagenUrl: string | null }
+  | {
+      tipo: "DESCUENTO_MARCA";
+      marca: string;
+      /** null solo si hay título. */
+      porcentaje: number | null;
+      /** Título que escribió el colaborador; null = se arma con marca y %. */
+      titulo?: string | null;
+      condiciones: string | null;
+      imagenUrl: string | null;
+    }
   | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana?: string | null; imagenUrl?: string | null }
   | { tipo: "RASPADITA"; premios: Pick<CalendarioPremio, "tipo" | "puntos" | "queSeGana">[] }
   | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null };
@@ -70,6 +79,8 @@ export type CalendarioCasilla = {
     sinCuentaPuntos?: boolean;
   } | null;
   sorteo: "PENDIENTE" | "GANASTE" | "NO_GANASTE" | null;
+  /** Sorteo con ganadores confirmados (aunque no haya abierto el día): se puede ver quiénes ganaron. */
+  sorteoHecho?: boolean;
   /** Solo si ganó el sorteo: hasta cuándo retira, condiciones y si ya lo retiró. */
   sorteoPremio?: {
     retirarHasta: string | null;
@@ -77,7 +88,19 @@ export type CalendarioCasilla = {
     retiradoAt: string | null;
     sucursalRetiro: string | null;
     vencido: boolean;
+    /** Ya vio el aviso "¡Ganaste!" (se muestra una sola vez, en cualquier dispositivo). */
+    avisoVisto?: boolean;
   } | null;
+};
+
+/** Ganadores de un sorteo para todos: solo nombre + inicial y final del DNI. */
+export type CalendarioGanadoresSorteo = {
+  fecha: string;
+  queSeGana: string | null;
+  cantidadRegalos: number;
+  participantes: number;
+  imagenUrl: string | null;
+  ganadores: { nombre: string; dniFinal: string | null }[];
 };
 
 export type CalendarioRegalo = {

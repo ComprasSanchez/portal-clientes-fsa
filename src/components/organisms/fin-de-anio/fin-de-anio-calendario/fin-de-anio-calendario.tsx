@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Trophy } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
 import PortalButton from "@/components/atoms/button/button";
 import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
@@ -19,6 +20,7 @@ import TriviaPreguntas from "@/components/molecules/fin-de-anio/trivia-preguntas
 import IdentityGate from "@/components/molecules/identity-gate/identity-gate";
 import PremioSorteo from "@/components/molecules/fin-de-anio/premio-sorteo/premio-sorteo";
 import CalendarioRevelado from "@/components/organisms/fin-de-anio/calendario-revelado/calendario-revelado";
+import GanadoresPublico from "@/components/organisms/fin-de-anio/ganadores-publico/ganadores-publico";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import {
   BASES_CALENDARIO,
@@ -70,6 +72,9 @@ export default function FinDeAnioCalendario() {
   const [retiro, setRetiro] = useState<CalendarioRetiro | null>(null);
   const [abriendo, setAbriendo] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
+  // Fecha del sorteo cuyos ganadores se están mirando.
+  const [ganadoresDe, setGanadoresDe] = useState<string | null>(null);
+  const avisoGanadorMostrado = useRef(false);
   const modoPrueba = isModoPruebaCalendario();
   const cerrarRevelado = useCallback(() => setRevelado(null), []);
 
@@ -106,6 +111,10 @@ export default function FinDeAnioCalendario() {
         setRevelado({ dia, casilla, animado: false });
         return;
       case "VENCIDA":
+        if (casilla.sorteoHecho) {
+          setGanadoresDe(casilla.fecha);
+          return;
+        }
         avisar("Este día ya pasó", "¡Volvé mañana por la próxima casilla!");
         return;
       case "FUTURA":
@@ -168,6 +177,18 @@ export default function FinDeAnioCalendario() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega el código
   }, [codigoRetiro, identidad.cargando, identidad.vinculada, cal.isLoading]);
 
+  // Ganó un sorteo y todavía no lo vio: se le muestra una sola vez (queda guardado para portal y app).
+  const { calendario, marcarAvisoVisto } = cal;
+  useEffect(() => {
+    if (avisoGanadorMostrado.current || !calendario || !imagenesListas || codigoRetiro) return;
+    const ganada = calendario.casillas.find((c) => c.sorteo === "GANASTE" && c.sorteoPremio?.avisoVisto === false);
+    const dia = ganada && CALENDARIO_DIAS.find((d) => fechaDelDia(d.dia) === ganada.fecha);
+    if (!ganada || !dia) return;
+    avisoGanadorMostrado.current = true;
+    setRevelado({ dia, casilla: ganada, animado: true });
+    void marcarAvisoVisto(ganada.fecha);
+  }, [calendario, imagenesListas, codigoRetiro, marcarAvisoVisto]);
+
   // Debajo del texto: las preguntas de la trivia o la raspadita.
   const extraDe = (casilla: CalendarioCasilla) => {
     if (
@@ -184,11 +205,26 @@ export default function FinDeAnioCalendario() {
     }
     if (casilla.contenido?.tipo === "SORTEO") {
       return (
-        <PremioSorteo
-          cantidad={casilla.contenido.cantidadRegalos}
-          nombre={casilla.contenido.queSeGana ?? null}
-          imagenUrl={casilla.contenido.imagenUrl}
-        />
+        <>
+          <PremioSorteo
+            cantidad={casilla.contenido.cantidadRegalos}
+            nombre={casilla.contenido.queSeGana ?? null}
+            imagenUrl={casilla.contenido.imagenUrl}
+          />
+          {casilla.sorteoHecho && (
+            <button
+              type="button"
+              className={styles.verGanadores}
+              onClick={() => {
+                setRevelado(null);
+                setGanadoresDe(casilla.fecha);
+              }}
+            >
+              <Trophy size={16} aria-hidden />
+              Ver ganadores
+            </button>
+          )}
+        </>
       );
     }
     if (casilla.resultado?.tipo !== "RASPADITA") return null;
@@ -306,6 +342,18 @@ export default function FinDeAnioCalendario() {
         />
       )}
 
+      <BottomSheet
+        open={ganadoresDe !== null}
+        onClose={() => setGanadoresDe(null)}
+        title="Ganadores del sorteo"
+        footer={
+          <PortalButton tone="socios" onClick={() => setGanadoresDe(null)}>
+            Cerrar
+          </PortalButton>
+        }
+      >
+        {ganadoresDe && <GanadoresPublico fecha={ganadoresDe} />}
+      </BottomSheet>
 
       <BottomSheet open={escaneando} onClose={() => setEscaneando(false)} title="Retirar mis regalos">
         <QrScanner
