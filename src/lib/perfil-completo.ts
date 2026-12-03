@@ -1,17 +1,17 @@
 // "Completá tus datos": qué le falta al perfil. Misma regla que la app SocioSA
 // y que el recordatorio de la campanita (bff-cliente-web).
+// Obra social sacada por ahora (3/12/2026): no se carga ni cuenta como pendiente.
 
 import type { PortalPerfilResponse } from "@/types/portal-profile";
 
-export type PerfilPendiente = "telefono" | "fechaNacimiento" | "domicilio" | "obraSocial" | "sucursalFavorita";
+export type PerfilPendiente = "telefono" | "fechaNacimiento" | "domicilio" | "sucursalFavorita";
 
-export const PERFIL_ITEMS_TOTAL = 5;
+export const PERFIL_ITEMS_TOTAL = 4;
 
 export const PERFIL_PENDIENTE_TEXTO: Record<PerfilPendiente, { label: string; accion: string }> = {
   telefono: { label: "Celular verificado", accion: "Verificar celular" },
   fechaNacimiento: { label: "Fecha de nacimiento", accion: "Agregar" },
   domicilio: { label: "Domicilio", accion: "Agregar" },
-  obraSocial: { label: "Obra social", accion: "Agregar" },
   sucursalFavorita: { label: "Sucursal favorita", accion: "Elegir" },
 };
 
@@ -24,7 +24,6 @@ export function perfilPendientes(perfil: PortalPerfilResponse | null | undefined
   if (!telefonoVerificado) pendientes.push("telefono");
   if (!perfil.fechaNacimiento) pendientes.push("fechaNacimiento");
   if (!perfil.domicilios?.length) pendientes.push("domicilio");
-  if (!perfil.afiliaciones?.length) pendientes.push("obraSocial");
   if (!perfil.sucursalFavorita) pendientes.push("sucursalFavorita");
   return pendientes;
 }
