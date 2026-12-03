@@ -15,7 +15,7 @@ export type PreguntaAdmin = {
 /** Contenido completo de un día (la trivia incluye la respuesta correcta). */
 export type ContenidoAdmin =
   | { tipo: "TRIVIA"; puntos: number; preguntas: PreguntaAdmin[] }
-  | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number; condiciones: string | null }
+  | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number | null; titulo?: string | null; condiciones: string | null }
   | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null }
   | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana: string | null }
   | { tipo: "RASPADITA"; premios: PremioAdmin[] };
@@ -143,7 +143,7 @@ export const BLOQUEO_TEXTO: Record<BloqueoDia, string> = {
 export function resumenContenido(c: ContenidoAdmin): string {
   switch (c.tipo) {
     case "DESCUENTO_MARCA":
-      return `${c.porcentaje}% OFF en ${c.marca}`;
+      return c.titulo?.trim() || `${c.porcentaje}% OFF en ${c.marca}`;
     case "DESCUENTO_GENERAL":
       return c.titulo;
     case "TRIVIA": {

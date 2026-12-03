@@ -101,7 +101,7 @@ const viewContent: Record<
   "mi-cuenta": {
     title: "Mi perfil",
     description:
-      "Informacion personal, datos de contacto y referencia de afiliacion en un solo lugar.",
+      "Informacion personal y datos de contacto en un solo lugar.",
   },
   pedidos: {
     title: "Mis pedidos",
