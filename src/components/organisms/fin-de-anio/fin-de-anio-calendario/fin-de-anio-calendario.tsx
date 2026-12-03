@@ -38,6 +38,7 @@ import {
   textosDeCasilla,
   type CalendarioDia as Dia,
 } from "@/lib/fin-de-anio";
+import { celularVerificado } from "@/lib/perfil-completo";
 import { useIdentidad } from "@/lib/portal-identidad-context";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalCalendario } from "@/lib/use-portal-calendario";
@@ -54,7 +55,7 @@ const URL_VISTA = "/socios?view=fin-de-anio-calendario";
 export default function FinDeAnioCalendario() {
   const identidad = useIdentidad();
   const cal = usePortalCalendario({ enabled: identidad.vinculada });
-  const { summary } = usePortalPerfilContext();
+  const { summary, perfil } = usePortalPerfilContext();
   const { raspadas, marcar: marcarRaspada, olvidar: olvidarRaspadas } = useRaspadas();
   const router = useRouter();
   // El QR impreso abre /retiro/<codigo>, que redirige acá con ?retiro=<codigo>.
@@ -81,6 +82,10 @@ export default function FinDeAnioCalendario() {
   const hoy = cal.calendario?.hoy ?? hoyArgentina();
   const casillaDe = (dia: Dia): CalendarioCasilla =>
     cal.calendario?.casillas.find((c) => c.fecha === fechaDelDia(dia.dia)) ?? casillaSinDatos(dia.dia, hoy);
+  // Sin perfil cargado se asume que se lo puede contactar.
+  const datosGanador = { celularVerificado: perfil ? celularVerificado(perfil) : true, hoy };
+  const ganoSinRetirar = (casilla: CalendarioCasilla) =>
+    casilla.sorteo === "GANASTE" && !casilla.sorteoPremio?.retiradoAt && !casilla.sorteoPremio?.vencido;
   const avisar = (title: string, description: string) => pushToast({ variant: "info", title, description });
   // Raspadita abierta que todavía no raspó en este navegador.
   const sinRaspar = (casilla: CalendarioCasilla) =>
@@ -204,17 +209,30 @@ export default function FinDeAnioCalendario() {
       );
     }
     if (casilla.contenido?.tipo === "SORTEO") {
+      const gano = casilla.sorteo === "GANASTE";
       return (
         <>
-          <PremioSorteo
-            cantidad={casilla.contenido.cantidadRegalos}
-            nombre={casilla.contenido.queSeGana ?? null}
-            imagenUrl={casilla.contenido.imagenUrl}
-          />
+          {/* Al ganador no le sirve saber cuántos premios había. */}
+          {!gano && (
+            <PremioSorteo
+              cantidad={casilla.contenido.cantidadRegalos}
+              nombre={casilla.contenido.queSeGana ?? null}
+              imagenUrl={casilla.contenido.imagenUrl}
+            />
+          )}
+          {ganoSinRetirar(casilla) && !datosGanador.celularVerificado && (
+            <button
+              type="button"
+              className={styles.accionTexto}
+              onClick={() => router.push("/socios?view=mi-cuenta")}
+            >
+              👉 Completar mis datos
+            </button>
+          )}
           {casilla.sorteoHecho && (
             <button
               type="button"
-              className={styles.verGanadores}
+              className={styles.accionTexto}
               onClick={() => {
                 setRevelado(null);
                 setGanadoresDe(casilla.fecha);
@@ -332,11 +350,14 @@ export default function FinDeAnioCalendario() {
       {revelado && (
         <CalendarioRevelado
           dia={revelado.dia}
-          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia, !sinRaspar(revelado.casilla))}
+          textos={textosDeCasilla(revelado.casilla, revelado.dia.dia, !sinRaspar(revelado.casilla), datosGanador)}
           animado={revelado.animado}
           esHoy={revelado.casilla.fecha === hoy}
           extra={extraDe(revelado.casilla)}
-          extraEnMarco={revelado.casilla.resultado?.tipo === "RASPADITA" || revelado.casilla.contenido?.tipo === "SORTEO"}
+          extraEnMarco={
+            revelado.casilla.resultado?.tipo === "RASPADITA" ||
+            (revelado.casilla.contenido?.tipo === "SORTEO" && revelado.casilla.sorteo !== "GANASTE")
+          }
           onCerrar={cerrarRevelado}
           onVerBases={() => setVerBases(true)}
         />

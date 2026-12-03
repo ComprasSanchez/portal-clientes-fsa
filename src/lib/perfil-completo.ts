@@ -15,13 +15,13 @@ export const PERFIL_PENDIENTE_TEXTO: Record<PerfilPendiente, { label: string; ac
   sucursalFavorita: { label: "Sucursal favorita", accion: "Elegir" },
 };
 
+export const celularVerificado = (perfil: PortalPerfilResponse) =>
+  (perfil.contactos ?? []).some((c) => c.tipo === "TELEFONO" && c.verificado === true);
+
 export function perfilPendientes(perfil: PortalPerfilResponse | null | undefined): PerfilPendiente[] {
   if (!perfil) return [];
   const pendientes: PerfilPendiente[] = [];
-  const telefonoVerificado = (perfil.contactos ?? []).some(
-    (c) => c.tipo === "TELEFONO" && c.verificado === true,
-  );
-  if (!telefonoVerificado) pendientes.push("telefono");
+  if (!celularVerificado(perfil)) pendientes.push("telefono");
   if (!perfil.fechaNacimiento) pendientes.push("fechaNacimiento");
   if (!perfil.domicilios?.length) pendientes.push("domicilio");
   if (!perfil.sucursalFavorita) pendientes.push("sucursalFavorita");

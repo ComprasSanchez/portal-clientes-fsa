@@ -186,7 +186,18 @@ export type CalendarioTextos = {
 };
 
 /** Textos de un día ya abierto, según su tipo y lo que le tocó al socio. */
-export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada = true): CalendarioTextos {
+/** Para el texto del ganador: si se lo puede contactar y qué día es hoy. */
+export type DatosGanador = { celularVerificado: boolean; hoy: string };
+
+const diaAnterior = (fecha: string) =>
+  new Date(Date.parse(`${fecha}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+export function textosDeCasilla(
+  casilla: CalendarioCasilla,
+  dia: number,
+  raspada = true,
+  ganador?: DatosGanador,
+): CalendarioTextos {
   const c = casilla.contenido;
   const r = casilla.resultado;
   const enCaja = { etiqueta: "Mostrá esta pantalla en caja", valor: `Válido el ${fechaLegible(dia)}` };
@@ -242,10 +253,17 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
           lineas,
         };
       }
+      const cuando =
+        ganador && diaAnterior(ganador.hoy) === casilla.fecha
+          ? "de ayer"
+          : `del ${fechaCortaCalendario(casilla.fecha)}`;
       return {
-        titulo: "¡Ganaste el sorteo!",
+        titulo: "🎉 ¡Felicitaciones, ganaste!",
         detalle:
-          `Te llevás ${premio ?? "un regalo sorpresa"}. Retiralo en cualquier sucursal escaneando el QR desde acá.` +
+          `Ganaste el sorteo ${cuando} del Calendario SocioSA. ` +
+          (ganador?.celularVerificado === false
+            ? "Para coordinar la entrega, completá tus datos personales así podemos comunicarnos con vos."
+            : "Nos vamos a contactar con vos para coordinar la entrega de tu premio.") +
           (sp?.condiciones ? ` ${sp.condiciones}` : ""),
         recuadro: sp?.retirarHasta
           ? { etiqueta: "Retiralo hasta el", valor: fechaCortaCalendario(sp.retirarHasta) }
