@@ -220,28 +220,30 @@ export default function FinDeAnioCalendario() {
               imagenUrl={casilla.contenido.imagenUrl}
             />
           )}
-          {ganoSinRetirar(casilla) && !datosGanador.celularVerificado && (
-            <button
-              type="button"
-              className={styles.accionTexto}
-              onClick={() => router.push("/socios?view=mi-cuenta")}
-            >
-              👉 Completar mis datos
-            </button>
-          )}
-          {casilla.sorteoHecho && (
-            <button
-              type="button"
-              className={styles.accionTexto}
-              onClick={() => {
-                setRevelado(null);
-                setGanadoresDe(casilla.fecha);
-              }}
-            >
-              <Trophy size={16} aria-hidden />
-              Ver ganadores
-            </button>
-          )}
+          <div className={styles.accionesSorteo}>
+            {ganoSinRetirar(casilla) && !datosGanador.celularVerificado && (
+              <button
+                type="button"
+                className={styles.accionTexto}
+                onClick={() => router.push("/socios?view=mi-cuenta")}
+              >
+                👉 Completar mis datos
+              </button>
+            )}
+            {casilla.sorteoHecho && (
+              <button
+                type="button"
+                className={styles.accionTexto}
+                onClick={() => {
+                  setRevelado(null);
+                  setGanadoresDe(casilla.fecha);
+                }}
+              >
+                <Trophy size={16} aria-hidden />
+                Ver ganadores
+              </button>
+            )}
+          </div>
         </>
       );
     }
