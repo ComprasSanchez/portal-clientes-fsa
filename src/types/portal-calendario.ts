@@ -60,9 +60,13 @@ export type CalendarioCasilla = {
   } | null;
   trivia: {
     respondida: boolean;
+    /** true = todas bien. */
     correcta: boolean | null;
+    /** Preguntas que respondió bien (null = sin responder). */
+    aciertos?: number | null;
+    preguntas?: number;
     puntos: number;
-    /** Acertó pero no tiene cuenta de puntos: no se le acreditan. */
+    /** Sumó puntos pero no tiene cuenta de puntos: no se le acreditan. */
     sinCuentaPuntos?: boolean;
   } | null;
   sorteo: "PENDIENTE" | "GANASTE" | "NO_GANASTE" | null;
