@@ -274,6 +274,20 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
   }
   if (c?.tipo === "TRIVIA") {
     const t = casilla.trivia;
+    // Acertó algunas: suma la parte de esas preguntas.
+    if (t?.respondida && !t.correcta && t.puntos > 0) {
+      return {
+        titulo: `Acertaste ${t.aciertos ?? 1} de ${t.preguntas ?? c.preguntas.length}`,
+        detalle: t.sinCuentaPuntos
+          ? "Para sumar puntos, adherite al programa de puntos en tu sucursal."
+          : `Sumaste ${t.puntos} puntos.`,
+        recuadro: null,
+        lineas: [
+          { texto: "Trivia", tamano: "l" },
+          { texto: `+${t.puntos} puntos`, tamano: "s" },
+        ],
+      };
+    }
     if (t?.respondida) {
       return t.correcta
         ? {
@@ -299,7 +313,7 @@ export function textosDeCasilla(casilla: CalendarioCasilla, dia: number, raspada
     }
     return {
       titulo: "Trivia del día",
-      detalle: `Respondé bien y sumá ${c.puntos} puntos.`,
+      detalle: textoPuntosTrivia(c.puntos, c.preguntas.length),
       recuadro: null,
       lineas: [{ texto: "Trivia", tamano: "l" }],
     };
@@ -525,4 +539,10 @@ export function textoRegalo(r: {
   const que = r.queSeGana || "regalo sorpresa";
   const plazo = r.retirarHasta ? ` (retiralo hasta el ${fechaCortaCalendario(r.retirarHasta)})` : "";
   return `${r.origen === "SORTEO" ? "Sorteo" : "Raspadita"} del ${dia} ${Number(d)}/${Number(mes)}: ${que}${plazo}`;
+}
+
+/** Cuánto suma la trivia: con varias preguntas, cada una vale su parte (como en eventos-back). */
+export function textoPuntosTrivia(puntos: number | null, preguntas: number): string {
+  if (puntos === null || preguntas <= 1) return `Respondé bien y sumá ${puntos ?? "X"} puntos.`;
+  return `Cada respuesta correcta suma ${Math.floor(puntos / preguntas)} puntos. Si acertás todas, ${puntos}.`;
 }
