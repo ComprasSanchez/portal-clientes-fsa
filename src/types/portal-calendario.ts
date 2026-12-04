@@ -64,6 +64,8 @@ export type CalendarioCasilla = {
     /** Regalo ya retirado: cuándo y dónde (null = pendiente). */
     retiradoAt?: string | null;
     sucursalRetiro?: string | null;
+    /** Número de sucursal donde se retira (su favorita al ganar); null = en cualquiera. */
+    sucursalAsignada?: string | null;
     /** Regalo sin retirar de un día que ya pasó: se retiraba ese mismo día. */
     vencido?: boolean;
   } | null;
@@ -108,6 +110,8 @@ export type CalendarioRegalo = {
   origen: "RASPADITA" | "SORTEO";
   retiradoAt: string | null;
   sucursalRetiro: string | null;
+  /** Número de sucursal donde se retira; null = en cualquiera. */
+  sucursalAsignada?: string | null;
   /** Qué se gana (si se cargó); null o ausente = sorpresa. */
   queSeGana?: string | null;
   /** Solo sorteo: último día para retirarlo. */
