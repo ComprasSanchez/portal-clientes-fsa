@@ -53,6 +53,19 @@
   text-align: center;
   color: #fff;
   font-weight: 600;
+
+  p {
+    margin: 0;
+  }
+
+  .ayuda {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
 }
 
 .message {
