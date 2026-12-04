@@ -395,6 +395,15 @@ export const RASPADITA = {
   },
 } as const;
 
+/** Pasos para retirar el regalo; con sucursal asignada, solo ahí. */
+export function pasosRetiroRaspadita(sucursal: string | null): readonly string[] {
+  if (!sucursal) return RASPADITA.pasos;
+  return [
+    `Acercate hoy, antes de las 23:59 h, a tu sucursal ${sucursal}: solo ahí te lo pueden entregar. Si no lo retirás hoy, el premio se pierde.`,
+    ...RASPADITA.pasos.slice(1),
+  ];
+}
+
 const ADHERITE = "Para sumar puntos, adherite al programa de puntos en tu sucursal.";
 
 export type CartaRaspadita = { gano: boolean; imagen: string; etiqueta: string; titulo: string; detalle: string };
@@ -517,6 +526,8 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_SORTEO_GANADORES_INVALIDOS: "Revisá los ganadores: tienen que haber participado y no pueden ser más que los regalos.",
   CALENDARIO_SORTEO_PLAZO_INVALIDO: "La fecha para retirar no puede ser anterior a hoy.",
   CALENDARIO_SORTEO_VENCIDO: "Se pasó la fecha para retirar el regalo del sorteo.",
+  CALENDARIO_FALTA_SUCURSAL: "Elegí tu sucursal favorita para participar.",
+  CALENDARIO_OTRA_SUCURSAL: "Ese regalo se retira en tu sucursal favorita.",
   CALENDARIO_TIPO_INCORRECTO: "Ese día no es un sorteo.",
   CALENDARIO_IMAGEN_INVALIDA: "La foto tiene que ser PNG, JPG o WebP y no muy pesada.",
   CALENDARIO_IMAGENES_SIN_CONFIGURAR: "Todavía no se pueden subir fotos. Avisale al equipo de sistemas.",
