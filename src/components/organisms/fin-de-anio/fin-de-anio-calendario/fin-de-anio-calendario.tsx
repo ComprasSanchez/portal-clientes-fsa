@@ -417,14 +417,15 @@ export default function FinDeAnioCalendario() {
         />
       </BottomSheet>
 
-      <BottomSheet open={escaneando} onClose={() => setEscaneando(false)} title="Retirar mis regalos">
+      {/* A pantalla completa, fuera de una hoja: dentro de la hoja la cámara quedaba recortada. */}
+      {escaneando && (
         <QrScanner
           onDetect={(texto) => void leerQr(texto)}
           onClose={() => setEscaneando(false)}
           paused={retirando}
           hint="Apuntá al QR del calendario de la sucursal"
         />
-      </BottomSheet>
+      )}
 
       <BottomSheet
         open={retiro !== null}
