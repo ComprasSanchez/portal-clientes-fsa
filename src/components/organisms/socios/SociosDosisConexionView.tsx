@@ -124,10 +124,16 @@ export function SociosDosisConexionView() {
             </p>
           )}
           {inv.qr_visible && inv.credencial_token ? (
-            !inv.ingreso_at && (
+            // El mismo QR sirve para la entrada y para el regalo: se va recién
+            // cuando retira el regalo.
+            inv.regalo !== "entregado" && (
               <div className={styles.qrBox}>
                 <QrIngreso token={inv.credencial_token} />
-                <p className={styles.texto}>Mostrá este QR en la entrada del evento.</p>
+                <p className={styles.texto}>
+                  {inv.ingreso_at
+                    ? "Mostrá este QR en el stand de regalos."
+                    : "Mostrá este QR en la entrada del evento."}
+                </p>
               </div>
             )
           ) : (
@@ -152,7 +158,7 @@ export function SociosDosisConexionView() {
             ) : (
               <>
                 <p className={styles.regaloTitulo}>¡Tenés un regalo esperándote! 🎁</p>
-                <p className={styles.texto}>Acercate al stand de regalos a retirarlo.</p>
+                <p className={styles.texto}>Acercate al stand de regalos con tu QR de la entrada.</p>
               </>
             )}
           </article>
