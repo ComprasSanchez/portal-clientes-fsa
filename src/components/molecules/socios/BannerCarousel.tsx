@@ -27,13 +27,6 @@ const SLIDES = [
     // externalSystem: "BREVE" as const,
     externalSystem: undefined,
   },
-
-  {
-    src: bannerPrinciapl,
-    alt: "Sorteo Socio SA — Beauty Days",
-    href: "https://calendly.com/farmaciasanchezantoniolli",
-    externalSystem: undefined,
-  },
 ];
 
 const AUTOPLAY_MS = 5000;

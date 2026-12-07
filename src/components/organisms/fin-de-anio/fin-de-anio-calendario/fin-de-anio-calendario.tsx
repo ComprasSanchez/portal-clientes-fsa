@@ -17,7 +17,9 @@ import RaspaditaRetiro from "@/components/molecules/fin-de-anio/raspadita-retiro
 import RegalosPendientes from "@/components/molecules/fin-de-anio/regalos-pendientes/regalos-pendientes";
 import RetiroComprobante from "@/components/molecules/fin-de-anio/retiro-comprobante/retiro-comprobante";
 import TriviaPreguntas from "@/components/molecules/fin-de-anio/trivia-preguntas/trivia-preguntas";
+import SucursalDestacada from "@/components/molecules/sucursal-destacada/sucursal-destacada";
 import IdentityGate from "@/components/molecules/identity-gate/identity-gate";
+import TextoLegal from "@/components/molecules/texto-legal/texto-legal";
 import PremioSorteo from "@/components/molecules/fin-de-anio/premio-sorteo/premio-sorteo";
 import CalendarioRevelado from "@/components/organisms/fin-de-anio/calendario-revelado/calendario-revelado";
 import GanadoresPublico from "@/components/organisms/fin-de-anio/ganadores-publico/ganadores-publico";
@@ -48,6 +50,7 @@ import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalCalendario } from "@/lib/use-portal-calendario";
 import { usePrecargaImagenes } from "@/lib/use-precarga-imagenes";
 import { useRaspadas } from "@/lib/use-raspadas";
+import { useSucursalConfirmada } from "@/lib/use-sucursal-confirmada";
 import type { CalendarioCasilla, CalendarioRetiro } from "@/types/portal-calendario";
 import styles from "./fin-de-anio-calendario.module.scss";
 
@@ -82,6 +85,13 @@ export default function FinDeAnioCalendario() {
   const [ganadoresDe, setGanadoresDe] = useState<string | null>(null);
   // Raspadita con cupo por sucursal: sin favorita se pide antes de abrir ese día.
   const [pedirSucursal, setPedirSucursal] = useState<Dia | null>(null);
+  // Sucursal elegida que falta confirmar ("¿Seguro?") antes de abrir la raspadita.
+  const [sucursalAConfirmar, setSucursalAConfirmar] = useState<string | null>(null);
+  // La última que tocó, para que "Cambiar sucursal" vuelva con esa marcada.
+  const [sucursalElegida, setSucursalElegida] = useState<string | null>(null);
+  const [guardandoSucursal, setGuardandoSucursal] = useState(false);
+  const [errorSucursal, setErrorSucursal] = useState<string | null>(null);
+  const { confirmada: sucursalConfirmada, confirmar: confirmarSucursal } = useSucursalConfirmada(perfil?.id);
   const avisoGanadorMostrado = useRef(false);
   const modoPrueba = isModoPruebaCalendario();
   const cerrarRevelado = useCallback(() => setRevelado(null), []);
@@ -112,11 +122,42 @@ export default function FinDeAnioCalendario() {
       }
       if (code === "CALENDARIO_DIA_YA_ABIERTO") {
         // Ya estaba abierta (otro celular o doble toque): se muestra directo.
-        await cal.refresh();
+        const abierta = (await cal.refresh())?.casillas.find((c) => c.fecha === fechaDelDia(dia.dia));
+        if (abierta?.estado === "ABIERTA") {
+          setRevelado({ dia, casilla: abierta, animado: false });
+          return;
+        }
       }
       avisar("No pudimos abrir el día", e instanceof Error ? e.message : "Probá de nuevo en un rato.");
     } finally {
       setAbriendo(false);
+    }
+  };
+
+  const cerrarPedirSucursal = () => {
+    setPedirSucursal(null);
+    setSucursalAConfirmar(null);
+    setSucursalElegida(null);
+    setErrorSucursal(null);
+  };
+
+  const confirmarSucursalYAbrir = async () => {
+    if (!sucursalAConfirmar) return;
+    setGuardandoSucursal(true);
+    setErrorSucursal(null);
+    try {
+      if (sucursalAConfirmar !== perfil?.sucursalFavorita) {
+        await guardarSucursalFavorita(sucursalAConfirmar);
+        await refrescarPerfil();
+      }
+      confirmarSucursal();
+      const dia = pedirSucursal;
+      cerrarPedirSucursal();
+      if (dia) void abrirDia(dia);
+    } catch (e) {
+      setErrorSucursal(e instanceof Error ? e.message : "No pudimos guardar tu sucursal. Probá de nuevo.");
+    } finally {
+      setGuardandoSucursal(false);
     }
   };
 
@@ -138,6 +179,8 @@ export default function FinDeAnioCalendario() {
         return;
       default:
         if (!identidad.vinculada) setVerValidar(true);
+        // Bases 5.4: antes de la primera raspadita elige y confirma dónde retira.
+        else if (casilla.tipo === "RASPADITA" && !sucursalConfirmada) setPedirSucursal(dia);
         else void abrirDia(dia);
     }
   };
@@ -266,6 +309,7 @@ export default function FinDeAnioCalendario() {
     }
     if (casilla.resultado?.tipo !== "RASPADITA") return null;
     const { premio } = casilla.resultado;
+    const sucursalRetiro = sucursales.find((s) => s.codigo && s.codigo === casilla.raspadita?.sucursalAsignada);
     const carta = (
       <RaspaditaCarta
         {...cartaDeRaspadita(
@@ -293,6 +337,15 @@ export default function FinDeAnioCalendario() {
         {carta}
         {premio?.tipo === "REGALO" && (
           <RaspaditaRetiro
+            sucursal={
+              sucursalRetiro && (
+                <SucursalDestacada
+                  etiqueta="Retiralo hoy en"
+                  nombre={sucursalRetiro.nombre}
+                  direccion={sucursalRetiro.direccion}
+                />
+              )
+            }
             pasos={pasosRetiroRaspadita(
               nombreSucursalFavorita(sucursales, casilla.raspadita?.sucursalAsignada),
             )}
@@ -379,6 +432,7 @@ export default function FinDeAnioCalendario() {
             revelado.casilla.resultado?.tipo === "RASPADITA" ||
             (revelado.casilla.contenido?.tipo === "SORTEO" && revelado.casilla.sorteo !== "GANASTE")
           }
+          compacto={revelado.casilla.resultado?.tipo === "RASPADITA"}
           onCerrar={cerrarRevelado}
           onVerBases={() => setVerBases(true)}
         />
@@ -397,24 +451,54 @@ export default function FinDeAnioCalendario() {
         {ganadoresDe && <GanadoresPublico fecha={ganadoresDe} />}
       </BottomSheet>
 
-      <BottomSheet open={pedirSucursal !== null} onClose={() => setPedirSucursal(null)} title="Elegí tu sucursal favorita">
-        <SucursalFavoritaPicker
-          actual={perfil?.sucursalFavorita ?? null}
-          bajada="Los regalos de la raspadita se retiran en tu sucursal favorita. Elegila para participar."
-          textoBoton="Guardar y participar"
-          onGuardar={async (codigo) => {
-            try {
-              await guardarSucursalFavorita(codigo);
-              await refrescarPerfil();
-              const dia = pedirSucursal;
-              setPedirSucursal(null);
-              if (dia) void abrirDia(dia);
+      <BottomSheet
+        open={pedirSucursal !== null}
+        onClose={cerrarPedirSucursal}
+        title={sucursalAConfirmar ? "Confirmá tu sucursal" : "Elegí tu sucursal favorita"}
+        footer={
+          sucursalAConfirmar && (
+            <div className={styles.confirmarBotones}>
+              <PortalButton tone="socios" loading={guardandoSucursal} onClick={() => void confirmarSucursalYAbrir()}>
+                Sí, retiro ahí
+              </PortalButton>
+              <PortalButton
+                tone="socios"
+                variant="secondary"
+                disabled={guardandoSucursal}
+                onClick={() => setSucursalAConfirmar(null)}
+              >
+                Cambiar sucursal
+              </PortalButton>
+            </div>
+          )
+        }
+      >
+        {sucursalAConfirmar ? (
+          <div className={styles.confirmarSucursal}>
+            <SucursalDestacada
+              etiqueta="Vas a retirar tus premios en"
+              nombre={nombreSucursalFavorita(sucursales, sucursalAConfirmar) ?? ""}
+              direccion={sucursales.find((s) => s.codigo === sucursalAConfirmar)?.direccion}
+            />
+            <p>
+              ¿Estás seguro? Si ganás un regalo en la raspadita, solo te lo pueden entregar en esta sucursal, el
+              mismo día.
+            </p>
+            {errorSucursal && <Alert color="error">{errorSucursal}</Alert>}
+          </div>
+        ) : (
+          <SucursalFavoritaPicker
+            actual={sucursalElegida ?? perfil?.sucursalFavorita ?? null}
+            bajada="Elegí la sucursal donde vas a retirar los regalos de la raspadita."
+            textoBoton="Continuar"
+            onGuardar={async (codigo) => {
+              setErrorSucursal(null);
+              setSucursalElegida(codigo);
+              setSucursalAConfirmar(codigo);
               return null;
-            } catch (e) {
-              return e instanceof Error ? e.message : "No pudimos guardar tu sucursal. Probá de nuevo.";
-            }
-          }}
-        />
+            }}
+          />
+        )}
       </BottomSheet>
 
       {/* A pantalla completa, fuera de una hoja: dentro de la hoja la cámara quedaba recortada. */}
@@ -465,11 +549,7 @@ export default function FinDeAnioCalendario() {
           </PortalButton>
         }
       >
-        <ul className={styles.basesLista}>
-          {BASES_CALENDARIO.map((punto) => (
-            <li key={punto}>{punto}</li>
-          ))}
-        </ul>
+        <TextoLegal secciones={BASES_CALENDARIO} />
       </BottomSheet>
     </section>
   );

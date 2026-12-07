@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./raspadita-retiro.module.scss";
 
 type RaspaditaRetiroProps = {
@@ -7,10 +8,12 @@ type RaspaditaRetiroProps = {
   /** En lugar de los pasos (ya entregado o vencido); null = todavía se puede retirar. */
   aviso: { titulo: string; detalle?: string } | null;
   onEscanear: () => void;
+  /** Arriba de los pasos: dónde se retira, bien visible. */
+  sucursal?: ReactNode;
 };
 
 /** Debajo de la raspadita ganadora: cómo retirar el premio, o que ya se entregó o venció. */
-export default function RaspaditaRetiro({ pasos, textoBoton, aviso, onEscanear }: RaspaditaRetiroProps) {
+export default function RaspaditaRetiro({ pasos, textoBoton, aviso, onEscanear, sucursal }: RaspaditaRetiroProps) {
   if (aviso) {
     return (
       <div className={styles.aviso}>
@@ -21,6 +24,7 @@ export default function RaspaditaRetiro({ pasos, textoBoton, aviso, onEscanear }
   }
   return (
     <div className={styles.retiro}>
+      {sucursal && <div className={styles.sucursal}>{sucursal}</div>}
       <ol className={styles.pasos}>
         {pasos.map((paso) => (
           <li key={paso}>{paso}</li>

@@ -17,11 +17,6 @@ const SLIDES = [
     href: "/socios?view=sucursales",
   },
   { src: bannerMarket, alt: "Breve & Market Mobile", href: null },
-  {
-    src: bannerSocio2,
-    alt: "Banner SocioSA — Beauty Days",
-    href: "https://calendly.com/farmaciasanchezantoniolli",
-  },
 ];
 
 const AUTOPLAY_MS = 5000;
