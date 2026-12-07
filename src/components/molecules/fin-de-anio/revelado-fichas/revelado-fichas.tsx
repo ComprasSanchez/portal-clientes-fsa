@@ -5,12 +5,14 @@ type ReveladoFichasProps = {
   dia: number;
   /** Caen desde arriba con rebote; si no, quedan quietas. */
   animado: boolean;
+  /** Más chicas, para pantallas con mucho contenido (raspadita). */
+  chicas?: boolean;
 };
 
 /** Los dos dígitos del día en fichas, como en el prototipo. */
-export default function ReveladoFichas({ dia, animado }: ReveladoFichasProps) {
+export default function ReveladoFichas({ dia, animado, chicas = false }: ReveladoFichasProps) {
   return (
-    <div className={`${styles.fichas} ${animado ? styles.animado : ""}`} aria-label={`Día ${dia}`}>
+    <div className={`${styles.fichas} ${animado ? styles.animado : ""} ${chicas ? styles.chicas : ""}`} aria-label={`Día ${dia}`}>
       {diaConCero(dia)
         .split("")
         .map((digito, i) => (

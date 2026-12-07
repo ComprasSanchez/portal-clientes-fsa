@@ -1,0 +1,48 @@
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  color: var(--tone-text);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.5;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.titulo {
+  color: var(--tone-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.parrafo {
+  margin: 0;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+
+  li::marker {
+    color: var(--tone-muted);
+  }
+}

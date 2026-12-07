@@ -20,6 +20,13 @@
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
 }
 
+.chicas .ficha {
+  width: 50px;
+  height: 64px;
+  border-radius: 10px;
+  font-size: 44px;
+}
+
 .animado .ficha {
   transform: translateY(-260px);
   animation: caer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.65s forwards;

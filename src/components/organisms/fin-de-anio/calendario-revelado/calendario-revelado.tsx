@@ -20,6 +20,8 @@ type CalendarioReveladoProps = {
   extra?: ReactNode;
   /** Lo de abajo va en un recuadro punteado (raspadita). */
   extraEnMarco?: boolean;
+  /** Menos aire y fichas chicas, para que entre sin scroll (raspadita ganada). */
+  compacto?: boolean;
   onCerrar: () => void;
   onVerBases: () => void;
 };
@@ -32,6 +34,7 @@ export default function CalendarioRevelado({
   esHoy,
   extra,
   extraEnMarco = false,
+  compacto = false,
   onCerrar,
   onVerBases,
 }: CalendarioReveladoProps) {
@@ -64,11 +67,11 @@ export default function CalendarioRevelado({
       aria-modal="true"
       aria-label={`Sorpresa del ${fechaLegible(dia.dia)}`}
     >
-      <div className={`${styles.tarjeta} ${styles[dia.color]} ${animado ? styles.animado : ""}`}>
+      <div className={`${styles.tarjeta} ${styles[dia.color]} ${animado ? styles.animado : ""} ${compacto ? styles.compacto : ""}`}>
         <Nieve />
 
         <div className={styles.contenido}>
-          <ReveladoFichas dia={dia.dia} animado={animado} />
+          <ReveladoFichas dia={dia.dia} animado={animado} chicas={compacto} />
           <p className={styles.kicker}>{animado ? sorpresa : `Ya abriste esta casilla · ${sorpresa}`}</p>
           <h2 className={styles.titulo}>{textos.titulo}</h2>
           {textos.detalle && <p className={styles.detalle}>{textos.detalle}</p>}

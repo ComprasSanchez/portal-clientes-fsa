@@ -43,12 +43,15 @@ export function usePortalCalendario({ enabled }: { enabled: boolean }) {
   const [isLoading, setIsLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<CalendarioDelSocio | null> => {
     try {
       setError(null);
-      setCalendario(await pedir<CalendarioDelSocio>("/api/portal/me/calendario"));
+      const nuevo = await pedir<CalendarioDelSocio>("/api/portal/me/calendario");
+      setCalendario(nuevo);
+      return nuevo;
     } catch (e) {
       setError(e instanceof Error ? e.message : mensajeErrorCalendario(null));
+      return null;
     } finally {
       setIsLoading(false);
     }

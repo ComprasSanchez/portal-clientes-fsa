@@ -1,0 +1,44 @@
+.recuadro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--tone-primary);
+  border-radius: 14px;
+  background: var(--tone-soft);
+  text-align: left;
+}
+
+.icono {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--tone-primary);
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.etiqueta {
+  color: var(--tone-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nombre {
+  color: var(--tone-text);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.direccion {
+  color: var(--tone-muted);
+  font-size: 0.85rem;
+}

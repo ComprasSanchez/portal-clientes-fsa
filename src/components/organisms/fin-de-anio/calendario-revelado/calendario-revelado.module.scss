@@ -124,6 +124,32 @@
   cursor: pointer;
 }
 
+// Raspadita: todo más junto para ver el botón sin scrollear.
+.compacto {
+  .contenido {
+    padding-top: 20px;
+  }
+  .kicker {
+    margin-top: 12px;
+  }
+  .titulo {
+    margin-top: 6px;
+    font-size: clamp(1.6rem, 7vw, 1.95rem);
+  }
+  .detalle {
+    margin-top: 6px;
+    font-size: 0.88rem;
+  }
+  .marco {
+    margin-top: 12px;
+    padding: 10px;
+  }
+  .acciones {
+    gap: 8px;
+    padding-top: 14px;
+  }
+}
+
 // Primera apertura: cada parte aparece en su momento (mismos tiempos que el prototipo).
 .animado {
   .kicker,

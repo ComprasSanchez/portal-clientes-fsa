@@ -2,19 +2,23 @@
   width: 100%;
 }
 
+.sucursal {
+  margin-top: 10px;
+}
+
 .pasos {
-  margin: 14px 0 0 20px;
+  margin: 10px 0 0 20px;
   padding: 0;
   list-style: decimal;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.4;
   text-align: left;
 }
 
 .boton {
   width: 100%;
-  min-height: 48px;
-  margin-top: 12px;
+  min-height: 44px;
+  margin-top: 10px;
   border: 0;
   border-radius: 12px;
   background: #b13221;
