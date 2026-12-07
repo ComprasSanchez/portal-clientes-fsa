@@ -1,6 +1,7 @@
 // Fin de año (temporal): calendario de regalos de diciembre. Lógica pura, sin UI.
 // Los datos (qué abrió, stock, trivia, retiros) vienen de eventos-back vía /api/portal/me/calendario.
 
+import type { TextoLegalSeccion } from "@/components/molecules/texto-legal/texto-legal";
 import type { CalendarioCasilla, CalendarioEstadoCasilla, CalendarioPremio } from "@/types/portal-calendario";
 
 /** Se prende con NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO=true; apagado, la sección no aparece. */
@@ -61,15 +62,212 @@ export const CALENDARIO_IMAGENES: readonly string[] = [
   "/fin-de-anio/candado-abierto.png",
 ];
 
-export const BASES_CALENDARIO = [
-  "Vigencia: del 1 al 31 de diciembre de 2026.",
-  "Participan socios con su cuenta del portal validada.",
-  "Se abre una casilla por día, solo en su fecha y una sola vez. Si no la abrís ese día, se pierde.",
-  "Cada día puede traer una trivia (si respondés bien, sumás puntos), un descuento, un sorteo o una raspadita que puede darte puntos o un regalo, hasta agotar los premios del día.",
-  "Los puntos se suman a tu cuenta del programa de puntos. Si no estás adherido, adherite en tu sucursal.",
-  "En los sorteos, el resultado se ve al día siguiente.",
-  "Los regalos se retiran en sucursal escaneando el QR de la sucursal desde el portal, el mismo día que los ganás. Pasado ese día, vencen.",
-  "Descuentos válidos solo en sucursal, mostrando la pantalla en caja.",
+/** Bases y condiciones del calendario (texto de Legales/Marketing, tal cual). */
+export const BASES_CALENDARIO: readonly TextoLegalSeccion[] = [
+  {
+    titulo: "1. Organizador",
+    bloques: [
+      { tipo: "parrafo", texto: "La acción “Calendario de Fin de Año SocioSA” (en adelante, el “Calendario”) es organizada por NUEVA VILLA S.R.L., CUIT 30-70882226-0, con domicilio en Congreso 5476, Córdoba (en adelante, el “Organizador”)." },
+      { tipo: "parrafo", texto: "La participación en el Calendario implica la aceptación total de estas Bases y Condiciones (las “Bases”), que están disponibles en el portal y en la app SocioSA." },
+    ],
+  },
+  {
+    titulo: "2. Vigencia y ámbito",
+    bloques: [
+      { tipo: "parrafo", texto: "El Calendario rige desde las 00:00 h del 1 de diciembre de 2026 hasta las 23:59 h del 31 de diciembre de 2026." },
+      { tipo: "parrafo", texto: "El Calendario es válido únicamente en la ciudad de Córdoba. Los premios y descuentos se retiran o usan exclusivamente en las sucursales físicas de NUEVA VILLA S.R.L., CUIT 30-70882226-0, detalladas en el punto 11. No aplica a compras en el e commerce ni por otros canales." },
+    ],
+  },
+  {
+    titulo: "3. Participantes",
+    bloques: [
+      { tipo: "parrafo", texto: "Pueden participar las personas humanas mayores de 18 años, residentes en la ciudad de Córdoba, que sean socias del programa SocioSA y tengan el portal o la app SocioSA activos y con sus datos validados (en adelante, los “Socios”)." },
+      { tipo: "parrafo", texto: "La participación es gratuita y no exige compra. Hacerse socio y activar el portal también es gratuito." },
+      { tipo: "parrafo", texto: "No pueden participar de los sorteos ni de los premios los colaboradores de NUEVA VILLA S.R.L., CUIT 30-70882226-0, sus familiares directos ni el personal de las agencias vinculadas al Calendario." },
+    ],
+  },
+  {
+    titulo: "4. Mecánica general",
+    bloques: [
+      { tipo: "parrafo", texto: "Cada día del 1 al 31 de diciembre se habilita un casillero en la sección “Fin de año” › “Calendario” del portal y la app SocioSA. El casillero revela la actividad o el beneficio de ese día." },
+      {
+        tipo: "lista",
+        items: [
+          { texto: "Cada casillero se puede abrir solo durante su día, de 00:00 a 23:59 h. Los casilleros de días pasados quedan cerrados y no se pueden recuperar." },
+          { texto: "Cada Socio puede participar una sola vez por casillero." },
+          { texto: "El Socio debe ingresar con su usuario. La participación es personal e intransferible." },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "5. Dinámica semanal",
+    bloques: [
+      { tipo: "parrafo", texto: "Cada día de la semana tiene una actividad fija." },
+      { tipo: "parrafo", destacado: "5.1 Trivia.", texto: "El casillero presenta dos preguntas sobre la historia de NUEVA VILLA S.R.L., CUIT 30-70882226-0, con opciones de respuesta. El Socio tiene un solo intento por pregunta. Si responde bien, gana puntos SocioSA para canjear en sus compras. Los puntos se acreditan de inmediato, al finalizar la trivia." },
+      { tipo: "parrafo", destacado: "5.2 Descuento por marca.", texto: "El casillero muestra un beneficio de una marca o laboratorio adherido. Cada casillero informa el producto o la línea, el porcentaje y la vigencia. Si no indica vigencia, vale solo ese día." },
+      { tipo: "parrafo", destacado: "5.3 Sorteo.", texto: "Los miércoles, el Socio participa tocando “Participar” en el casillero del día. Entre los participantes de cada miércoles se sortean como mínimo 10 regalos sorpresa, de acuerdo al stock disponible este número puede variar. El sorteo se realiza el jueves siguiente, según el punto 9." },
+      { tipo: "parrafo", destacado: "5.4 Raspadita.", texto: "Los socios que abran el casillero accederán a una raspadita virtual, mediante la cual podrán ganar productos sorpresa o puntos SocioSA. Los premios en puntos serán de un mínimo de 500.000 (quinientos mil) puntos por socio ganador, pudiendo variar la cantidad según lo que determine la organización para cada jornada. Los puntos obtenidos se acreditarán de manera inmediata en la cuenta SocioSA del ganador. Antes de abrir el casillero de la raspadita, el Socio debe seleccionar su sucursal favorita, que es la sucursal donde retirará el premio en caso de ganar. Luego de seleccionarla, el sistema le pide que confirme que está seguro de elegir esa sucursal para el retiro. Si gana, la raspadita indica en forma destacada la sucursal donde debe retirar el premio, que es la sucursal seleccionada previamente por el Socio." },
+    ],
+  },
+  {
+    titulo: "6. Premios y stock",
+    bloques: [
+      { tipo: "parrafo", texto: "Todos los premios son regalos sorpresa y se entregan hasta agotar stock." },
+      {
+        tipo: "lista",
+        items: [
+          { texto: "El contenido del regalo se conoce al retirarlo. Las imágenes de la comunicación son ilustrativas." },
+          { texto: "Los premios son personales e intransferibles. No se pueden canjear por dinero ni por otros productos." },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "7. Retiro de premios",
+    bloques: [
+      { tipo: "parrafo", texto: "Los premios se retiran sí o sí en forma personal en una sucursal de NUEVA VILLA S.R.L., CUIT 30-70882226-0. No es válido el envío del premio a domicilio ni su entrega junto con una compra en el e- commerce, ni el retiro por otros canales." },
+      { tipo: "parrafo", texto: "Para retirar, el Socio debe seguir estos pasos:" },
+      {
+        tipo: "lista",
+        items: [
+          { texto: "Presentarse personalmente en una sucursal de NUEVA VILLA S.R.L., CUIT 30-70882226-0, dentro del plazo de retiro." },
+          { texto: "Pedir el premio al colaborador de la sucursal." },
+          { texto: "El colaborador le muestra un código QR." },
+          { texto: "El Socio escanea el QR desde el portal o la app SocioSA." },
+          { texto: "El sistema valida el premio y lo marca como entregado. Con esa validación, el colaborador entrega el regalo." },
+        ],
+      },
+      { tipo: "parrafo", texto: "El premio de la raspadita se retira el mismo día en que se obtiene, hasta las 23:59 h, en la sucursal seleccionada por el Socio según el punto 5.4. Cuando se cierra ese día del calendario, si el Socio no canjeó el premio, lo pierde sin derecho a reclamo. Los premios de los sorteos de los miércoles se retiran según lo indicado en el punto 9." },
+      { tipo: "parrafo", texto: "Solo puede retirar el premio el Socio titular. Sin la validación del QR desde su cuenta no se entrega el premio." },
+    ],
+  },
+  {
+    titulo: "8. Condiciones de los descuentos y los puntos",
+    bloques: [
+      {
+        tipo: "lista",
+        items: [
+          { texto: "Los descuentos son exclusivos para Socios con portal o app activos y se usan solo en sucursales de NUEVA VILLA S.R.L., CUIT 30-70882226-0. No aplican al e-commerce." },
+          { texto: "Para usar un descuento, el Socio se identifica como SocioSA en la caja y muestra el beneficio en el portal o la app." },
+          { texto: "Salvo que el casillero diga lo contrario, los descuentos no se acumulan con otras promociones y no aplican a medicamentos." },
+          { texto: "Los descuentos por marca están sujetos al stock de cada sucursal." },
+          { texto: "Los puntos SocioSA se rigen por el reglamento del programa. No se pueden canjear por dinero." },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "9. Sorteos de los miércoles",
+    bloques: [
+      { tipo: "parrafo", texto: "Participan todos los Socios que tocan “Participar” en el casillero del miércoles hasta las 23:59 h de ese día. Cada Socio tiene una sola chance por sorteo." },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "Fechas de los sorteos:", texto: "jueves 3, jueves 10, jueves 17, jueves 24 y jueves 31 de diciembre de 2026, mediante un sistema de selección aleatoria." },
+          { destacado: "Instancia única y sin suplentes:", texto: "cada sorteo se realiza una sola vez y no se sortean suplentes. Si un ganador no cumple las condiciones o no retira el premio en el plazo, el premio queda vacante y no se reasigna." },
+          { destacado: "Aviso a ganadores:", texto: "por notificación en el portal o la app, y por mail o teléfono registrados en SocioSA. Los ganadores también figuran en el casillero del sorteo. La entrega se coordina con cada ganador, que elige en cuál de las sucursales adheridas detalladas en el punto 11 retira el premio." },
+          { texto: "Un mismo Socio puede ganar en distintas fechas, pero un solo premio por sorteo." },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "10. Disposiciones generales",
+    bloques: [
+      { tipo: "parrafo", destacado: "Datos personales.", texto: "Los datos de los Socios se tratan según la Ley 25.326 de Protección de Datos Personales y la política de privacidad de SocioSA. El titular puede pedir el acceso, la rectificación o la supresión de sus datos llamando a 0800 888 4552." },
+      { tipo: "parrafo", destacado: "Uso de nombre e imagen.", texto: "Los ganadores autorizan a NUEVA VILLA S.R.L., CUIT 30-70882226-0 a publicar su nombre y la inicial de su apellido como ganadores, sin derecho a compensación." },
+      { tipo: "parrafo", destacado: "Responsabilidad.", texto: "NUEVA VILLA S.R.L., CUIT 30-70882226-0 no se responsabiliza por fallas de conexión, del dispositivo del Socio o de terceros que impidan participar. NUEVA VILLA S.R.L., CUIT 30-70882226-0 puede excluir a quien use mecanismos fraudulentos, cuentas duplicadas o datos falsos." },
+      { tipo: "parrafo", destacado: "Modificaciones.", texto: "NUEVA VILLA S.R.L., CUIT 30-70882226-0 puede modificar estas Bases, o suspender o cancelar el Calendario por causas de fuerza mayor, informando los cambios por el portal y la app SocioSA. Los cambios no afectan los premios ya asignados." },
+      { tipo: "parrafo", destacado: "Jurisdicción.", texto: "Ante cualquier controversia rige la ley argentina y son competentes los tribunales ordinarios de la ciudad de Córdoba, sin perjuicio de los derechos del consumidor." },
+    ],
+  },
+  {
+    titulo: "11. Sucursales adheridas",
+    bloques: [
+      { tipo: "parrafo", texto: "El Calendario es válido en las siguientes sucursales de NUEVA VILLA S.R.L., CUIT 30-70882226-0:" },
+      { tipo: "subtitulo", texto: "Zona Norte" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA3:", texto: "Av. Pablo Cabrera 4660, B° Marqués de Sobremonte." },
+          { destacado: "SA7:", texto: "Av. Donato Álvarez 7914, B° Argüello." },
+          { destacado: "SA9:", texto: "Av. Leandro Alem 1570, B° Leandro Alem." },
+          { destacado: "SA16:", texto: "Av. Carlos Gauss 5904, B° Villa Belgrano." },
+          { destacado: "SA23:", texto: "Av. Emilio Caraffa 2392, B° Villa Cabrera." },
+          { destacado: "SA24:", texto: "Av. Mahatma Gandhi 193, B° Parque Don Bosco." },
+          { destacado: "SA26:", texto: "Alonso de Ercilla 5222, B° Procrear Liceo." },
+          { destacado: "SA29:", texto: "Av. J. Ramón Cárcano 1291, Lote 13, Mza. 1, B° Chateau Carreras." },
+          { destacado: "SA32:", texto: "Av. La Voz del Interior 6888, Ciudad Empresaria." },
+          { destacado: "SA34:", texto: "Av. Virgen de la Merced 2780, B° Villa Cabrera." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Zona Oeste" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA4:", texto: "Av. Fuerza Aérea 3735, B° Matienzo." },
+          { destacado: "SA6:", texto: "Naciones Unidas 927, B° Parque Vélez Sarsfield." },
+          { destacado: "SA15:", texto: "Av. Fuerza Aérea 4730, B° San Roque." },
+          { destacado: "SA20:", texto: "Av. Fuerza Aérea 2828." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Centro" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA14:", texto: "Bv. Pte. Arturo Illia 417, B° Centro." },
+          { destacado: "SA21:", texto: "Bedoya 695, B° Cofico." },
+          { destacado: "SA25:", texto: "Bv. San Juan 590, B° Centro." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Zona Sur" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA1:", texto: "Congreso 5476, B° Villa El Libertador." },
+          { destacado: "SA2:", texto: "Av. Renault 1916, B° Santa Isabel." },
+          { destacado: "SA5:", texto: "Defensa 1760, B° Villa El Libertador." },
+          { destacado: "SA8:", texto: "Av. Vélez Sarsfield 4101, B° Artigas." },
+          { destacado: "SA11:", texto: "Av. Vélez Sarsfield 3426, B° Las Flores." },
+          { destacado: "SA19:", texto: "Av. Valparaíso 4301, B° Jardín." },
+          { destacado: "SA30:", texto: "Av. Rufino Varela Ortiz 5147, B° Manantiales." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Zona Este" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA10:", texto: "Leartes 2484, B° Corral de Palos." },
+          { destacado: "SA12:", texto: "Rosales 5395, B° 1° de Mayo." },
+          { destacado: "SA27:", texto: "Av. Sabattini 2297, B° Sarmiento." },
+          { destacado: "SA31:", texto: "Av. Patria 617, B° General Paz." },
+          { destacado: "SA35:", texto: "San Jerónimo 3311, Local 3, B° San Vicente." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Interior de la provincia" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA17:", texto: "Justo José Urquiza 381, Arroyito." },
+          { destacado: "SA18:", texto: "Ruta C45 km 1, Malagueño." },
+          { destacado: "SC:", texto: "Av. Cárcano 427, Villa Carlos Paz." },
+          { destacado: "SA28 / Breve:", texto: "Av. Río de Janeiro 1621, Villa Allende." },
+          { destacado: "SA33:", texto: "Mza. 25, Lote 14, Local 2, B° Docta Urbanización." },
+        ],
+      },
+      { tipo: "subtitulo", texto: "Río Cuarto" },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "SA36:", texto: "Av. Italia 1198." },
+          { destacado: "SA37:", texto: "Bv. General Roca 941." },
+          { destacado: "SA38:", texto: "Rivadavia 297." },
+          { destacado: "SA39:", texto: "Hipólito Yrigoyen 1001." },
+        ],
+      },
+    ],
+  },
 ];
 
 /** Una línea del texto de la casilla abierta: `fuente` "marca" es para nombres de marca. */
@@ -370,7 +568,7 @@ export const RASPADITA = {
   pista: "Raspá la tarjeta para descubrir tu resultado",
   regalo: {
     titulo: "¡Ganaste un producto sorpresa!",
-    detalle: "Retiralo hoy, antes de las 23:59 h, en la sucursal de FSA más cercana. Descubrís qué es cuando lo retirás.",
+    detalle: "Descubrís qué es cuando lo retirás.",
     carta: "¡Ganaste un producto sorpresa!",
     cartaDetalle: "Acercate a tu sucursal para retirarlo",
     retirado: "Ya retiraste tu premio. ¡Que lo disfrutes!",
@@ -383,9 +581,9 @@ export const RASPADITA = {
     carta: "¡La magia continúa!",
   },
   pasos: [
-    "Acercate hoy, antes de las 23:59 h, a la sucursal de FSA más cercana. Si no lo retirás hoy, el premio se pierde.",
-    "Mostrale al colaborador tu raspadita ganada.",
-    "Escaneá el QR de la sucursal desde el portal o la app SocioSA, y te entrega tu premio.",
+    "Acercate hoy, antes de las 23:59 h, a una sucursal de FSA. Después se pierde.",
+    "Mostrale tu raspadita al colaborador.",
+    "Escaneá el QR de la sucursal y retirá tu premio.",
   ],
   escanear: "Escanear QR",
   entregado: "✓ Premio entregado",
@@ -399,7 +597,7 @@ export const RASPADITA = {
 export function pasosRetiroRaspadita(sucursal: string | null): readonly string[] {
   if (!sucursal) return RASPADITA.pasos;
   return [
-    `Acercate hoy, antes de las 23:59 h, a tu sucursal ${sucursal}: solo ahí te lo pueden entregar. Si no lo retirás hoy, el premio se pierde.`,
+    `Acercate hoy, antes de las 23:59 h, a tu sucursal ${sucursal} (solo ahí te lo entregan). Después se pierde.`,
     ...RASPADITA.pasos.slice(1),
   ];
 }
