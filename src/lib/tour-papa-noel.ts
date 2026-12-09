@@ -31,7 +31,9 @@ export function horarioParada(parada: Pick<TourParada, "inicio" | "fin">): strin
   return `${dia} ${i.fecha} ${i.hora} a ${f.hora} hs`;
 }
 
-export const nombreParada = (p: ParadaConSucursal) => `Sucursal N° ${p.sucursal}`;
+// El código guardado (`cod_sucursal`) no coincide con el número del local desde la 26: se usa el del nombre.
+export const nombreParada = (p: ParadaConSucursal) =>
+  `Sucursal N° ${p.datos?.nombre.match(/\d+/)?.[0] ?? p.sucursal}`;
 
 /** Suma los datos de cada sucursal por su número. */
 export function conSucursales(paradas: TourParada[], sucursales: Sucursal[]): ParadaConSucursal[] {
