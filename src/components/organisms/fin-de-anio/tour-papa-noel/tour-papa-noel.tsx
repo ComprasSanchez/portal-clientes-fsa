@@ -19,6 +19,7 @@ import {
   textoEstado,
 } from "@/lib/tour-papa-noel";
 import { isModoPruebaCalendario } from "@/lib/fin-de-anio";
+import { jost } from "@/lib/fuentes-navidad";
 import { usePortalSucursales } from "@/lib/use-portal-sucursales";
 import { usePortalTourPapaNoel } from "@/lib/use-portal-tour-papa-noel";
 import styles from "./tour-papa-noel.module.scss";
@@ -69,7 +70,7 @@ export default function TourPapaNoel() {
   const cargando = isLoading || cargandoSucursales;
 
   return (
-    <section className={styles.page}>
+    <section className={`${styles.page} ${jost.variable}`}>
       <header className={styles.portada}>
         <p className={styles.volanta}>Fin de año · Tour de Papá Noel</p>
         <h2 className={styles.titulo}>¿Por dónde anda Papá Noel?</h2>
@@ -100,33 +101,35 @@ export default function TourPapaNoel() {
             <>
               <TourParadaCard pildora={PILDORA_ESTADO[tour.estado]} lineas={[textoEstado(tour, destacada)]} />
 
-              {puntos.length > 0 && <TourMapa puntos={puntos} avance={avance} />}
+              <div className={styles.panel}>
+                {puntos.length > 0 && <TourMapa puntos={puntos} avance={avance} />}
 
-              {modoPrueba && puntos.length > 0 && (
-                <TourSimulador
-                  paradas={puntos.length}
-                  avance={simulado}
-                  reproduciendo={reproduciendo}
-                  onCambiar={(v) => {
-                    setReproduciendo(false);
-                    setSimulado(v);
-                  }}
-                  onReproducir={reproducir}
-                  onPausar={() => setReproduciendo(false)}
-                  onVolverAlReal={() => {
-                    setReproduciendo(false);
-                    setSimulado(null);
-                  }}
-                />
-              )}
+                {modoPrueba && puntos.length > 0 && (
+                  <TourSimulador
+                    paradas={puntos.length}
+                    avance={simulado}
+                    reproduciendo={reproduciendo}
+                    onCambiar={(v) => {
+                      setReproduciendo(false);
+                      setSimulado(v);
+                    }}
+                    onReproducir={reproducir}
+                    onPausar={() => setReproduciendo(false)}
+                    onVolverAlReal={() => {
+                      setReproduciendo(false);
+                      setSimulado(null);
+                    }}
+                  />
+                )}
 
-              {destacada && (
-                <TourParadaCard
-                  pildora={destacada.estado === "AHORA" ? "Está acá ahora" : "Próxima parada"}
-                  titulo={nombreParada(destacada)}
-                  lineas={[horarioParada(destacada), destacada.datos?.direccion ?? ""].filter(Boolean)}
-                />
-              )}
+                {destacada && (
+                  <TourParadaCard
+                    pildora={destacada.estado === "AHORA" ? "Está acá ahora" : "Próxima parada"}
+                    titulo={nombreParada(destacada)}
+                    lineas={[horarioParada(destacada), destacada.datos?.direccion ?? ""].filter(Boolean)}
+                  />
+                )}
+              </div>
 
               {paradas.length > 0 && (
                 <div className={styles.recorrido}>

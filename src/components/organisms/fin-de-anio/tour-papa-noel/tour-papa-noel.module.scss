@@ -1,7 +1,9 @@
 @use "../../../molecules/fin-de-anio/paleta" as *;
 
 .page {
-  overflow: hidden;
+  // clip (no hidden): deja funcionar el mapa fijo de escritorio.
+  overflow: clip;
+  container: tour / inline-size;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
@@ -14,13 +16,17 @@
     min-height: calc(100dvh - 4rem);
     border-radius: 0;
   }
+
+  @media (min-width: 1200px) {
+    max-width: 1180px;
+  }
 }
 
-// Portada teal con rombos como el diseño.
+// Portada roja con rombos como el diseño.
 .portada {
   padding: 32px 24px 88px;
-  background-color: #0b7690;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200' viewBox='0 0 120 200'%3E%3Cpath d='M60 0L120 100L60 200L0 100Z' fill='%230a6c84'/%3E%3C/svg%3E");
+  background-color: #b13221;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200' viewBox='0 0 120 200'%3E%3Cpath d='M60 0L120 100L60 200L0 100Z' fill='%239e2a1c'/%3E%3C/svg%3E");
   background-size: 120px 200px;
   color: #f6f1e6;
   text-align: center;
@@ -28,7 +34,8 @@
 
 .volanta {
   margin: 0 0 10px;
-  font-family: $futura;
+  font-family: $geometrica;
+  font-weight: 600;
   font-size: 0.85rem;
   letter-spacing: 0.1em;
   text-align: left;
@@ -45,7 +52,8 @@
 
 .bajada {
   margin: 14px 0 0;
-  font-family: $futura;
+  font-family: $geometrica;
+  font-weight: 500;
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   line-height: 1.5;
@@ -63,8 +71,42 @@
   }
 }
 
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .recorrido {
   padding: 8px 4px 0;
+}
+
+// Escritorio: estado arriba a lo ancho; mapa y próxima parada fijos a la izquierda, recorrido a la derecha.
+@container tour (min-width: 900px) {
+  .cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px 32px;
+    padding: 0 32px 40px;
+
+    > :not(.panel, .recorrido) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .panel {
+    position: sticky;
+    top: 16px;
+  }
+
+  .recorrido {
+    padding-top: 4px;
+  }
+
+  .subtitulo {
+    font-size: 2rem;
+  }
 }
 
 .subtitulo {

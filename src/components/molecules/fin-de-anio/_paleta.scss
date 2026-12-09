@@ -45,6 +45,8 @@
 
 $serif: "Playfair Display", "Bodoni 72", Georgia, "Times New Roman", serif;
 $futura: "Fin Futura", "Futura", "Century Gothic", sans-serif;
+// Tour: Jost (como Futura, con todos los grosores); la pone `jost.variable` en la página.
+$geometrica: var(--font-jost), $futura;
 
 // Candado a partir de la imagen (así toma el color de cada casilla).
 @mixin candado($archivo) {

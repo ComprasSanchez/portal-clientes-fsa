@@ -98,8 +98,9 @@ export default function TourMapa({ puntos, avance }: TourMapaProps) {
         />
         <Encuadre puntos={puntos} />
         <Polyline positions={linea} pathOptions={{ color: "#0b7690", weight: 4, dashArray: "2 10", lineCap: "round" }} />
-        {puntos.map((p, i) => (
-          <Marker key={p.orden} position={[p.lat, p.lng]} icon={iconoParada(i + 1, p.destacada)} />
+        {/* Número de parada real (igual que en el recorrido), aunque falte alguna sin ubicación. */}
+        {puntos.map((p) => (
+          <Marker key={p.orden} position={[p.lat, p.lng]} icon={iconoParada(p.orden, p.destacada)} />
         ))}
         {avance !== null && <PapaNoel puntos={puntos} avance={avance} />}
       </MapContainer>

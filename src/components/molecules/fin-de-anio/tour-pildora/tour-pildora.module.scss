@@ -7,9 +7,9 @@
   padding: 0.35em 1.1em;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  font-family: $futura;
-  font-size: 0.85rem;
-  font-weight: 300;
+  font-family: $geometrica;
+  font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -20,7 +20,7 @@
   color: #fff;
 }
 
-// Toma el color del texto de donde esté (teal sobre crema).
+// Toma el color del texto de donde esté (rojo sobre crema en el recorrido).
 .contorno {
   border-color: currentColor;
   color: inherit;
