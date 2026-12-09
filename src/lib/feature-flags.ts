@@ -19,3 +19,11 @@ export const SORTEO_BREVE_ENABLED =
 /** Chat de Botmaker: le pasa al bot el DNI del cliente logueado para que lo salude por nombre. */
 export const CHAT_DNI_ENABLED =
   process.env.NEXT_PUBLIC_CHAT_DNI_ACTIVO === "true";
+
+/** Botón "Probar festejo" en Sorteos: confeti + aviso sin anotarse en el CRM. Nunca en prod. */
+export const PROBAR_FESTEJO_SORTEO =
+  process.env.NEXT_PUBLIC_PROBAR_FESTEJO === "true";
+
+/** Muestra la imagen en "Sorteo actual" aunque no haya sorteo activo, para ver cómo queda. Temporal, nunca en prod. */
+export const PROBAR_IMAGEN_SORTEO =
+  process.env.NEXT_PUBLIC_PROBAR_IMAGEN_SORTEO === "true";

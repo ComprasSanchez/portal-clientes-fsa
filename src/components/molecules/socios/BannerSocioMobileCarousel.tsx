@@ -5,12 +5,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import bannerSocio1 from "@/assets/sociosa-img/banner-socio1.jpeg";
-import bannerSocio2 from "@/assets/sociosa-img/banner-mobile-beauty.jpeg";
+import sorteo10mill from "@/assets/sociosa-img/sorteo-10-mobile.jpeg";
 import bannerMarket from "@/assets/sociosa-img/banner-market-mobile.jpeg";
-import sorteoMobile from "@/assets/sociosa-img/sorteo-mobile.jpeg";
+import papaNoel from "@/assets/sociosa-img/papa-noel-mobile.jpeg";
 import styles from "./BannerCarousel.module.scss";
 
 const SLIDES = [
+   {
+    src: papaNoel,
+    alt: "¿Por dónde anda papá Noel?",
+    href: "/socios?view=fin-de-anio-tour",
+  },  
+   {
+    src: sorteo10mill,
+    alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
+    href: "/socios?view=sorteos",
+  },  
   {
     src: bannerSocio1,
     alt: "Banner SocioSA — promo 1",

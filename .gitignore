@@ -13,7 +13,10 @@
 # testing
 /coverage
 
-/docs
+/docs/*
+!/docs/calendario-fin-de-anio.md
+!/docs/plan-app-mobile.md
+!/docs/plan-eventos-fsa.md
 
 # next.js
 /.next/

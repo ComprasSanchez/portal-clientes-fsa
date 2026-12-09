@@ -6,14 +6,26 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import remeraPromo from "@/assets/sociosa-img/remera-promo.jpeg";
-import bannerPrinciapl from "@/assets/sociosa-img/banner-principal.jpeg";
+import sorteo10mill from "@/assets/sociosa-img/sorteo-10-web.jpeg";
 import breveMarket from "@/assets/sociosa-img/banner-breve.jpeg";
-import sorteoBanner from "@/assets/sociosa-img/sorte-banner.jpg";
+import papaNoel from "@/assets/sociosa-img/papa-noel-web.jpeg";
 import { useExternalHandoff } from "./ExternalSystemHandoffButton";
 import type { ExternalHandoffSystem } from "@/lib/external-systems";
 import styles from "./BannerCarousel.module.scss";
 
 const SLIDES = [
+  {
+    src: papaNoel,
+    alt: "¿Por dónde anda papá Noel?",
+    href: "/socios?view=fin-de-anio-tour",
+    externalSystem: undefined,
+  },
+  {
+    src: sorteo10mill,
+    alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
+    href: "/socios?view=sorteos",
+    externalSystem: undefined,
+  },
   {
     src: remeraPromo,
     alt: "Sucursales — Sucursales Farmacia Sanchez Antoniolli",

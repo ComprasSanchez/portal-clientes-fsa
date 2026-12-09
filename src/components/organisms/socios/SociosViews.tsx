@@ -27,6 +27,7 @@ import IdentityGate from "@/components/molecules/identity-gate/identity-gate";
 import { useIdentidad } from "@/lib/portal-identidad-context";
 import BeautyCatalogo from "@/components/organisms/beauty/beauty-catalogo/beauty-catalogo";
 import FinDeAnioCalendario from "@/components/organisms/fin-de-anio/fin-de-anio-calendario/fin-de-anio-calendario";
+import TextoLegal from "@/components/molecules/texto-legal/texto-legal";
 import TourPapaNoel from "@/components/organisms/fin-de-anio/tour-papa-noel/tour-papa-noel";
 import { MOTIVO_GENERAL, motivoSocios } from "@/lib/identidad-motivos";
 import Pagination from "@/components/molecules/pagination/pagination";
@@ -54,7 +55,7 @@ import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
 import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calendario-contenido-editor/calendario-contenido-editor";
 import FinDeAnioBanner from "@/components/molecules/fin-de-anio/fin-de-anio-banner/fin-de-anio-banner";
-import { diaDeHoyCalendario } from "@/lib/fin-de-anio";
+import { BASES_CALENDARIO, diaDeHoyCalendario } from "@/lib/fin-de-anio";
 import { isTemaNavidad } from "@/lib/tema-navidad";
 import { SorteoCard } from "@/components/molecules/socios/SorteoCard";
 import { SucursalesPromoCard } from "@/components/molecules/socios/SucursalesPromoCard";
@@ -173,6 +174,10 @@ const viewContent: Record<
   "fin-de-anio-tour": {
     title: "Tour Papá Noel",
     description: "Papá Noel recorre nuestras sucursales.",
+  },
+  "fin-de-anio-bases": {
+    title: "Bases y condiciones",
+    description: "Calendario de Fin de Año y Gran sorteo SocioSA de $10.000.000.",
   },
   "fin-de-anio-fotos": {
     title: "Mis fotos",
@@ -446,6 +451,18 @@ export function SociosViews({
     return (
       <main className={`${styles.container} ${styles.sinBordeMovil}`}>
         <TourPapaNoel />
+      </main>
+    );
+  }
+
+  if (currentView === "fin-de-anio-bases") {
+    return (
+      <main className={styles.container}>
+        <Card padding="lg">
+          <h1 className={styles.activeViewTitle}>{viewContent[currentView].title}</h1>
+          <p className={styles.activeViewDescription}>{viewContent[currentView].description}</p>
+          <TextoLegal secciones={BASES_CALENDARIO} />
+        </Card>
       </main>
     );
   }

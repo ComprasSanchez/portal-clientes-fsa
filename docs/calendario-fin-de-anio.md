@@ -1,0 +1,434 @@
+# Calendario de regalos de fin de año: guía para replicarlo
+
+Referencia de lo implementado en el portal (noviembre 2026) para hacer lo mismo en otro cliente, por ejemplo la app mobile. El back ya está hecho y es el mismo para todos: solo hay que construir la pantalla y llamar a los endpoints. **Lo que le falta a la app está resumido en la sección 16.**
+
+## 1. Qué es
+
+Sección "Fin de año" con **Calendario** y **Tour Papá Noel**. **Mis fotos** está oculto (30/11/2026) hasta definir qué va a tener: en el portal se prende con la constante `FOTOS_FIN_DE_ANIO_ACTIVO` de `src/lib/fin-de-anio.ts`; en la app, no mostrarlo por ahora. En Inicio, arriba del carrusel, hay una franja roja que invita a entrar ("CALENDARIO DE FIN DE AÑO" / "Hoy te espera la casilla N", o "Del 1 al 31 de diciembre" fuera de diciembre, con los botones "Abrir el calendario" y "Tour de Papá Noel"); solo la ve quien ve la sección. En el menú, el grupo "Fin de año" arranca desplegado. El calendario tiene 31 casillas, del 1 al 31 de diciembre, y cada día se abre una con una sorpresa.
+
+Reglas de Marketing:
+
+- La sección se ve desde el 1/12. Antes, solo en modo prueba.
+- Para abrir casillas hace falta la cuenta validada (vinculada al cliente). Sin validar se puede ver la grilla, pero al tocar se pide validar.
+- **No** hace falta elegir sucursal favorita para usar el calendario ni para retirar regalos (decidido el 25/11/2026). La sucursal favorita queda solo en Mi perfil.
+- Solo se abre la casilla del día, una sola vez por socio. La que no se abrió en su fecha queda **vencida (tachada)**. Una casilla ya abierta se puede volver a ver, sin animación.
+- Cada día trae el tipo que cargue el personal (desde el 26/11/2026 ya no depende del día de la semana; ver sección 9):
+
+| Tipo | Qué ve el socio |
+|---|---|
+| `TRIVIA` | 1 o 2 preguntas; cada respuesta correcta suma su parte de los puntos (desde el 3/12/2026) |
+| `DESCUENTO_MARCA` | "¡30% OFF en Dermaglós!" (o el `titulo` que escribió el colaborador, ej. "Hasta 50% de descuento en Isdin") para mostrar en caja |
+| `SORTEO` | "¡Ya estás participando!" con la cantidad en juego; el resultado se ve al día siguiente |
+| `RASPADITA` | Raspa y le sale puntos, un regalo o "¡Seguí participando!" (reemplaza al viejo `PREMIO` desde el 27/11/2026) |
+| `DESCUENTO_GENERAL` | Título y detalle |
+
+- El sorteo es sorpresa salvo que se cargue "qué se gana" (`queSeGana`). Cuando la raspadita no trae premio se muestra una frase motivacional (viene en `mensaje`); nunca se dice "sin stock".
+- **Retiro de regalos:** el socio escanea el QR impreso en la sucursal (con la cámara del celular o desde el calendario) y le muestra al personal la pantalla de retiro. Vale cualquier sucursal. Ya no hay QR del personal (se sacó el 27/11/2026).
+- Los descuentos se aplican en caja mostrando la pantalla.
+- El link "Bases y condiciones" está siempre visible (texto en la sección 6).
+- En los textos para el socio no va jerga técnica (sesión, token, backend, etc.).
+
+## 2. Por dónde pasa
+
+```
+cliente (portal o app) → bff-gateway → bff-cliente-web → eventos-back   (calendario)
+```
+
+- **eventos-back** (`Documents/front-fsa/eventos-back`) es la fuente de verdad: aperturas, stock, trivia, sorteo y retiros. Hexagonal, NestJS + Postgres, schema `calendario`. Calcula "hoy" con la hora de Córdoba del servidor, nunca con la del celular.
+- **bff-cliente-web** resuelve el `clienteId` de la cuenta vinculada (`ClienteOwnershipGuard`) y lo pasa. Si la cuenta no está vinculada, responde 403.
+- La **sucursal favorita** (solo Mi perfil, no la usa el calendario) es un campo del perfil real en clientes-fsa (`sucursalFavorita`, gobernado: solo el socio la cambia).
+- Todo el contrato está en **camelCase**.
+
+Desde la app mobile se usa el proxy genérico del gateway con el header `X-Session-Token`, igual que el perfil:
+`/api/v2/sociosa/api/v1/portal/me/...`
+
+## 3. Endpoints
+
+Base: `{gateway}/api/v2/sociosa/api/v1/portal/me`
+
+| Método y ruta | Body | Respuesta |
+|---|---|---|
+| `GET /calendario` | — | `CalendarioDelSocio` |
+| `POST /calendario/dias/{fecha}/apertura` | `{}` (el BFF suma la cuenta de puntos y los datos del perfil) | `{ casilla }` |
+| `POST /calendario/dias/{fecha}/trivia` | `{ respuestas: { [preguntaId]: opcionId } }` | `{ casilla }` |
+| `POST /calendario/retiros` | `{ codigoQr }` | `{ sucursal, retirados: CalendarioRegalo[] }` |
+| `DELETE /calendario/aperturas` | — | `{ borradas }`. **Solo pruebas**: vuelve a cerrar todo |
+| `PATCH /sucursal-favorita` | `{ sucursalFavorita: "14" }` | perfil actualizado |
+| `GET /perfil` | — | el perfil trae `sucursalFavorita: string \| null` |
+| `GET /sucursales/search?q=&limit=500` | — | listado de sucursales; `cod_sucursal` es el número que se guarda como favorita (endpoint viejo, snake_case) |
+
+`fecha` siempre es `YYYY-MM-DD`.
+
+### Tipos
+
+```ts
+type CalendarioTipoDia = "TRIVIA" | "DESCUENTO_MARCA" | "SORTEO" | "RASPADITA" | "DESCUENTO_GENERAL";
+type CalendarioPremio = { id: string; tipo: "PUNTOS" | "REGALO"; puntos: number | null; queSeGana: string | null };
+type CalendarioEstadoCasilla = "FUTURA" | "DISPONIBLE" | "ABIERTA" | "VENCIDA";
+
+type CalendarioPregunta = { id: string; texto: string; opciones: { id: string; texto: string }[] };
+
+type CalendarioContenido = // solo viene si la casilla está ABIERTA
+  | { tipo: "TRIVIA"; puntos: number; preguntas: CalendarioPregunta[] } // sin la respuesta correcta
+  | { tipo: "DESCUENTO_MARCA"; marca: string; porcentaje: number | null /* null solo si hay titulo */; titulo?: string | null /* título propio; null o vacío = "¡{porcentaje}% OFF en {marca}!" */; condiciones: string | null; imagenUrl: string | null }
+  | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana: string | null; imagenUrl?: string | null } // foto del premio (sección 15)
+  | { tipo: "RASPADITA"; premios: { tipo: "PUNTOS" | "REGALO"; puntos: number | null; queSeGana: string | null }[] } // sin stock ni chance
+  | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null };
+
+type CalendarioResultado = // lo que le tocó al abrir (queda guardado)
+  | { tipo: "TRIVIA" } | { tipo: "DESCUENTO_MARCA" } | { tipo: "DESCUENTO_GENERAL" }
+  | { tipo: "SORTEO"; cantidadRegalos: number }
+  | { tipo: "RASPADITA"; premio: CalendarioPremio | null }; // null = seguí participando
+
+type CalendarioCasilla = {
+  fecha: string;
+  tipo: CalendarioTipoDia | null; // null = día sin cargar
+  estado: CalendarioEstadoCasilla;
+  contenido: CalendarioContenido | null;
+  resultado: CalendarioResultado | null;
+  mensaje: string | null; // frase motivacional si la raspadita no trae premio
+  raspadita: { premio: CalendarioPremio | null; sinCuentaPuntos: boolean } | null;
+  trivia: { respondida: boolean; correcta: boolean | null /* todas bien */; aciertos: number | null; preguntas: number; puntos: number; sinCuentaPuntos: boolean } | null;
+  sorteo: "PENDIENTE" | "GANASTE" | "NO_GANASTE" | null;
+  // Solo si ganó el sorteo (ver sección 14).
+  sorteoPremio: {
+    retirarHasta: string | null; // último día para retirar
+    condiciones: string | null;  // texto libre que pone el personal
+    retiradoAt: string | null;
+    sucursalRetiro: string | null;
+    vencido: boolean;            // se pasó retirarHasta sin retirarlo
+  } | null;
+};
+
+type CalendarioRegalo = {
+  fecha: string; origen: "RASPADITA" | "SORTEO"; retiradoAt: string | null; sucursalRetiro: string | null;
+  queSeGana: string | null;
+  retirarHasta: string | null; // solo sorteo
+};
+
+type CalendarioDelSocio = {
+  edicion: string; // "FIN_DE_ANIO_2026"
+  hoy: string;     // "hoy" según el servidor: usar este, no el reloj del celular
+  desde: string;
+  hasta: string;
+  casillas: CalendarioCasilla[]; // las 31
+  regalosPendientes: CalendarioRegalo[];
+};
+```
+
+### Errores
+
+Llegan con `code` en el body (422/404). Mensajes para el socio:
+
+| `code` | Texto |
+|---|---|
+| `CALENDARIO_DIA_YA_ABIERTO` | Ya abriste este día. (además, volver a pedir el calendario y mostrar la casilla) |
+| `CALENDARIO_DIA_FUTURO` | Este día todavía no se puede abrir. |
+| `CALENDARIO_DIA_VENCIDO` | Este día ya pasó. |
+| `CALENDARIO_DIA_SIN_CONTENIDO` | La sorpresa de hoy todavía no está lista. Probá en un rato. |
+| `CALENDARIO_FUERA_DE_PERIODO` | Esa fecha no es parte del calendario. |
+| `CALENDARIO_DIA_NO_ABIERTO` | Primero abrí el día. |
+| `CALENDARIO_TRIVIA_YA_RESPONDIDA` | Ya respondiste la trivia de hoy. |
+| `CALENDARIO_TRIVIA_RESPUESTAS_INVALIDAS` | Respondé todas las preguntas. |
+| `CALENDARIO_QR_INVALIDO` | Ese QR no es para retirar regalos. Escaneá el QR del calendario que está en la sucursal. |
+| `CALENDARIO_SIN_REGALOS_PARA_RETIRAR` | No tenés regalos para retirar. |
+| `CALENDARIO_REGALO_VENCIDO` | Ese regalo era para retirar el mismo día que lo ganaste y ya venció. |
+| `CALENDARIO_SORTEO_VENCIDO` | Se pasó la fecha para retirar el regalo del sorteo. |
+| `CALENDARIO_REINICIO_DESHABILITADO` | Reiniciar no está habilitado en este ambiente. |
+| cualquier otro / sin red | No pudimos completar la acción. Probá de nuevo en un rato. |
+
+## 4. Flujo de la pantalla
+
+1. Mostrar un skeleton hasta tener las imágenes y, si la cuenta está vinculada, el `GET /calendario`.
+2. Sin cuenta vinculada no se pide el calendario: se arma la grilla en el cliente con la fecha de Córdoba (anteriores = vencidas, hoy = disponible, resto = futuras).
+3. Si `regalosPendientes.length > 0`: tarjeta "Tenés N regalos para retirar" con botón **Escanear QR**.
+4. Al tocar una casilla:
+   - `ABIERTA` → mostrar la tarjeta directo, sin animación.
+   - `VENCIDA` → aviso "Este día ya pasó · ¡Volvé mañana por la próxima casilla!".
+   - `FUTURA` → aviso "Todavía no · Esta casilla se abre el {d} de diciembre."
+   - `DISPONIBLE`:
+     - sin cuenta vinculada → pedir validar identidad ("Para abrir las casillas del calendario necesitamos confirmar que esta cuenta es tuya.");
+     - si no → `POST apertura` y mostrar la tarjeta **con animación**.
+5. **Raspadita** (diseño de Marketing "Raspadita · Día 4", 30/11/2026): el premio ya viene decidido al abrir (`casilla.raspadita`). Arriba "Raspadita del día", "Raspá y descubrí" y "Pasá el dedo sobre la tarjeta para ver si ganaste un producto sorpresa.", y debajo un recuadro punteado con la tarjeta (proporción 600×380) tapada: fondo teal con rombos, borde amarillo, bastón y campana, "Raspá acá" (Instrument Serif) y "TU SORPRESA DE HOY" (Jost). Abajo "Raspá la tarjeta para descubrir tu resultado". Con más del 72% raspado la capa se desvanece, se ve la tarjeta 1,6 s y pasa al resultado. La tarjeta destapada es crema con guarda en zigzag (roja si ganó, teal si no), dibujo a la izquierda (regalo, campana para puntos, reno si no ganó) y "RASPADITA SOCIOSA" + título + bajada. No hay forma de verla sin raspar. Si ganó un regalo, debajo van los 3 pasos ("Acercate hoy, antes de las 23:59 h, a la sucursal de FSA más cercana. Si no lo retirás hoy, el premio se pierde." / "Mostrale al colaborador tu raspadita ganada." / "Escaneá el QR de la sucursal desde el portal o la app SocioSA, y te entrega tu premio.") y el botón rojo "Escanear QR"; ya retirado (`raspadita.retiradoAt`): "✓ Premio entregado".
+   **Vencimiento (30/11/2026):** el regalo de la raspadita se retira **solo el mismo día** que se gana (puede abrir la casilla las veces que quiera ese día, aunque la haya raspado en su casa). Pasado el día: no cuenta en `regalosPendientes`, la casilla trae `raspadita.vencido = true` (en vez de los pasos: "Premio vencido · Se podía retirar solo el día que lo ganaste.") y el QR responde `CALENDARIO_REGALO_VENCIDO`. En modo prueba no vence. Los regalos del sorteo no vencen por ahora (se define con la herramienta de sorteo). Al socio **nunca** se le dice qué regalo es (lo ve el personal al retirar). Qué raspó se recuerda en el celular (en el portal, `localStorage`): si cierra sin raspar, la casilla de la grilla dice "Raspadita · ¡raspá!" y al volver sigue tapada. Imágenes: `public/fin-de-anio/{regalo,campana,reno,caramelo}.webp`.
+6. **Trivia:** si la casilla es `TRIVIA`, no fue respondida y es la de hoy, debajo de la tarjeta van las preguntas con opciones y el botón **Responder** → `POST trivia`, y se reemplaza la casilla por la que devuelve.
+7. **Retiro:** el QR impreso es el link `https://portal.sanchezantoniolli.com.ar/retiro/<codigo>` (o el código solo, `[A-Za-z0-9-]{4,64}`). En el portal, abrirlo con la cámara lleva al calendario (con login si hace falta) y retira solo; desde el calendario también se puede escanear. Sacar el código y mandar `POST retiros`. OK → hoja "¡Listo! Mostrale esto al personal" con "Retiro registrado · Sucursal N° X · a las HH:MM", nombre y DNI del socio, qué entregarle ("Raspadita del viernes 4/12: un kit Dermaglós") y un **reloj en vivo** con segundos (para que no sirva una captura vieja). Después volver a pedir el calendario. Los códigos salen de `calendario.sucursales_qr` (uno por sucursal, al azar; para cambiar uno se pone `activo = false` y se crea otro).
+8. Abajo de todo, siempre, el link **Bases y condiciones**.
+
+### Textos de la tarjeta abierta
+
+`{fecha}` = "Válido el 4 de diciembre". "En la grilla" es lo que se ve en la casilla chica.
+
+| Caso | Título | Detalle / recuadro | En la grilla |
+|---|---|---|---|
+| `DESCUENTO_MARCA` | ¡{porcentaje}% OFF en {marca}! | condiciones o "Exclusivo para socios, solo en sucursal." · recuadro "Mostrá esta pantalla en caja" / {fecha} | "{porcentaje}% off en" + marca |
+| `DESCUENTO_GENERAL` | {titulo} | detalle o condiciones · mismo recuadro | {titulo} |
+| `RASPADITA` sin raspar | Raspá y descubrí | "Pasá el dedo sobre la tarjeta para ver si ganaste un producto sorpresa." | "Raspadita" + "¡raspá!" |
+| `RASPADITA` regalo | ¡Ganaste un producto sorpresa! | "Retiralo hoy, antes de las 23:59 h, en la sucursal de FSA más cercana. Descubrís qué es cuando lo retirás." (ya retirado: "Ya retiraste tu premio. ¡Que lo disfrutes!"; vencido: "Se podía retirar solo el día que lo ganaste.") · tarjeta "¡Ganaste un producto sorpresa!" / "Acercate a tu sucursal para retirarlo" (ya retirado: "Ya lo retiraste en la sucursal"; vencido: "Venció sin retirar") | "¡Ganaste!" + "producto sorpresa" |
+| `RASPADITA` puntos | ¡Ganaste {puntos} puntos! | "Ya los sumamos a tu cuenta de puntos." o, si `sinCuentaPuntos`, "Para sumar puntos, adherite al programa de puntos en tu sucursal." · tarjeta "¡Ganaste {puntos} puntos!" con la campana | "¡Ganaste!" + "{puntos} puntos" |
+| `RASPADITA` nada | ¡La magia continúa! ✨ | "Esta vez no ganaste, pero todavía quedan muchas sorpresas por descubrir." · tarjeta "¡La magia continúa!" (sin ✨) con el reno | "La magia" + "continúa" |
+| `SORTEO` pendiente | ¡Ya estás participando! | "El resultado sale mañana. Volvé a ver si ganaste." · recuadro "Regalos sorpresa en juego" / N | "Sorteo" + "N regalos" |
+| `SORTEO` ganado | ¡Ganaste el sorteo! | "Te llevás {queSeGana o un regalo sorpresa}. Retiralo en cualquier sucursal escaneando el QR desde acá." + condiciones · recuadro "Retiralo hasta el" / "10 de diciembre". Retirado: "Ya retiraste …". Vencido: "Se pasó la fecha para retirar … (era hasta el …)" | "¡Ganaste!" + "el sorteo" |
+| `SORTEO` no ganado | Esta vez no salió | frase motivacional | "Sorteo" + "mañana hay más" |
+| `TRIVIA` sin responder | Trivia del día | 1 pregunta: "Respondé bien y sumá {puntos} puntos." · 2 preguntas: "Cada respuesta correcta suma {puntos/2} puntos. Si acertás todas, {puntos}." | "Trivia" |
+| `TRIVIA` correcta | ¡Respuesta correcta! | "Sumaste {puntos} puntos." | "Trivia" + "¡correcta!" |
+| `TRIVIA` algunas bien (`puntos > 0` y `correcta: false`) | Acertaste {aciertos} de {preguntas} | "Sumaste {puntos} puntos." (o el texto de adherirse si `sinCuentaPuntos`) | "Trivia" + "+{puntos} puntos" |
+| `TRIVIA` incorrecta | Casi… | "Esta vez no fue, pero mañana hay otra sorpresa." | "Trivia" + "respondida" |
+
+## 5. Diseño (portal, para tomar de referencia)
+
+- Imágenes del diseñador: `Documents/front-fsa/PORTAL-FINDEAÑO-IMG` (incluye las referencias completas). Recortadas en `portal-clientes-fsa/public/fin-de-anio/` (`campana`, `reno`, `regalo`, `regalo-verde`, `adorno`, `galleta`, `caramelo` en webp; `candado-cerrado.png` y `candado-abierto.png`; fuente `futura-light.ttf`).
+- Grilla de celular de 3 columnas: cada día con su color, dibujo y posición (fila, columna, alto, ancho) en `CALENDARIO_DIAS` de `src/lib/fin-de-anio.ts`, que se puede copiar tal cual. Arriba, el cartel "CALENDARIO de regalos" de 2 columnas; al final, el cartel "Feliz año nuevo" con logo y estrella. El día 25 es especial ("navidad").
+- Colores: teal, rojo, amarillo, crema. Paleta en `src/components/molecules/fin-de-anio/_paleta.scss`.
+- Estados de la casilla cerrada:
+  - futura: candado;
+  - hoy: borde amarillo que late y chip "¡Abrime!";
+  - vencida: gris y el número tachado.
+- Casilla abierta: más oscura, con las líneas de la tabla de arriba; el candado no pierde su color.
+- **Animación de la primera apertura:**
+  - dos puertas que se abren;
+  - fichas que caen;
+  - los textos aparecen escalonados;
+  - cae nieve.
+
+  Componentes: organism `calendario-revelado` y molecules `revelado-puertas`, `revelado-fichas` y `nieve`. Prototipo HTML original: lo pasó Marketing en el chat del portal.
+- Selector de sucursal: buscador fijo arriba, lista con nombre y dirección (sin número), botón "Guardar y seguir" siempre visible al pie. Un solo scroll.
+- En "Mi perfil" hay una fila **Sucursal favorita** (con aviso amarillo si falta). "Completá tus datos" cuenta 5 datos: celular verificado, nacimiento, domicilio, obra social y **sucursal favorita**. En la app ya está hecho (pantalla `perfil/sucursal-favorita`).
+
+## 6. Bases y condiciones
+
+Texto oficial desde el 7/12/2026: documento "Bases y Condiciones Calendario SocioSA 2026" (Word que pasó Marketing). Se copia **tal cual**, sin resumirlo ni cambiarle palabras.
+
+- Versión vigente: **"Bases y Condiciones SocioSA 2026 GENERALES V6"** (9/12/2026). Cubre dos acciones: el Calendario y el **Gran sorteo SocioSA de $10.000.000** (10 ganadores de $1.000.000, se participa hasta el 24/1/2027, sorteo el 25/1/2027 ante escribana). 12 secciones; la 10 es el Gran sorteo y la 12 las sucursales. Cambios de la V6 en el Calendario: provincia (no ciudad) de Córdoba, trivia 20.000 puntos por una bien y 40.000 por las dos, raspadita sin mínimo de puntos, aviso al ganador del sorteo por teléfono o WhatsApp dentro de las 24 h.
+- Portal: los datos están en `BASES_CALENDARIO` (`lib/fin-de-anio.ts`), divididos en secciones con título; cada bloque es un párrafo, un subtítulo (zonas) o una lista, y puede llevar un comienzo en negrita (`destacado`, ej. "5.1 Trivia."). Se muestran con la molecule genérica `texto-legal` en el BottomSheet "Bases y condiciones" (link al pie del calendario y en la casilla abierta). La hoja hace scroll.
+- Además de la hoja del calendario, hay un apartado propio en el menú **Fin de año → Bases y condiciones** (vista `fin-de-anio-bases`: tarjeta con título, bajada "Calendario de Fin de Año y Gran sorteo SocioSA de $10.000.000." y el mismo texto). Se ve aunque la cuenta no esté validada.
+- Si cambia el Word, se vuelve a pasar completo en los dos lados (portal y app).
+
+## 7. Variables y pruebas
+
+| Variable | Dónde | Para qué |
+|---|---|---|
+| `NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO` | portal | Muestra la sección "Fin de año" |
+| `NEXT_PUBLIC_FIN_DE_ANIO_MODO_PRUEBA` | portal | La muestra antes del 1/12 y agrega el botón "Cerrar todas otra vez" |
+| `EVENTOS_API_URL` | bff-cliente-web | URL de eventos-back (local: `http://localhost:3007`) |
+| `CALENDARIO_EDICION`, `CALENDARIO_DESDE`, `CALENDARIO_HASTA` | eventos-back | Período (default diciembre 2026). Fechas como `2026-12-01`: con `1/12` el servicio no arranca |
+| `CALENDARIO_HOY_FIJO` | eventos-back | Fija "hoy" para probar. **Nunca en prod** |
+| `CALENDARIO_MODO_PRUEBA` | eventos-back | Se abre cualquier día y se puede reiniciar. **Nunca en prod** |
+| `FIN_DE_ANIO_DNIS` | bff-cliente-web (**solo ahí**) | **Los clientes ven "Fin de año" siempre** (desde el 1/12). Los **colaboradores activos no**, salvo los DNIs de esta lista (con coma), que la ven aunque no sea 1/12 y cargan el contenido. El BFF rechaza (403 `CALENDARIO_SIN_ACCESO`) ver, abrir, responder, retirar y reiniciar a los colaboradores que no están. Vacía = ningún colaborador |
+
+- En la app, `NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO` y el modo prueba pueden ser un `EXPO_PUBLIC_…`. La lista de DNIs nunca va en la app.
+- **Quién ve la sección:** `GET /v1/portal/me/fin-de-anio/acceso` del bff-cliente-web → `{ visible, enLista }`. No pide cuenta vinculada (sin vincular = cliente). Mostrar si `visible` y además (`enLista` o ya es 1/12 o modo prueba). Si falla, tratarlo como cliente (mostrar desde el 1/12). El portal lo consulta desde su ruta `api/portal/me/fin-de-anio/acceso`; la app lo llama directo por el gateway (`/api/v2/sociosa/api/v1/portal/me/fin-de-anio/acceso`).
+- En la base de dev de eventos-back hay contenido de prueba cargado para los 31 días.
+- Sin contenido para un día, abrir da `CALENDARIO_DIA_SIN_CONTENIDO`.
+
+## 8. Tour Papá Noel
+
+Pantalla "¿Por dónde anda Papá Noel?" (diseño en `PORTAL-FINDEAÑO-IMG/tour-papa-noel.png`; dibujo `public/fin-de-anio/papa-noel.webp`). No pide cuenta validada.
+
+- Endpoint: `GET {gateway}/api/v2/sociosa/api/v1/portal/me/tour-papa-noel` → `{ ahora, estado, paradas: [{ orden, sucursal, inicio, fin, estado }], ubicacion: { desde, hasta, progreso } | null }`.
+  - `estado`: `SIN_RECORRIDO | NO_ARRANCO | EN_PARADA | EN_CAMINO | TERMINO`.
+  - estado de cada parada: `YA_PASO | AHORA | PROXIMA | SIGUE`.
+  - `ubicacion`: Papá Noel está entre las paradas `desde` y `hasta` (por `orden`), avanzado `progreso` (0 a 1). Viaja solo durante la última hora antes de la próxima parada.
+- La sucursal (`sucursal` = `cod_sucursal`) se completa con nombre, dirección y coordenadas del listado de sucursales.
+- Pantalla, de arriba a abajo:
+  1. portada teal con rombos;
+  2. tarjeta de estado ("Todavía no arrancó · Primera parada: …", "En camino", "¡Está acá ahora!", "¡Gracias por venir!");
+  3. mapa con solo las paradas numeradas, una línea punteada y el auto que anima hasta donde está;
+  4. tarjeta "Próxima parada" (o "Está acá ahora");
+  5. "Recorrido completo" con pastillas Próxima / Sigue / Ya pasó y el auto en la parada destacada.
+- Horario con el formato "Miércoles 16/12 13:00 a 15:00 hs" (hora de Córdoba).
+- Se vuelve a pedir cada minuto.
+- Código del portal: organism `fin-de-anio/tour-papa-noel`, molecules `tour-pildora`, `tour-parada-card`, `tour-recorrido` y `tour-mapa`, más `lib/tour-papa-noel.ts`.
+- Prueba: `TOUR_AHORA_FIJO=2026-12-16T14:00:00-03:00` en eventos-back.
+
+## 9. Carga del contenido por el personal (solo web)
+
+Herramienta del portal, no va en la app. Menú Colaboradores → "Calendario de regalos", visible solo para los DNIs de `FIN_DE_ANIO_DNIS` que además sean colaboradores activos (el BFF lo verifica en cada pedido; ya no existe `CALENDARIO_EDITORES`).
+
+- **Cualquier día lleva cualquier tipo** (ya no hay regla por día de la semana). Un día sin cargar viene con `tipo: null` y no se puede abrir (`CALENDARIO_DIA_SIN_CONTENIDO`).
+- Formularios por tipo, con vista previa de lo que ve el socio:
+  - Descuento de marca: marca, porcentaje 1 a 100, condiciones opcionales.
+  - Descuento general: título, detalle y condiciones opcionales.
+  - Trivia: puntos y 1 o 2 preguntas de 2 a 4 opciones, con la correcta marcada.
+  - Sorteo: cantidad de ganadores y "qué se gana" opcional.
+  - Raspadita: de 1 a 10 premios; cada uno es **puntos** (cuántos) o **regalo** ("qué se gana", obligatorio), con su stock y su chance en % (0,01 a 100, hasta 2 decimales). Las chances suman como máximo 100%; lo que falta es "seguí participando". El formulario muestra la chance total.
+  - Sorteo sin "qué se gana" sigue siendo sorpresa; con dato, el socio ve "Se sortea…".
+- **Bloqueos:** días pasados (`CALENDARIO_DIA_PASADO`), días que ya abrió algún socio (`CALENDARIO_DIA_CON_PARTICIPANTES`: queda como estaba, lo que ganó no cambia) y sorteos hechos (`CALENDARIO_SORTEO_YA_EJECUTADO`). Lo demás se puede editar o dejar sin cargar.
+- En un día de raspadita bloqueado se ve cuántos salieron de cada premio ("500 puntos: salieron 12 de 200").
+- BFF: `GET /v1/portal/me/colaborador/calendario/permiso` → `{habilitado}`; `GET …/dias` → `{dias: [{fecha, contenido, aperturas, salieron, bloqueo}]}`; `PUT …/dias/:fecha` `{contenido}`; `DELETE …/dias/:fecha`.
+- eventos-back: `GET/PUT/DELETE admin/calendario/dias[/:fecha]` (el BFF manda `editadoPor` = DNI por query; queda en los logs). `contenidoDesdeEntrada` se queda solo con los campos de cada tipo.
+- Pantalla: diciembre como calendario de 7 columnas (lunes a domingo); cada día con color e ícono de su tipo, punteado amarillo si falta cargar y candado si está bloqueado (se puede ver, no editar). En celular solo número + ícono; desde 600px suma el tipo y desde 1024px el resumen.
+- Portal: organism `fin-de-anio/calendario-contenido-editor`; molecules `fin-de-anio/{calendario-mes-admin, calendario-celda-admin, tipo-dia-icono, descuento-marca-form, descuento-general-form, trivia-form, sorteo-form, raspadita-form, vista-previa-socio, dia-form-pie}`; `lib/calendario-admin.ts`, `lib/use-envio-formulario.ts`, `usePermisoCalendario`.
+- La app solo tiene que aceptar `tipo: null`, mostrar `queSeGana` en el sorteo y la raspadita (sección 4).
+
+## 10. Raspadita (cómo se decide el premio)
+
+- Al abrir el día, eventos-back tira un número al azar de 0 a 99,99 y recorre los premios en orden sumando sus chances: le toca el primero cuya suma supera el número. Si el número cae fuera de las chances, "seguí participando".
+- Si al premio que salió ya no le queda stock, **no se vuelve a tirar**: "seguí participando". Así las chances cargadas son las reales.
+- Todo pasa en la misma transacción que la apertura (`calendario.raspadita_stock`, una fila por premio con `stock_asignado`): dos socios a la vez nunca pasan el stock.
+- Regalo → queda en `calendario.ganancias` con origen `RASPADITA` y `que_se_gana` guardado (lo ve el personal al retirar).
+- Puntos → `calendario.raspadita_puntos` y se acreditan al instante igual que la trivia (sección 11). Motivo: "Raspadita calendario de fin de año (7/12)"; clave `calendario:<edición>:<fecha>:<cliente>:raspadita`. Si no tiene cuenta de puntos igual ve que ganó, con el aviso de adherirse (`raspadita.sinCuentaPuntos`).
+- Migración `1795996800000-Raspaditas`: crea las tablas, pasa los días `PREMIO` a raspadita con un regalo al 100% (mismo resultado que antes) y los regalos a origen `RASPADITA`.
+
+## 11. Puntos de trivia y raspadita (acreditación)
+
+- Si acierta, eventos-back acredita **al instante** en clientes-puntos (`POST /ajuste/acreditar-externo`) sin hacer esperar al socio. Motivo en su historial: "Trivia calendario de fin de año (7/12)". Vencen con la regla normal de clientes-puntos.
+- El BFF manda la cuenta de puntos (`puntosClienteId`, fuente `PUNTOS` de la ficha) y el DNI. Si falta la cuenta o no existe, clientes-puntos lo busca por DNI (mismos candidatos que "Mis puntos": sin ceros y con ceros a 10 dígitos). Si no tiene cuenta responde 404 `PUNTOS_SIN_CUENTA`: queda `NO_CORRESPONDE` (no se reintenta) y la casilla trae `trivia.sinCuentaPuntos = true`, así el socio ve "Para sumar puntos, adherite al programa de puntos en tu sucursal." en vez de "Sumaste X puntos". eventos-back espera hasta 4 s la acreditación antes de responder (migración `1795910400000-AddPuntosDniToTriviaRespuestas`).
+- Clave única por socio y día (`calendario:<edición>:<fecha>:<cliente>`): clientes-puntos no acredita dos veces la misma clave (`ajustes_log."claveExterna"`, en camelCase como la entidad).
+- Si falla queda `ERROR`; un proceso dentro de eventos-back reintenta cada 10 minutos las `PENDIENTE`/`ERROR`.
+- eventos-back llama con **su** token de servicio (client credentials, audiencia `puntos-fsa`). En Keycloak el cliente `eventos-back` necesita el rol `ajuste:write` de clientes-puntos.
+- Variables: `PUNTOS_API_URL` en eventos-back. Migraciones: clientes-puntos `1764000000000-add-clave-externa-to-ajustes-log`, eventos-back `1795824000000-AddPuntosToTriviaRespuestas`.
+
+## 12. Decoración navideña (toques de temporada)
+
+Aparte del calendario: toques chicos en toda la pantalla de socios para que se sienta Navidad. **Lo ven todos** (clientes y colaboradores, sin lista de DNI).
+
+- **Fechas:** del 1/12 al 6/1 inclusive, hora de Córdoba. En el portal, `isTemaNavidad()` en `src/lib/tema-navidad.ts` (`NAVIDAD_DESDE` / `NAVIDAD_HASTA`). Fuera de ese rango todo vuelve a lo normal solo, sin cambiar nada.
+- **Dónde:** en toda `/socios` y en las pantallas de ingreso y registro (`/ingresar`, `/registro`). En estas dos solo cae nieve.
+- **Nieve:** 8 copos suaves que caen por toda la pantalla (color `#cfe3ea` con sombra). Abajo a la izquierda hay un botón con un copo para apagarla; si está apagada, el copo aparece tachado. La elección queda guardada en el dispositivo (clave `navidad:nieve-apagada`). Si el sistema pide movimiento reducido, no se anima. Componentes: organism `navidad/decoracion-navidad` y molecules `navidad/boton-nieve` y `fin-de-anio/nieve` (prop `pantalla`).
+- **Logo:** la versión navideña es SocioSA con un gorro de Papá Noel en la primera "S", que la tapa por arriba (`src/assets/navidad/sociosa-color-navidad.png`). También el ícono (`icono-estrella-navidad.png`).
+- **Ícono de la pestaña:** `public/navidad/icono-pestana.png`. En la app no aplica; si se quiere algo parecido, sería el ícono de la app, que necesita publicar una versión nueva.
+- **Guirnalda:** una tira de lucecitas que titilan (rojo, dorado y verde, una cada 36px, con el cable dibujado). Va debajo del encabezado del menú en compu y colgando de la barra de arriba en celular. Molecule `navidad/guirnalda`.
+- **Menú:** el ítem activo lleva un borde dorado (`#f0b91c`) y una estrellita dorada. "Fin de año" tiene un puntito rojo de "Nuevo" y arranca desplegado.
+- **Accesos rápidos de Inicio:** cada tarjeta lleva "nieve acumulada" arriba y su ícono se pinta con un color de la temporada, rotando: rojo (`#fbe6e4` / `#b3302a`), dorado (`#fbf0d2` / `#9a7400`) y verde (`#e2f3e7` / `#2b7a47`). Prop `navidad` de `QuickAccessCard`.
+- **Campanita de avisos:** lleva un moñito rojo con dos hojas de acebo (atom `mono-navidad`) y se balancea dos veces al aparecer. Prop `navidad` de `NotificationBell`.
+- **Franja de Inicio:** es del calendario, no de la decoración navideña (ver sección 1).
+
+Para la app: alcanza con una función igual a `isTemaNavidad()` con las mismas fechas y los mismos recursos (logo con gorro, colores, moñito). La nieve conviene hacerla con pocas partículas y un botón para apagarla, igual que en la web.
+
+## 13. Pendiente (afecta a todos los clientes)
+
+- Aviso al ganador del sorteo por email (hoy solo campanita + push en la app).
+- Resumen para el personal: aperturas, stock, ganadores y retiros.
+- El QR impreso es fijo: alguien podría marcarlo desde su casa con una foto. Lo frena que el personal mire la hora de retiro y el reloj en vivo de la pantalla.
+- Cargar el recorrido real del tour. Mis fotos.
+
+## 14. Sorteo: ganadores elegidos por el personal (1/12/2026)
+
+El sistema no sortea solo. El personal habilitado (los mismos que cargan el contenido, sección 9) elige a los ganadores desde el portal:
+
+1. **Participan** los que abren la casilla del día de sorteo (una vez por persona). Al abrir, el BFF manda nombre, DNI, teléfono y email del perfil y eventos-back los guarda en `calendario.aperturas` (`socio_*`). Quien abrió antes de este cambio figura como "Sin datos del socio".
+2. **Cuando termina el día** (desde el día siguiente; en modo prueba, cuando quieran), en Colaboradores → Calendario de regalos el día queda marcado "Falta sortear". Al tocarlo aparece la lista de participantes (buscador por nombre o DNI). Ahí se tildan los ganadores, como máximo la cantidad de regalos del día; se carga **"Retiran hasta el"** (fecha, obligatoria) y **condiciones para retirar** (texto libre, opcional). Después se confirma. Se hace **una sola vez** y no se puede deshacer.
+3. Al confirmar, eventos-back marca el día (`dias.sorteo_ejecutado_at/por`, `sorteo_retirar_hasta`, `sorteo_condiciones`) y crea un regalo `SORTEO` por ganador en `calendario.ganancias`. El BFF le deja a cada ganador un **aviso en la campanita**: "¡Ganaste el sorteo del calendario!" / "Ganaste {qué} en el sorteo del {día}. Retiralo hasta el {fecha} escaneando el QR del calendario en cualquier sucursal." (`requestId` `calendario-sorteo:{fecha}:{clienteId}`, categoría `SOCIOSA`, `actionUrl` `/socios?view=fin-de-anio-calendario`). Si un aviso falla, el premio queda igual y el portal avisa a cuántos no se les pudo avisar.
+4. **Socio:** su casilla pasa a `GANASTE` (con `sorteoPremio`) o a `NO_GANASTE` (frase motivacional, sin aviso). El regalo aparece en `regalosPendientes` y se retira con el mismo QR impreso de sucursal **hasta `retirarHasta` inclusive**. Después vence (`CALENDARIO_SORTEO_VENCIDO`). En modo prueba no vence.
+5. Después de confirmar, el personal ve la lista de ganadores con DNI y contacto, y si cada uno ya retiró (y en qué sucursal), si sigue sin retirar o si se le venció el plazo.
+
+**Endpoints del personal** (BFF `{gateway}/api/v2/sociosa/api/v1/portal/me/colaborador/calendario`, permiso = sección 9):
+
+| Método y ruta | Body | Respuesta |
+|---|---|---|
+| `GET /dias/{fecha}/sorteo` | — | `SorteoAdmin` |
+| `POST /dias/{fecha}/sorteo` | `{ ganadores: clienteId[], retirarHasta: "YYYY-MM-DD", condiciones?: string }` | `SorteoAdmin & { avisosFallidos: number }` |
+
+```ts
+type SorteoAdmin = {
+  fecha: string; cantidadRegalos: number; queSeGana: string | null;
+  ejecutadoAt: string | null; retirarHasta: string | null; condiciones: string | null;
+  sePuedeSortear: boolean; // terminó el día y no se confirmó todavía
+  participantes: {
+    clienteId: string;
+    socio: { nombre: string | null; dni: string | null; telefono: string | null; email: string | null } | null;
+    abiertaAt: string; ganador: boolean; retiradaAt: string | null; sucursalRetiro: string | null;
+  }[];
+};
+```
+
+Errores: `CALENDARIO_SORTEO_TODAVIA_NO` (el día no terminó), `CALENDARIO_SORTEO_GANADORES_INVALIDOS` (ninguno, repetidos, no participó o más que los regalos), `CALENDARIO_SORTEO_PLAZO_INVALIDO` (fecha anterior a hoy), `CALENDARIO_SORTEO_YA_EJECUTADO`, `CALENDARIO_TIPO_INCORRECTO` (el día no es sorteo). El listado del editor (`GET /dias`) suma `sorteoHecho: boolean`.
+
+**Código:** eventos-back `application/Calendario/use-cases/sorteo-admin.usecases.ts`, `validarGanadores` en `domain/Calendario/services/calendario-sorteo.ts`, `regaloVencido` con plazo del sorteo, migración `1796083200000-SorteoGanadores`. BFF `ObtenerCalendarioSorteoUseCase` / `ConfirmarCalendarioSorteoUseCase` (`portal-calendario-admin.usecases.ts`). La apertura suma los datos del perfil en `AbrirPortalCalendarioDiaUseCase`. Portal: organism `fin-de-anio/sorteo-ganadores` dentro del editor, cartel "Falta sortear" en `calendario-celda-admin`, textos en `textosDeCasilla` / `textoRegalo`.
+
+### Para la app mobile
+
+- **No hace falta hacer nada para avisar al ganador:** notificaciones-fsa manda como **push de Expo** todo aviso de la campanita a los celulares registrados de esa persona (`PUT /notifications/push-devices`, lo registra la app al iniciar sesión). Es el mismo aviso, con el mismo título y texto.
+- **Al tocar el push**, la app tiene que abrir el calendario. El aviso trae `actionUrl: "/socios?view=fin-de-anio-calendario"` (ruta del portal). Hoy la app hace `openLink(item.actionUrl)` en la lista de avisos (`app/(app)/notificaciones/[categoria].tsx`), o sea que abriría la web. Hay que traducir esa ruta a la pantalla del calendario de la app, tanto en la lista de avisos como al tocar el push.
+- **En la casilla del sorteo** mostrar lo que trae `sorteoPremio`: plazo ("Retiralo hasta el …"), condiciones, ya retirado o vencido (mismos textos de la tabla de la sección 4). En "Tenés regalos para retirar" se puede sumar el plazo con `regalosPendientes[].retirarHasta`.
+- Sumar el error `CALENDARIO_SORTEO_VENCIDO` a los mensajes del retiro.
+- Elegir ganadores es **solo web** (lo hace el personal desde el portal), igual que la carga del contenido.
+
+## 15. Foto del premio del sorteo (2/12/2026)
+
+Cada sorteo puede tener una foto del premio (ideal PNG sin fondo). Se muestra a **todos los que abren la casilla**, en los tres estados (participando, ganó, no ganó), dentro del recuadro punteado: "Premios en juego", la cantidad, la foto y `queSeGana` en letra serif (diseño de Marketing `sorteo-miercoles.html`).
+
+- **Dónde se guarda:** bucket de Railway (S3 compatible, privado): `eventos-image-develop` en dev, `eventos-image-prod` en prod. eventos-back guarda la clave en `contenido.imagenClave` y devuelve `imagenUrl` como **link firmado que vence a las 12 h**. No guardar la URL: pedir el calendario de nuevo. Si el link falla, ocultar la foto y seguir mostrando el resto.
+- **Variables de eventos-back:** `IMAGENES_BUCKET`, `IMAGENES_ENDPOINT`, `IMAGENES_REGION` (default `auto`), `IMAGENES_ACCESS_KEY_ID`, `IMAGENES_SECRET_ACCESS_KEY`, `IMAGENES_FORCE_PATH_STYLE` (opcional). Sin ellas el calendario funciona sin foto y subir devuelve `CALENDARIO_IMAGENES_SIN_CONFIGURAR`.
+- **Carga (solo web):** se elige en el mismo formulario (en un sorteo nuevo queda en espera y se sube al tocar Guardar; en uno ya guardado se sube al momento) y se puede cambiar aunque el día ya esté bloqueado (solo cambia lo que se ve). El navegador la achica a 1000 px de lado en WebP (o PNG).
+
+| Método y ruta (admin) | Body | Respuesta |
+|---|---|---|
+| `PUT /dias/{fecha}/imagen` | `{ imagenBase64: string, tipo: "image/webp" \| "image/png" \| "image/jpeg" }` (máx. 2 MB) | `{ imagenUrl: string }` |
+| `DELETE /dias/{fecha}/imagen` | — | vacío (204) |
+
+Errores: `CALENDARIO_IMAGEN_INVALIDA` (tipo o tamaño), `CALENDARIO_IMAGENES_SIN_CONFIGURAR`, `CALENDARIO_TIPO_INCORRECTO`. `GET /dias` y `GET /dias/{fecha}/sorteo` suman `imagenUrl`.
+
+**Código:** eventos-back puerto `domain/Imagenes/ports/imagenes-storage.port.ts` + adapter `infrastructure/Imagenes/adapters/bucket-imagenes.adapter.ts` (pensado para reusar en "Mis fotos" con Papá Noel), `ImagenSorteoUseCase`, `casillaConImagen`. BFF `ImagenCalendarioSorteoUseCase`. Portal: molecules `fin-de-anio/premio-sorteo` (casilla) y `fin-de-anio/sorteo-imagen` (editor), `lib/achicar-imagen.ts`.
+
+**App mobile:** mostrar la foto de `contenido.imagenUrl` en la casilla del sorteo en todos los estados; nada más.
+
+
+## 16. Qué tiene que agregar la app (resumen al 2/12/2026)
+
+Lista para el equipo de la app con todo lo que se sumó en el portal y todavía falta en la app. El back ya está subido: es solo pantalla.
+
+**3/12/2026: todo lo de abajo quedó hecho en la app (`dev`, sin publicar), incluidos ganadores, aviso una sola vez, texto nuevo del ganador y obra social.** Sale por actualización automática (`eas update`) cuando 1.4.0 esté en las dos tiendas; no hace falta versión nueva. Antes, confirmar que eventos-back de prod ya tenga la trivia por pregunta.
+
+**Descuento de marca con título propio (3/12/2026)**
+- [x] El descuento de marca puede traer `contenido.titulo` (texto libre del colaborador, máx. 80, ej. "Hasta 50% de descuento en Isdin"). Si viene, se muestra tal cual como título y como única línea de la casilla; si es null o no viene, queda como antes: "¡50% OFF en Isdin!" y "50% off en / Isdin". Con título, `porcentaje` puede venir null: no usarlo para nada si hay título. Portal: `tituloDescuentoMarca()` en `lib/fin-de-anio.ts`.
+
+**Trivia por pregunta (3/12/2026)**
+- [x] Cada pregunta bien suma su parte: con 500 y 2 preguntas, una bien = 250. La casilla trae `trivia.aciertos` y `trivia.preguntas`; si `puntos > 0` y `correcta` es false, mostrar "Acertaste {aciertos} de {preguntas}" + "Sumaste {puntos} puntos" (tabla de la sección 4). Cambiar también el texto de la trivia sin responder.
+
+**Sorteo (secciones 4 y 14)**
+- [x] Casilla de sorteo según `sorteo`: `PENDIENTE` → "¡Ya estás participando!" + "El resultado sale mañana. Volvé a ver si ganaste."; `GANASTE` → datos de `sorteoPremio` (qué se gana, "Retiralo hasta el …", condiciones, ya retirado o vencido); `NO_GANASTE` → frase motivacional. Textos exactos en la tabla de la sección 4.
+- [x] Recuadro "Premios en juego" en los tres estados: cantidad, foto (`contenido.imagenUrl`) y `queSeGana` en letra serif (sección 15). Si no hay foto o el link falla, mostrar el recuadro sin foto. El link vence a las 12 h: no guardarlo, se pide de nuevo con el calendario.
+- [x] "Tenés regalos para retirar": sumar el plazo con `regalosPendientes[].retirarHasta`.
+- [x] Sumar el error `CALENDARIO_SORTEO_VENCIDO` a los mensajes del retiro.
+
+**Aviso al ganador**
+- [x] El push ya llega solo (notificaciones-fsa → Expo). Falta que al tocarlo, y al tocar el aviso en la lista, se abra la pantalla del calendario: hoy `actionUrl: "/socios?view=fin-de-anio-calendario"` se abre como link web (`app/(app)/notificaciones/[categoria].tsx`).
+
+**Otros**
+- [x] Aceptar días con `tipo: null` y mostrar `queSeGana` en sorteo y raspadita (sección 9).
+
+**Ganadores a la vista y aviso "¡Ganaste!" una sola vez (3/12/2026, hecho en la app)**
+- [x] Casilla de sorteo con `sorteoHecho: true` (el personal ya eligió ganadores; viene aunque el socio no haya abierto ese día): debajo de "Premios en juego" mostrar el link "Ver ganadores" (ícono de trofeo). Si el día está `VENCIDA` y `sorteoHecho`, al tocar la casilla se abren los ganadores en vez del aviso "Este día ya pasó".
+- [x] Ganadores: `GET /portal/me/calendario/dias/{fecha}/ganadores` → `{ fecha, queSeGana, cantidadRegalos, participantes, imagenUrl, ganadores: [{ nombre, dniFinal }] }`. Hoja "Ganadores del sorteo": recuadro "Premios en juego" arriba, "Participaron {participantes} socios · {n} ganadores" (singular con 1) y la lista "{nombre}" + "DNI ***{dniFinal}" (si `dniFinal` es null, solo el nombre). El nombre ya viene armado ("Maria G."), no tocarlo. Si falla: "No pudimos traer los ganadores" + "Probar de nuevo". Error `CALENDARIO_SORTEO_TODAVIA_NO` = "Los ganadores se eligen cuando termina el día del sorteo."
+- [x] Aviso al ganador: al cargar el calendario, si hay una casilla con `sorteo: "GANASTE"` y `sorteoPremio.avisoVisto === false`, abrirla sola con la animación de la tarjeta ("¡Ganaste el sorteo!") y llamar `POST /portal/me/calendario/dias/{fecha}/sorteo/aviso-visto` (204, sin body). Queda guardado del lado del servidor: se muestra **una sola vez en total**, entre portal, app y celulares. Si falla el POST, no avisar nada.
+
+**Texto nuevo del ganador del sorteo (3/12/2026, hecho en la app)**
+- [x] Casilla `sorteo: "GANASTE"` sin retirar ni vencida: título "🎉 ¡Felicitaciones, ganaste!"; detalle "Ganaste el sorteo {de ayer | del 2 de diciembre} del Calendario SocioSA. " + (celular verificado en el perfil ? "Nos vamos a contactar con vos para coordinar la entrega de tu premio." : "Para coordinar la entrega, completá tus datos personales así podemos comunicarnos con vos.") + condiciones si hay. "de ayer" si la fecha del sorteo es el día anterior a `hoy` del calendario; si no, la fecha. Se saca la parte del QR; sigue el recuadro "Retiralo hasta el {fecha}".
+- [x] Sin celular verificado: debajo, link "👉 Completar mis datos" (sin subrayado) que lleva a Mi perfil, al lado de "Ver ganadores".
+- [x] En la tarjeta del ganador ya no va "Premios en juego" (sí queda "Ver ganadores"); en los otros estados del sorteo sigue igual. Ya retirado / vencido quedan como antes.
+- La campanita/push ya cambió sola (BFF): mismo título y texto; sin teléfono cargado lleva a `/socios?view=mi-cuenta` en vez del calendario. Ojo: la campanita mira si hay teléfono cargado (no si está verificado), porque se manda en el momento en que el personal confirma.
+
+**Obra social fuera de "Completá tus datos" (3/12/2026, hecho en la app)**
+- [x] Por ahora no se pide la obra social: sacarla de Mi perfil y de la regla de "Completá tus datos" (quedan 4 ítems: celular verificado, fecha de nacimiento, domicilio y sucursal favorita; la barra pasa a "x de 4"). El aviso semanal de la campanita ya no la menciona (lo arma el BFF). Portal: `lib/perfil-completo.ts`.
+
+**Raspadita con cupo por sucursal (4/12/2026; hecho en la app el 7/12, en `dev`, sin publicar)**
+- [x] Con `CALENDARIO_RASPADITA_POR_SUCURSAL` cargado en eventos-back (hoy 10), cada sucursal favorita tiene un tope de regalos de raspadita por día. Llena la sucursal → "seguí participando" (mismo texto que cuando no gana).
+- [x] Abrir una raspadita sin sucursal favorita devuelve el error `CALENDARIO_FALTA_SUCURSAL`. La app tiene que mostrar el selector de sucursal favorita (hoja "Elegí tu sucursal favorita", bajada "Los regalos de la raspadita se retiran en tu sucursal favorita. Elegila para participar.", botón "Guardar y participar"), guardar con `PATCH /portal/me/sucursal-favorita` y volver a abrir el día solo. **Mientras la app no lo tenga, el socio sin favorita ve un error genérico y no puede raspar** (salvo que la elija en Mi perfil).
+- [x] La casilla trae `raspadita.sucursalAsignada` y `regalosPendientes[].sucursalAsignada` (número de sucursal; null = se retira en cualquiera). Con sucursal, el paso 1 del retiro pasa a: "Acercate hoy, antes de las 23:59 h, a tu sucursal {nombre}: solo ahí te lo pueden entregar. Si no lo retirás hoy, el premio se pierde." (nombre desde el listado de sucursales por `cod_sucursal`). Portal: `pasosRetiroRaspadita()`.
+- [x] Escanear el QR de otra sucursal devuelve `CALENDARIO_OTRA_SUCURSAL`: aviso "Esta no es tu sucursal" + "Ese regalo se retira en {nombre}." (si no se sabe el nombre: "Ese regalo se retira en tu sucursal favorita.").
+- [x] Extra de la app: el comprobante de retiro muestra el nombre de la sucursal en vez de "Sucursal N° {código}" (el código no coincide con el número del local desde la 26).
+
+**Bases y condiciones nuevas (7/12/2026)**
+- [ ] Reemplazar `BASES_CALENDARIO` de la app por el texto completo nuevo (sección 6): misma estructura que el portal (secciones con título, párrafos, listas, subtítulos de zona y comienzos en negrita). Se puede copiar el array del portal tal cual. Dejar al final la línea de Apple ("Apple no patrocina ni participa de esta promoción."), que pide la tienda.
+
+**Raspadita: confirmar sucursal y sucursal destacada (7/12/2026, por bases 5.4)**
+- [ ] Antes de abrir la **primera** raspadita (aunque ya tenga favorita), hoja "Elegí tu sucursal favorita" (bajada "Elegí la sucursal donde vas a retirar los regalos de la raspadita.", botón "Continuar", con la favorita marcada) → hoja "Confirmá tu sucursal": recuadro "Vas a retirar tus premios en" + nombre + dirección, texto "¿Estás seguro? Si ganás un regalo en la raspadita, solo te lo pueden entregar en esta sucursal, el mismo día.", botones "Sí, retiro ahí" (guarda con `PATCH /portal/me/sucursal-favorita` si cambió y abre el día) y "Cambiar sucursal" (vuelve a la lista). Después abre directo. Portal: se recuerda en el navegador por cuenta (`use-sucursal-confirmada`); en la app, guardarlo en el almacenamiento del teléfono.
+- [ ] Raspadita ganada con regalo: arriba de los pasos, recuadro "Retiralo hoy en" + nombre + dirección de `raspadita.sucursalAsignada` (molecule `sucursal-destacada`).
+
+**Raspadita ganada más compacta (7/12/2026)**
+- [ ] Que la pantalla de la raspadita ganada entre sin scroll: fichas del día más chicas (50×64), menos margen, título algo más chico.
+- [ ] Textos nuevos: detalle "Descubrís qué es cuando lo retirás." (ya no repite dónde retirar); pasos "Acercate hoy, antes de las 23:59 h, a una sucursal de FSA. Después se pierde." / "Mostrale tu raspadita al colaborador." / "Escaneá el QR de la sucursal y retirá tu premio."; con sucursal asignada el paso 1 es "Acercate hoy, antes de las 23:59 h, a tu sucursal {nombre} (solo ahí te lo entregan). Después se pierde."
+- [ ] Si abrir da `CALENDARIO_DIA_YA_ABIERTO`, recargar el calendario y mostrar la casilla abierta en vez del error.
+
+**Bases V6 y apartado "Bases y condiciones" (9/12/2026)**
+- [ ] Reemplazar `BASES_CALENDARIO` por la V6 (copiar el array del portal; sigue al final la línea de Apple).
+- [ ] Sumar en Fin de año la pantalla "Bases y condiciones" con ese texto (título + "Calendario de Fin de Año y Gran sorteo SocioSA de $10.000.000.").
+
+**Tour Papá Noel (9/12/2026)**
+- [ ] Pines del mapa con el número de parada real (`orden`), no la posición en la lista: si falta una parada sin ubicación se nota el salto.
+- [ ] Nombre "Sucursal N° X" con el número del local sacado del nombre de la sucursal (`cod_sucursal` no coincide con el número del local desde la 26; si no se encuentra, queda el código).
+- [ ] Colores: portada y tarjetas rojo `#b13221` con rombos `#9e2a1c`; nombres de sucursal, puntos y línea del recorrido en `#0b7690`; horarios, direcciones y "SIGUE" en rojo. Textos con Jost 500 (datos) y 600 (etiquetas) en vez de Futura Light.
+
+**No va en la app:** elegir ganadores y subir la foto del premio (lo hace el personal desde el portal).

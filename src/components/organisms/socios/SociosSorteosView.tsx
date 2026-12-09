@@ -14,11 +14,15 @@ import {
   X,
 } from "lucide-react";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
-import { getActiveSorteoCampaign } from "@/lib/sorteo-campaign";
+import { getActiveSorteoCampaign, SECCION_SORTEO_PRUEBA } from "@/lib/sorteo-campaign";
 import Card from "@/components/atoms/card/card";
 import { InstagramIcon } from "@/components/atoms/instagram-icon/instagram-icon";
 import Alert from "@/components/atoms/alert/alert";
 import EmptyState from "@/components/molecules/empty-state/empty-state";
+import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
+import PortalButton from "@/components/atoms/button/button";
+import { lanzarConfeti } from "@/lib/confeti";
+import { PROBAR_FESTEJO_SORTEO, PROBAR_IMAGEN_SORTEO } from "@/lib/feature-flags";
 import styles from "./SociosSorteosView.module.scss";
 
 type PhoneContact = {
@@ -98,6 +102,7 @@ export function SociosSorteosView({
   const [isParticipating, setIsParticipating] = useState(false);
   const [participation, setParticipation] =
     useState<ParticiparSorteoResponse | null>(null);
+  const [festejoAbierto, setFestejoAbierto] = useState(false);
 
   const [isVerificacionModalOpen, setIsVerificacionModalOpen] = useState(false);
   const [otpStep, setOtpStep] = useState<
@@ -250,6 +255,10 @@ export function SociosSorteosView({
       }
 
       setParticipation(data);
+      if (data.ok && !data.alreadyParticipating) {
+        setFestejoAbierto(true);
+        void lanzarConfeti();
+      }
     } catch {
       setParticipation({
         ok: false,
@@ -334,6 +343,8 @@ export function SociosSorteosView({
     participation?.message ?? participation?.error ?? null;
   const campaign = getActiveSorteoCampaign();
   const purchaseCampaign = campaign?.purchaseParticipation ?? null;
+  const seccionImagen =
+    campaign?.section ?? (PROBAR_IMAGEN_SORTEO ? SECCION_SORTEO_PRUEBA : null);
   const canParticipate = Boolean(
     documentNumber && activeDraw && !isParticipating && phoneVerified,
   );
@@ -368,10 +379,10 @@ export function SociosSorteosView({
             </span>
           </div>
 
-          {campaign ? (
+          {seccionImagen ? (
             <Image
-              src={campaign.section.image}
-              alt={campaign.section.imageAlt}
+              src={seccionImagen.image}
+              alt={seccionImagen.imageAlt}
               className={styles.campaignImage}
               sizes="(max-width: 767px) 100vw, 50vw"
               priority
@@ -548,10 +559,47 @@ export function SociosSorteosView({
               </>
             )}
           </button>
+
+          {PROBAR_FESTEJO_SORTEO ? (
+            <div className="mt-3">
+              <PortalButton
+                tone="socios"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setFestejoAbierto(true);
+                  void lanzarConfeti();
+                }}
+              >
+                Probar festejo (solo pruebas)
+              </PortalButton>
+            </div>
+          ) : null}
           </>
           )}
         </Card>
       </section>
+
+      <BottomSheet
+        open={festejoAbierto}
+        onClose={() => setFestejoAbierto(false)}
+        title="¡Ya estás participando!"
+        footer={
+          <PortalButton tone="socios" onClick={() => setFestejoAbierto(false)}>
+            Entendido
+          </PortalButton>
+        }
+      >
+        <p className={styles.modalText}>
+          Tu participación en{" "}
+          <strong>{participation?.sorteo?.nombre ?? activeDraw?.nombre ?? "el sorteo"}</strong>{" "}
+          quedó registrada.
+          {activeDraw?.fechaFin ? (
+            <> El sorteo cierra el {formatDate(activeDraw.fechaFin)}.</>
+          ) : null}
+        </p>
+        <p className={`${styles.modalText} mt-3`}>¡Mucha suerte!</p>
+      </BottomSheet>
 
       {isVerificacionModalOpen && principalPhone ? (
         <div
