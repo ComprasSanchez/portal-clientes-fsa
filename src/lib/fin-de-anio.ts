@@ -62,28 +62,28 @@ export const CALENDARIO_IMAGENES: readonly string[] = [
   "/fin-de-anio/candado-abierto.png",
 ];
 
-/** Bases y condiciones del calendario (texto de Legales/Marketing, tal cual). */
+/** Bases y condiciones de fin de año: Calendario + Gran sorteo (Word "GENERALES V6", tal cual). */
 export const BASES_CALENDARIO: readonly TextoLegalSeccion[] = [
   {
     titulo: "1. Organizador",
     bloques: [
-      { tipo: "parrafo", texto: "La acción “Calendario de Fin de Año SocioSA” (en adelante, el “Calendario”) es organizada por NUEVA VILLA S.R.L., CUIT 30-70882226-0, con domicilio en Congreso 5476, Córdoba (en adelante, el “Organizador”)." },
-      { tipo: "parrafo", texto: "La participación en el Calendario implica la aceptación total de estas Bases y Condiciones (las “Bases”), que están disponibles en el portal y en la app SocioSA." },
+      { tipo: "parrafo", texto: "Las acciones “Calendario de Fin de Año SocioSA” (en adelante, el “Calendario”) y “Gran sorteo SocioSA de $10.000.000” (en adelante, el “Gran sorteo”), en conjunto las “Acciones”, son organizadas por NUEVA VILLA S.R.L., CUIT 30-70882226-0, con domicilio en Congreso 5476, Córdoba (en adelante, el “Organizador”)." },
+      { tipo: "parrafo", texto: "La participación en cualquiera de las Acciones implica la aceptación total de estas Bases y Condiciones (las “Bases”), que están disponibles en el portal y en la app SocioSA." },
     ],
   },
   {
     titulo: "2. Vigencia y ámbito",
     bloques: [
-      { tipo: "parrafo", texto: "El Calendario rige desde las 00:00 h del 1 de diciembre de 2026 hasta las 23:59 h del 31 de diciembre de 2026." },
-      { tipo: "parrafo", texto: "El Calendario es válido únicamente en la ciudad de Córdoba. Los premios y descuentos se retiran o usan exclusivamente en las sucursales físicas de NUEVA VILLA S.R.L., CUIT 30-70882226-0, detalladas en el punto 11. No aplica a compras en el e commerce ni por otros canales." },
+      { tipo: "parrafo", texto: "El Calendario rige desde las 00:00 h del 1 de diciembre de 2026 hasta las 23:59 h del 31 de diciembre de 2026. Se puede participar del Gran sorteo desde el 1 de diciembre de 2026 hasta el 24 de enero de 2027. El Gran sorteo se realiza el 25 de enero de 2027." },
+      { tipo: "parrafo", texto: "Las Acciones son válidas únicamente en la provincia de Córdoba. Los premios y descuentos se retiran o usan exclusivamente en las sucursales físicas de NUEVA VILLA S.R.L., CUIT 30-70882226-0, detalladas en el punto 12. No aplica a compras en el e commerce ni por otros canales." },
     ],
   },
   {
     titulo: "3. Participantes",
     bloques: [
-      { tipo: "parrafo", texto: "Pueden participar las personas humanas mayores de 18 años, residentes en la ciudad de Córdoba, que sean socias del programa SocioSA y tengan el portal o la app SocioSA activos y con sus datos validados (en adelante, los “Socios”)." },
+      { tipo: "parrafo", texto: "Pueden participar las personas humanas mayores de 18 años, residentes en la provincia de Córdoba, que sean socias del programa SocioSA y tengan el portal o la app SocioSA activos y con sus datos validados (en adelante, los “Socios”)." },
       { tipo: "parrafo", texto: "La participación es gratuita y no exige compra. Hacerse socio y activar el portal también es gratuito." },
-      { tipo: "parrafo", texto: "No pueden participar de los sorteos ni de los premios los colaboradores de NUEVA VILLA S.R.L., CUIT 30-70882226-0, sus familiares directos ni el personal de las agencias vinculadas al Calendario." },
+      { tipo: "parrafo", texto: "No pueden participar de los sorteos ni de los premios los colaboradores de NUEVA VILLA S.R.L., CUIT 30-70882226-0, sus familiares directos ni el personal de las agencias vinculadas a las Acciones." },
     ],
   },
   {
@@ -104,10 +104,10 @@ export const BASES_CALENDARIO: readonly TextoLegalSeccion[] = [
     titulo: "5. Dinámica semanal",
     bloques: [
       { tipo: "parrafo", texto: "Cada día de la semana tiene una actividad fija." },
-      { tipo: "parrafo", destacado: "5.1 Trivia.", texto: "El casillero presenta dos preguntas sobre la historia de NUEVA VILLA S.R.L., CUIT 30-70882226-0, con opciones de respuesta. El Socio tiene un solo intento por pregunta. Si responde bien, gana puntos SocioSA para canjear en sus compras. Los puntos se acreditan de inmediato, al finalizar la trivia." },
+      { tipo: "parrafo", destacado: "5.1 Trivia.", texto: "El casillero presenta dos preguntas sobre la historia de NUEVA VILLA S.R.L., CUIT 30-70882226-0, con opciones de respuesta. El Socio tiene un solo intento por pregunta. Si responde bien una de las dos, gana 20.000 puntos SocioSA; si responde bien las dos, gana 40.000 puntos SocioSA, para canjear en sus compras. Los puntos se acreditan de inmediato, al finalizar la trivia." },
       { tipo: "parrafo", destacado: "5.2 Descuento por marca.", texto: "El casillero muestra un beneficio de una marca o laboratorio adherido. Cada casillero informa el producto o la línea, el porcentaje y la vigencia. Si no indica vigencia, vale solo ese día." },
       { tipo: "parrafo", destacado: "5.3 Sorteo.", texto: "Los miércoles, el Socio participa tocando “Participar” en el casillero del día. Entre los participantes de cada miércoles se sortean como mínimo 10 regalos sorpresa, de acuerdo al stock disponible este número puede variar. El sorteo se realiza el jueves siguiente, según el punto 9." },
-      { tipo: "parrafo", destacado: "5.4 Raspadita.", texto: "Los socios que abran el casillero accederán a una raspadita virtual, mediante la cual podrán ganar productos sorpresa o puntos SocioSA. Los premios en puntos serán de un mínimo de 500.000 (quinientos mil) puntos por socio ganador, pudiendo variar la cantidad según lo que determine la organización para cada jornada. Los puntos obtenidos se acreditarán de manera inmediata en la cuenta SocioSA del ganador. Antes de abrir el casillero de la raspadita, el Socio debe seleccionar su sucursal favorita, que es la sucursal donde retirará el premio en caso de ganar. Luego de seleccionarla, el sistema le pide que confirme que está seguro de elegir esa sucursal para el retiro. Si gana, la raspadita indica en forma destacada la sucursal donde debe retirar el premio, que es la sucursal seleccionada previamente por el Socio." },
+      { tipo: "parrafo", destacado: "5.4 Raspadita.", texto: "Los socios que abran el casillero accederán a una raspadita virtual, mediante la cual podrán ganar productos sorpresa o puntos SocioSA. Los puntos obtenidos se acreditarán de manera inmediata en la cuenta SocioSA del ganador. Antes de abrir el casillero de la raspadita, el Socio debe seleccionar su sucursal favorita, que es la sucursal donde retirará el premio en caso de ganar. Luego de seleccionarla, el sistema le pide que confirme que está seguro de elegir esa sucursal para el retiro. Si gana, la raspadita indica en forma destacada la sucursal donde debe retirar el premio, que es la sucursal seleccionada previamente por el Socio." },
     ],
   },
   {
@@ -166,26 +166,44 @@ export const BASES_CALENDARIO: readonly TextoLegalSeccion[] = [
         items: [
           { destacado: "Fechas de los sorteos:", texto: "jueves 3, jueves 10, jueves 17, jueves 24 y jueves 31 de diciembre de 2026, mediante un sistema de selección aleatoria." },
           { destacado: "Instancia única y sin suplentes:", texto: "cada sorteo se realiza una sola vez y no se sortean suplentes. Si un ganador no cumple las condiciones o no retira el premio en el plazo, el premio queda vacante y no se reasigna." },
-          { destacado: "Aviso a ganadores:", texto: "por notificación en el portal o la app, y por mail o teléfono registrados en SocioSA. Los ganadores también figuran en el casillero del sorteo. La entrega se coordina con cada ganador, que elige en cuál de las sucursales adheridas detalladas en el punto 11 retira el premio." },
+          { destacado: "Aviso a ganadores:", texto: "por teléfono o WhatsApp, dentro de las 24 h posteriores al sorteo. Los ganadores también figuran en el casillero del sorteo. La entrega se coordina con cada ganador, que elige en cuál de las sucursales adheridas detalladas en el punto 12 retira el premio." },
           { texto: "Un mismo Socio puede ganar en distintas fechas, pero un solo premio por sorteo." },
         ],
       },
     ],
   },
   {
-    titulo: "10. Disposiciones generales",
+    titulo: "10. Gran sorteo SocioSA de $10.000.000",
+    bloques: [
+      { tipo: "parrafo", texto: "Participan todos los socios que tengan el portal o la app SocioSA activos y con sus datos validados. Entre ellos se sortea un total de $10.000.000 (diez millones de pesos), distribuidos entre diez (10) ganadores." },
+      { tipo: "parrafo", texto: "Cada ganador recibirá un premio de $1.000.000 (un millón de pesos argentinos), otorgado por transferencia y en una única entrega por NUEVA VILLA S.R.L., CUIT 30-70882226-0." },
+      {
+        tipo: "lista",
+        items: [
+          { destacado: "Fecha del sorteo:", texto: "lunes 25 de enero de 2027, a las 14 h, en las oficinas de NUEVA VILLA S.R.L., Edificio Miragolf Premium, oficinas 207 a 210, segundo piso, Av. La Voz del Interior 6988, Córdoba." },
+          { destacado: "Escribana:", texto: "el sorteo se realiza en presencia de la Escribana Constanza Gontero, Registro Notarial N.° 294, quien certifica estas Bases, la base de participantes y el procedimiento del sorteo." },
+          { destacado: "Ganadores y suplentes:", texto: "se sortean diez (10) ganadores titulares y diez (10) suplentes. Los suplentes accederán al premio según el orden en que hayan sido sorteados, en caso de que alguno de los ganadores titulares no cumpla las condiciones o no responda dentro del plazo establecido. Cada socio podrá resultar beneficiario de un único premio. Los ganadores se publicarán en la app SocioSA, en la página web y en las redes sociales. Además, el Organizador se comunicará con cada uno de ellos por teléfono o WhatsApp, dentro de las 24 h posteriores al sorteo." },
+          { destacado: "Plazo para responder:", texto: "cada ganador tendrá cuatro (4) días hábiles desde la notificación para responder y aceptar el premio. Si no responde dentro de dicho plazo, perderá el premio sin derecho a reclamo y se contactará al suplente correspondiente." },
+          { destacado: "Entrega del premio:", texto: "cada ganador recibirá la suma de $1.000.000 (un millón de pesos argentinos) en una única entrega, previa acreditación de su identidad mediante la presentación de su DNI físico y verificación del cumplimiento de las condiciones establecidas en las presentes Bases y Condiciones. La entrega del premio se realiza en las oficinas de NUEVA VILLA S.R.L., Edificio Miragolf Premium, oficinas 207 a 210, segundo piso, Av. La Voz del Interior 6988, Córdoba, en el día y horario que se coordinen con cada ganador según su disponibilidad y la de la escribana." },
+          { destacado: "Condiciones del premio:", texto: "el premio es personal e intransferible y no está sujeto a restricciones respecto de su utilización." },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "11. Disposiciones generales",
     bloques: [
       { tipo: "parrafo", destacado: "Datos personales.", texto: "Los datos de los Socios se tratan según la Ley 25.326 de Protección de Datos Personales y la política de privacidad de SocioSA. El titular puede pedir el acceso, la rectificación o la supresión de sus datos llamando a 0800 888 4552." },
       { tipo: "parrafo", destacado: "Uso de nombre e imagen.", texto: "Los ganadores autorizan a NUEVA VILLA S.R.L., CUIT 30-70882226-0 a publicar su nombre y la inicial de su apellido como ganadores, sin derecho a compensación." },
       { tipo: "parrafo", destacado: "Responsabilidad.", texto: "NUEVA VILLA S.R.L., CUIT 30-70882226-0 no se responsabiliza por fallas de conexión, del dispositivo del Socio o de terceros que impidan participar. NUEVA VILLA S.R.L., CUIT 30-70882226-0 puede excluir a quien use mecanismos fraudulentos, cuentas duplicadas o datos falsos." },
-      { tipo: "parrafo", destacado: "Modificaciones.", texto: "NUEVA VILLA S.R.L., CUIT 30-70882226-0 puede modificar estas Bases, o suspender o cancelar el Calendario por causas de fuerza mayor, informando los cambios por el portal y la app SocioSA. Los cambios no afectan los premios ya asignados." },
+      { tipo: "parrafo", destacado: "Modificaciones.", texto: "NUEVA VILLA S.R.L., CUIT 30-70882226-0 puede modificar estas Bases, o suspender o cancelar las Acciones por causas de fuerza mayor, informando los cambios por el portal y la app SocioSA. Los cambios no afectan los premios ya asignados." },
       { tipo: "parrafo", destacado: "Jurisdicción.", texto: "Ante cualquier controversia rige la ley argentina y son competentes los tribunales ordinarios de la ciudad de Córdoba, sin perjuicio de los derechos del consumidor." },
     ],
   },
   {
-    titulo: "11. Sucursales adheridas",
+    titulo: "12. Sucursales adheridas",
     bloques: [
-      { tipo: "parrafo", texto: "El Calendario es válido en las siguientes sucursales de NUEVA VILLA S.R.L., CUIT 30-70882226-0:" },
+      { tipo: "parrafo", texto: "Las Acciones son válidas en las siguientes sucursales de NUEVA VILLA S.R.L., CUIT 30-70882226-0:" },
       { tipo: "subtitulo", texto: "Zona Norte" },
       {
         tipo: "lista",

@@ -23,14 +23,16 @@ export type SociosView =
   | "colaboradores-fiesta"
   /** "Dosis de Conexión": fiesta de médicos, farmacéuticos y visitadores (solo invitados, temporal). */
   | "dosis"
-  /** Fin de año (temporal): calendario de regalos, tour y fotos. */
+  /** Fin de año (temporal): calendario de regalos, tour, bases y fotos. */
   | "fin-de-anio-calendario"
   | "fin-de-anio-tour"
+  | "fin-de-anio-bases"
   | "fin-de-anio-fotos";
 
 export const FIN_DE_ANIO_VIEWS = [
   "fin-de-anio-calendario",
   "fin-de-anio-tour",
+  "fin-de-anio-bases",
   "fin-de-anio-fotos",
 ] as const satisfies readonly SociosView[];
 
