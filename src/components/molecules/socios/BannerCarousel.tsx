@@ -20,12 +20,12 @@ const SLIDES = [
     href: "/socios?view=fin-de-anio-tour",
     externalSystem: undefined,
   },
-  {
-    src: sorteo10mill,
-    alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
-    href: "/socios?view=sorteos",
-    externalSystem: undefined,
-  },
+  // {
+  //   src: sorteo10mill,
+  //   alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
+  //   href: "/socios?view=sorteos",
+  //   externalSystem: undefined,
+  // },
   {
     src: remeraPromo,
     alt: "Sucursales — Sucursales Farmacia Sanchez Antoniolli",
