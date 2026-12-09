@@ -112,6 +112,7 @@ const finDeAnioMenuItem: MenuGroup = {
   children: [
     { id: "fin-de-anio-calendario", label: "Calendario" },
     { id: "fin-de-anio-tour", label: "Tour Papá Noel" },
+    { id: "fin-de-anio-bases", label: "Bases y condiciones" },
     ...(FOTOS_FIN_DE_ANIO_ACTIVO ? [{ id: "fin-de-anio-fotos" as const, label: "Mis fotos" }] : []),
   ],
 };
