@@ -11,16 +11,16 @@ import papaNoel from "@/assets/sociosa-img/papa-noel-mobile.jpeg";
 import styles from "./BannerCarousel.module.scss";
 
 const SLIDES = [
-   {
+  {
     src: papaNoel,
     alt: "¿Por dónde anda papá Noel?",
     href: "/socios?view=fin-de-anio-tour",
-  },  
-  //  {
-  //   src: sorteo10mill,
-  //   alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
-  //   href: "/socios?view=sorteos",
-  // },  
+  },
+   {
+    src: sorteo10mill,
+    alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
+    href: "/socios?view=sorteos",
+  },
   {
     src: bannerSocio1,
     alt: "Banner SocioSA — promo 1",

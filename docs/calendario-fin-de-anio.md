@@ -287,7 +287,7 @@ Aparte del calendario: toques chicos en toda la pantalla de socios para que se s
 - **Dónde:** en toda `/socios` y en las pantallas de ingreso y registro (`/ingresar`, `/registro`). En estas dos solo cae nieve.
 - **Nieve:** 8 copos suaves que caen por toda la pantalla (color `#cfe3ea` con sombra). Abajo a la izquierda hay un botón con un copo para apagarla; si está apagada, el copo aparece tachado. La elección queda guardada en el dispositivo (clave `navidad:nieve-apagada`). Si el sistema pide movimiento reducido, no se anima. Componentes: organism `navidad/decoracion-navidad` y molecules `navidad/boton-nieve` y `fin-de-anio/nieve` (prop `pantalla`).
 - **Logo:** la versión navideña es SocioSA con un gorro de Papá Noel en la primera "S", que la tapa por arriba (`src/assets/navidad/sociosa-color-navidad.png`). También el ícono (`icono-estrella-navidad.png`).
-- **Ícono de la pestaña:** `public/navidad/icono-pestana.png`. En la app no aplica; si se quiere algo parecido, sería el ícono de la app, que necesita publicar una versión nueva.
+- **Ícono de la pestaña:** `public/navidad/icono-pestana.png`, en `/socios`, `/ingresar` y `/registro`. En la app no aplica; si se quiere algo parecido, sería el ícono de la app, que necesita publicar una versión nueva.
 - **Guirnalda:** una tira de lucecitas que titilan (rojo, dorado y verde, una cada 36px, con el cable dibujado). Va debajo del encabezado del menú en compu y colgando de la barra de arriba en celular. Molecule `navidad/guirnalda`.
 - **Menú:** el ítem activo lleva un borde dorado (`#f0b91c`) y una estrellita dorada. "Fin de año" tiene un puntito rojo de "Nuevo" y arranca desplegado.
 - **Accesos rápidos de Inicio:** cada tarjeta lleva "nieve acumulada" arriba y su ícono se pinta con un color de la temporada, rotando: rojo (`#fbe6e4` / `#b3302a`), dorado (`#fbf0d2` / `#9a7400`) y verde (`#e2f3e7` / `#2b7a47`). Prop `navidad` de `QuickAccessCard`.
@@ -430,5 +430,11 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] Pines del mapa con el número de parada real (`orden`), no la posición en la lista: si falta una parada sin ubicación se nota el salto.
 - [ ] Nombre "Sucursal N° X" con el número del local sacado del nombre de la sucursal (`cod_sucursal` no coincide con el número del local desde la 26; si no se encuentra, queda el código).
 - [ ] Colores: portada y tarjetas rojo `#b13221` con rombos `#9e2a1c`; nombres de sucursal, puntos y línea del recorrido en `#0b7690`; horarios, direcciones y "SIGUE" en rojo. Textos con Jost 500 (datos) y 600 (etiquetas) en vez de Futura Light.
+
+**Sección Sorteos: Gran sorteo de $10.000.000 (9/12/2026)**
+- [ ] Se mantiene el botón "Participar del sorteo" (sorteo activo del CRM), aunque por bases participan todos los socios validados: da confianza y sirve para saber quién toca el botón.
+- [ ] Al anotarse (respuesta OK y no "ya participaba"): confeti con colores SocioSA (#007c98, #0d6075, #f3c94d, #f4bc05, blanco; sin animación si el teléfono pide movimiento reducido) + hoja con título "¡Ya estás participando!", texto "Tu participación en **{nombre del sorteo}** quedó registrada. El sorteo cierra el {fecha larga}." y "¡Mucha suerte!", botón "Entendido". Si ya participaba o hay error: sin confeti ni hoja, queda el aviso de siempre.
+- [ ] Imagen "$10 millones" (`src/assets/sociosa-img/seccion-sorteo-banner.jpeg`, 16:10, alt "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno") del 1/12/2026 al 24/1/2027 inclusive, hora de Córdoba: en "Sorteo actual" de Sorteos (en lugar de nombre y fechas del sorteo) y en la tarjeta del sorteo del Inicio (en lugar de la imagen de la bici; el título y "Participar" siguen saliendo del CRM). Portal: campaña `GRAN_SORTEO_10M` en `src/lib/sorteo-campaign.ts`.
+- La variable de prueba del portal (`NEXT_PUBLIC_PROBAR_FESTEJO`) no va en la app.
 
 **No va en la app:** elegir ganadores y subir la foto del premio (lo hace el personal desde el portal).
