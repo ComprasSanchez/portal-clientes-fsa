@@ -209,7 +209,7 @@ export default function RaspaditaForm({ inicial, onGuardar, error }: RaspaditaFo
         titulo={ejemplo ? `¡Ganaste ${nombrePremio(ejemplo)}!` : "¡Ganaste 500 puntos!"}
         detalle={
           ejemplo?.tipo === "REGALO"
-            ? "Retiralo en cualquier sucursal escaneando el QR de la sucursal."
+            ? "Retiralo en tu sucursal favorita escaneando el QR de la sucursal."
             : "Ya los sumamos a tu cuenta de puntos."
         }
         extra="Si no le toca nada: «¡Seguí participando!»"
