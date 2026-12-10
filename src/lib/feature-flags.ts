@@ -23,7 +23,3 @@ export const CHAT_DNI_ENABLED =
 /** Botón "Probar festejo" en Sorteos: confeti + aviso sin anotarse en el CRM. Nunca en prod. */
 export const PROBAR_FESTEJO_SORTEO =
   process.env.NEXT_PUBLIC_PROBAR_FESTEJO === "true";
-
-/** Muestra la imagen en "Sorteo actual" aunque no haya sorteo activo, para ver cómo queda. Temporal, nunca en prod. */
-export const PROBAR_IMAGEN_SORTEO =
-  process.env.NEXT_PUBLIC_PROBAR_IMAGEN_SORTEO === "true";

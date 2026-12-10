@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
-import { getActiveSorteoCampaign, SECCION_SORTEO_PRUEBA } from "@/lib/sorteo-campaign";
+import { getActiveSorteoCampaign } from "@/lib/sorteo-campaign";
 import Card from "@/components/atoms/card/card";
 import { InstagramIcon } from "@/components/atoms/instagram-icon/instagram-icon";
 import Alert from "@/components/atoms/alert/alert";
@@ -22,7 +22,7 @@ import EmptyState from "@/components/molecules/empty-state/empty-state";
 import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
 import PortalButton from "@/components/atoms/button/button";
 import { lanzarConfeti } from "@/lib/confeti";
-import { PROBAR_FESTEJO_SORTEO, PROBAR_IMAGEN_SORTEO } from "@/lib/feature-flags";
+import { PROBAR_FESTEJO_SORTEO } from "@/lib/feature-flags";
 import styles from "./SociosSorteosView.module.scss";
 
 type PhoneContact = {
@@ -343,8 +343,7 @@ export function SociosSorteosView({
     participation?.message ?? participation?.error ?? null;
   const campaign = getActiveSorteoCampaign();
   const purchaseCampaign = campaign?.purchaseParticipation ?? null;
-  const seccionImagen =
-    campaign?.section ?? (PROBAR_IMAGEN_SORTEO ? SECCION_SORTEO_PRUEBA : null);
+  const seccionImagen = campaign?.section ?? null;
   const canParticipate = Boolean(
     documentNumber && activeDraw && !isParticipating && phoneVerified,
   );

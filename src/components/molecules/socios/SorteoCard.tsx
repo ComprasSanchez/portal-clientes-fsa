@@ -32,11 +32,12 @@ const formatShortDate = (value?: string | null) => {
 
 export function SorteoCard({ onNavigate }: SorteoCardProps) {
   const campaign = getActiveSorteoCampaign();
+  const campaignCard = campaign?.card ?? null;
   const [sorteo, setSorteo] = useState<SorteoActivo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (campaign) return;
+    if (campaignCard) return;
     fetch("/api/legacy/sorteos/activo")
       .then((r) => r.json())
       .then((data) => {
@@ -44,10 +45,11 @@ export function SorteoCard({ onNavigate }: SorteoCardProps) {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, [campaign]);
+  }, [campaignCard]);
 
-  if (campaign) {
-    const { card, instagram } = campaign;
+  if (campaign && campaignCard) {
+    const card = campaignCard;
+    const { instagram } = campaign;
     return (
       <article className={styles.card}>
         <div
@@ -93,17 +95,20 @@ export function SorteoCard({ onNavigate }: SorteoCardProps) {
 
   if (!isLoading && !sorteo) return null;
 
+  // Una campaña sin tarjeta propia solo cambia la imagen; el resto sale del CRM.
+  const imagen = campaign?.section.image ?? sorteoImg;
+
   return (
     <article className={styles.card}>
       <div
         className={styles.imageWrap}
-        style={{ "--sorteo-img-ratio": sorteoImg.width / sorteoImg.height } as React.CSSProperties}
+        style={{ "--sorteo-img-ratio": imagen.width / imagen.height } as React.CSSProperties}
       >
         <Image
-          src={sorteoImg}
-          alt={sorteo?.nombre ?? "Sorteo SocioSA"}
-          width={sorteoImg.width}
-          height={sorteoImg.height}
+          src={imagen}
+          alt={campaign?.section.imageAlt ?? sorteo?.nombre ?? "Sorteo SocioSA"}
+          width={imagen.width}
+          height={imagen.height}
           className={styles.image}
           sizes="(max-width: 639px) 100vw, 20rem"
         />

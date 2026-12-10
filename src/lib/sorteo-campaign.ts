@@ -1,18 +1,17 @@
 import type { StaticImageData } from "next/image";
 import sorteoCardImg from "@/assets/sociosa-img/sorteo-mobile.jpeg";
 import sorteoSectionImg from "@/assets/sociosa-img/seccion-sorteo.jpeg";
-import sorteoSectionPruebaImg from "@/assets/sociosa-img/seccion-sorteo-banner.jpeg";
+import granSorteoImg from "@/assets/sociosa-img/seccion-sorteo-banner.jpeg";
 import { SORTEO_BREVE_ENABLED } from "@/lib/feature-flags";
 
-/** Campaña de sorteo armada desde el portal (no viene del CRM). Se muestra
- * solo si su flag está prendido Y estamos entre `startsAt` y `endsAt`. Fuera de
- * eso, el portal vuelve al comportamiento normal: sorteo activo del CRM +
- * botón "Participar". */
+/** Imágenes y textos de un sorteo que no vienen del CRM. Se muestra solo si está
+ * prendido y estamos entre `startsAt` y `endsAt`. Con `card` reemplaza la tarjeta
+ * del Inicio; sin `purchaseParticipation` sigue el botón "Participar" del CRM. */
 export type SorteoCampaign = {
   enabled: boolean;
   startsAt: string;
   endsAt: string;
-  card: {
+  card?: {
     image: StaticImageData;
     imageAlt: string;
     title: string;
@@ -67,7 +66,18 @@ const BREVE_OCTUBRE_2026: SorteoCampaign = {
   },
 };
 
-const CAMPAIGNS: SorteoCampaign[] = [BREVE_OCTUBRE_2026];
+// Gran sorteo de fin de año: se participa con el botón (sorteo activo del CRM); acá solo va la imagen.
+const GRAN_SORTEO_10M: SorteoCampaign = {
+  enabled: true,
+  startsAt: "2026-12-01T00:00:00-03:00",
+  endsAt: "2027-01-25T00:00:00-03:00",
+  section: {
+    image: granSorteoImg,
+    imageAlt: "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno",
+  },
+};
+
+const CAMPAIGNS: SorteoCampaign[] = [BREVE_OCTUBRE_2026, GRAN_SORTEO_10M];
 
 export function getActiveSorteoCampaign(
   now: Date = new Date(),
@@ -82,9 +92,3 @@ export function getActiveSorteoCampaign(
     ) ?? null
   );
 }
-
-/** Imagen de "Sorteo actual" que se fuerza con NEXT_PUBLIC_PROBAR_IMAGEN_SORTEO (temporal). */
-export const SECCION_SORTEO_PRUEBA: SorteoCampaign["section"] = {
-  image: sorteoSectionPruebaImg,
-  imageAlt: "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno",
-};
