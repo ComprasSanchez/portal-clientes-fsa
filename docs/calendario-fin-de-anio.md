@@ -410,31 +410,31 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [x] Escanear el QR de otra sucursal devuelve `CALENDARIO_OTRA_SUCURSAL`: aviso "Esta no es tu sucursal" + "Ese regalo se retira en {nombre}." (si no se sabe el nombre: "Ese regalo se retira en tu sucursal favorita.").
 - [x] Extra de la app: el comprobante de retiro muestra el nombre de la sucursal en vez de "Sucursal N° {código}" (el código no coincide con el número del local desde la 26).
 
-**Bases y condiciones nuevas (7/12/2026)**
-- [ ] Reemplazar `BASES_CALENDARIO` de la app por el texto completo nuevo (sección 6): misma estructura que el portal (secciones con título, párrafos, listas, subtítulos de zona y comienzos en negrita). Se puede copiar el array del portal tal cual. Dejar al final la línea de Apple ("Apple no patrocina ni participa de esta promoción."), que pide la tienda.
+**Bases y condiciones nuevas (7/12/2026)** (hecho en la app el 10/12, en `dev`, sin publicar, con todo lo de raspadita de abajo)
+- [x] Reemplazar `BASES_CALENDARIO` de la app por el texto completo nuevo (sección 6): misma estructura que el portal (secciones con título, párrafos, listas, subtítulos de zona y comienzos en negrita). Se puede copiar el array del portal tal cual. Dejar al final la línea de Apple ("Apple no patrocina ni participa de esta promoción."), que pide la tienda.
 
 **Raspadita: confirmar sucursal y sucursal destacada (7/12/2026, por bases 5.4)**
-- [ ] Antes de abrir la **primera** raspadita (aunque ya tenga favorita), hoja "Elegí tu sucursal favorita" (bajada "Elegí la sucursal donde vas a retirar los regalos de la raspadita.", botón "Continuar", con la favorita marcada) → hoja "Confirmá tu sucursal": recuadro "Vas a retirar tus premios en" + nombre + dirección, texto "¿Estás seguro? Si ganás un regalo en la raspadita, solo te lo pueden entregar en esta sucursal, el mismo día.", botones "Sí, retiro ahí" (guarda con `PATCH /portal/me/sucursal-favorita` si cambió y abre el día) y "Cambiar sucursal" (vuelve a la lista). Después abre directo. Portal: se recuerda en el navegador por cuenta (`use-sucursal-confirmada`); en la app, guardarlo en el almacenamiento del teléfono.
-- [ ] Raspadita ganada con regalo: arriba de los pasos, recuadro "Retiralo hoy en" + nombre + dirección de `raspadita.sucursalAsignada` (molecule `sucursal-destacada`).
+- [x] Antes de abrir la **primera** raspadita (aunque ya tenga favorita), hoja "Elegí tu sucursal favorita" (bajada "Elegí la sucursal donde vas a retirar los regalos de la raspadita.", botón "Continuar", con la favorita marcada) → hoja "Confirmá tu sucursal": recuadro "Vas a retirar tus premios en" + nombre + dirección, texto "¿Estás seguro? Si ganás un regalo en la raspadita, solo te lo pueden entregar en esta sucursal, el mismo día.", botones "Sí, retiro ahí" (guarda con `PATCH /portal/me/sucursal-favorita` si cambió y abre el día) y "Cambiar sucursal" (vuelve a la lista). Después abre directo. Portal: se recuerda en el navegador por cuenta (`use-sucursal-confirmada`); en la app, guardarlo en el almacenamiento del teléfono.
+- [x] Raspadita ganada con regalo: arriba de los pasos, recuadro "Retiralo hoy en" + nombre + dirección de `raspadita.sucursalAsignada` (molecule `sucursal-destacada`).
 
 **Raspadita ganada más compacta (7/12/2026)**
-- [ ] Que la pantalla de la raspadita ganada entre sin scroll: fichas del día más chicas (50×64), menos margen, título algo más chico.
-- [ ] Textos nuevos: detalle "Descubrís qué es cuando lo retirás." (ya no repite dónde retirar); pasos "Acercate hoy, antes de las 23:59 h, a una sucursal de FSA. Después se pierde." / "Mostrale tu raspadita al colaborador." / "Escaneá el QR de la sucursal y retirá tu premio."; con sucursal asignada el paso 1 es "Acercate hoy, antes de las 23:59 h, a tu sucursal {nombre} (solo ahí te lo entregan). Después se pierde."
-- [ ] Si abrir da `CALENDARIO_DIA_YA_ABIERTO`, recargar el calendario y mostrar la casilla abierta en vez del error.
+- [x] Que la pantalla de la raspadita ganada entre sin scroll: fichas del día más chicas (50×64), menos margen, título algo más chico.
+- [x] Textos nuevos: detalle "Descubrís qué es cuando lo retirás." (ya no repite dónde retirar); pasos "Acercate hoy, antes de las 23:59 h, a una sucursal de FSA. Después se pierde." / "Mostrale tu raspadita al colaborador." / "Escaneá el QR de la sucursal y retirá tu premio."; con sucursal asignada el paso 1 es "Acercate hoy, antes de las 23:59 h, a tu sucursal {nombre} (solo ahí te lo entregan). Después se pierde."
+- [x] Si abrir da `CALENDARIO_DIA_YA_ABIERTO`, recargar el calendario y mostrar la casilla abierta en vez del error.
 
 **Bases V6 y apartado "Bases y condiciones" (9/12/2026)**
-- [ ] Reemplazar `BASES_CALENDARIO` por la V6 (copiar el array del portal; sigue al final la línea de Apple).
-- [ ] Sumar en Fin de año la pantalla "Bases y condiciones" con ese texto (título + "Calendario de Fin de Año y Gran sorteo SocioSA de $10.000.000.").
+- [x] Reemplazar `BASES_CALENDARIO` por la V6 (copiar el array del portal; sigue al final la línea de Apple).
+- [x] Sumar en Fin de año la pantalla "Bases y condiciones" con ese texto (título + "Calendario de Fin de Año y Gran sorteo SocioSA de $10.000.000.").
 
-**Tour Papá Noel (9/12/2026)**
-- [ ] Pines del mapa con el número de parada real (`orden`), no la posición en la lista: si falta una parada sin ubicación se nota el salto.
-- [ ] Nombre "Sucursal N° X" con el número del local sacado del nombre de la sucursal (`cod_sucursal` no coincide con el número del local desde la 26; si no se encuentra, queda el código).
-- [ ] Colores: portada y tarjetas rojo `#b13221` con rombos `#9e2a1c`; nombres de sucursal, puntos y línea del recorrido en `#0b7690`; horarios, direcciones y "SIGUE" en rojo. Textos con Jost 500 (datos) y 600 (etiquetas) en vez de Futura Light.
+**Tour Papá Noel (9/12/2026)** (hecho en la app el 10/12, en `dev`, sin publicar; Jost 500/600 sumadas como archivos en `assets/fonts`)
+- [x] Pines del mapa con el número de parada real (`orden`), no la posición en la lista: si falta una parada sin ubicación se nota el salto.
+- [x] Nombre "Sucursal N° X" con el número del local sacado del nombre de la sucursal (`cod_sucursal` no coincide con el número del local desde la 26; si no se encuentra, queda el código).
+- [x] Colores: portada y tarjetas rojo `#b13221` con rombos `#9e2a1c`; nombres de sucursal, puntos y línea del recorrido en `#0b7690`; horarios, direcciones y "SIGUE" en rojo. Textos con Jost 500 (datos) y 600 (etiquetas) en vez de Futura Light.
 
 **Sección Sorteos: Gran sorteo de $10.000.000 (9/12/2026)**
-- [ ] Se mantiene el botón "Participar del sorteo" (sorteo activo del CRM), aunque por bases participan todos los socios validados: da confianza y sirve para saber quién toca el botón.
-- [ ] Al anotarse (respuesta OK y no "ya participaba"): confeti con colores SocioSA (#007c98, #0d6075, #f3c94d, #f4bc05, blanco; sin animación si el teléfono pide movimiento reducido) + hoja con título "¡Ya estás participando!", texto "Tu participación en **{nombre del sorteo}** quedó registrada. El sorteo cierra el {fecha larga}." y "¡Mucha suerte!", botón "Entendido". Si ya participaba o hay error: sin confeti ni hoja, queda el aviso de siempre.
-- [ ] Imagen "$10 millones" (`src/assets/sociosa-img/seccion-sorteo-banner.jpeg`, 16:10, alt "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno") del 1/12/2026 al 24/1/2027 inclusive, hora de Córdoba: en "Sorteo actual" de Sorteos (en lugar de nombre y fechas del sorteo) y en la tarjeta del sorteo del Inicio (en lugar de la imagen de la bici; el título y "Participar" siguen saliendo del CRM). Portal: campaña `GRAN_SORTEO_10M` en `src/lib/sorteo-campaign.ts`.
+- [x] Se mantiene el botón "Participar del sorteo" (sorteo activo del CRM), aunque por bases participan todos los socios validados: da confianza y sirve para saber quién toca el botón.
+- [x] (Hecho en la app el 10/12, en `dev`, sin publicar: confeti propio con `Animated`, sin librería nueva.) Al anotarse (respuesta OK y no "ya participaba"): confeti con colores SocioSA (#007c98, #0d6075, #f3c94d, #f4bc05, blanco; sin animación si el teléfono pide movimiento reducido) + hoja con título "¡Ya estás participando!", texto "Tu participación en **{nombre del sorteo}** quedó registrada. El sorteo cierra el {fecha larga}." y "¡Mucha suerte!", botón "Entendido". Si ya participaba o hay error: sin confeti ni hoja, queda el aviso de siempre.
+- [ ] (En la app, 10/12: hecha en "Sorteo actual"; la app no tiene tarjeta de sorteo del CRM en Inicio, solo la de Breve en octubre.) Imagen "$10 millones" (`src/assets/sociosa-img/seccion-sorteo-banner.jpeg`, 16:10, alt "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno") del 1/12/2026 al 24/1/2027 inclusive, hora de Córdoba: en "Sorteo actual" de Sorteos (en lugar de nombre y fechas del sorteo) y en la tarjeta del sorteo del Inicio (en lugar de la imagen de la bici; el título y "Participar" siguen saliendo del CRM). Portal: campaña `GRAN_SORTEO_10M` en `src/lib/sorteo-campaign.ts`.
 - La variable de prueba del portal (`NEXT_PUBLIC_PROBAR_FESTEJO`) no va en la app.
 
 **No va en la app:** elegir ganadores y subir la foto del premio (lo hace el personal desde el portal).

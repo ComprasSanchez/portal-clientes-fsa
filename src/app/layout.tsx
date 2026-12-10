@@ -46,8 +46,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // El traductor del navegador reescribe el texto y React se rompe al actualizarlo.
     <html
-      lang="en"
+      lang="es-AR"
+      translate="no"
       className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
