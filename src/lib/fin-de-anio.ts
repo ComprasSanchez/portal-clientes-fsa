@@ -7,8 +7,8 @@ import type { CalendarioCasilla, CalendarioEstadoCasilla, CalendarioPremio } fro
 /** Se prende con NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO=true; apagado, la sección no aparece. */
 export const isFinDeAnioActivo = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO === "true";
 
-/** "Mis fotos" oculto hasta definir qué va a tener. */
-export const FOTOS_FIN_DE_ANIO_ACTIVO = false;
+/** "Mis fotos" con Papá Noel (para apagarlo, poner false). */
+export const FOTOS_FIN_DE_ANIO_ACTIVO = true;
 
 /** Solo para probar (nunca en prod): muestra la sección antes del 1/12. */
 export const isModoPruebaCalendario = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_MODO_PRUEBA === "true";
@@ -748,6 +748,11 @@ const MENSAJES_ERROR: Record<string, string> = {
   CALENDARIO_IMAGEN_INVALIDA: "La foto tiene que ser PNG, JPG o WebP y no muy pesada.",
   CALENDARIO_IMAGENES_SIN_CONFIGURAR: "Todavía no se pueden subir fotos. Avisale al equipo de sistemas.",
   CALENDARIO_SIN_PERMISO: "No tenés permiso para cargar el calendario.",
+  FOTOS_IMAGEN_INVALIDA: "La foto tiene que ser PNG, JPG o WebP y no muy pesada.",
+  FOTOS_SIN_CONFIGURAR: "Todavía no se pueden subir fotos. Avisale al equipo de sistemas.",
+  FOTOS_TOPE_POR_SOCIO: "Esta persona ya tiene muchas fotos cargadas. Borrá alguna antes de subir otra.",
+  FOTOS_NO_ENCONTRADA: "Esa foto ya no está.",
+  FOTOS_SOCIO_NO_ENCONTRADO: "No encontramos un socio con ese DNI. Revisá el número.",
 };
 
 export const mensajeErrorCalendario = (code: string | null) =>

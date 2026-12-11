@@ -1,0 +1,49 @@
+.figura {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 0.875rem;
+  background: var(--tone-soft);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fecha {
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+}
+
+.descargar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 999px;
+  background: var(--tone-primary);
+  color: var(--tone-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--tone-primary-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--tone-focus-ring);
+    outline-offset: 2px;
+  }
+}

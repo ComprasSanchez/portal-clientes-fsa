@@ -1,7 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  Camera,
   ChevronDown,
   CreditCard,
   Star,
@@ -54,6 +53,8 @@ import { SociosDosisConexionView } from "./SociosDosisConexionView";
 import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
 import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calendario-contenido-editor/calendario-contenido-editor";
+import FotosPapaNoelAdmin from "@/components/organisms/fin-de-anio/fotos-papa-noel-admin/fotos-papa-noel-admin";
+import MisFotos from "@/components/organisms/fin-de-anio/mis-fotos/mis-fotos";
 import FinDeAnioBanner from "@/components/molecules/fin-de-anio/fin-de-anio-banner/fin-de-anio-banner";
 import { BASES_CALENDARIO, diaDeHoyCalendario } from "@/lib/fin-de-anio";
 import { isTemaNavidad } from "@/lib/tema-navidad";
@@ -159,6 +160,10 @@ const viewContent: Record<
     title: "Calendario de regalos",
     description: "Cargá qué trae cada día del calendario de fin de año.",
   },
+  "colaboradores-fotos": {
+    title: "Fotos con Papá Noel",
+    description: "Subí las fotos con Papá Noel a la cuenta de cada socio.",
+  },
   "colaboradores-fiesta": {
     title: "Evento de Fin de Año",
     description: "Jugá, sumá puntos y canjealos por premios.",
@@ -181,7 +186,7 @@ const viewContent: Record<
   },
   "fin-de-anio-fotos": {
     title: "Mis fotos",
-    description: "Tus fotos de las fiestas.",
+    description: "Tus fotos con Papá Noel.",
   },
 };
 
@@ -468,15 +473,9 @@ export function SociosViews({
   }
 
   if (currentView === "fin-de-anio-fotos") {
-    const { title } = viewContent[currentView];
     return (
       <main className={styles.container}>
-        <EmptyState
-          icon={Camera}
-          title={title}
-          text="Muy pronto vas a encontrar novedades acá."
-          variant="dashed"
-        />
+        <MisFotos onVerTour={() => onNavigate("fin-de-anio-tour")} />
       </main>
     );
   }
@@ -528,6 +527,14 @@ export function SociosViews({
     return (
       <main className={styles.container}>
         <CalendarioContenidoEditor />
+      </main>
+    );
+  }
+
+  if (currentView === "colaboradores-fotos") {
+    return (
+      <main className={styles.container}>
+        <FotosPapaNoelAdmin />
       </main>
     );
   }

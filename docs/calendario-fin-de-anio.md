@@ -4,7 +4,7 @@ Referencia de lo implementado en el portal (noviembre 2026) para hacer lo mismo 
 
 ## 1. Qué es
 
-Sección "Fin de año" con **Calendario** y **Tour Papá Noel**. **Mis fotos** está oculto (30/11/2026) hasta definir qué va a tener: en el portal se prende con la constante `FOTOS_FIN_DE_ANIO_ACTIVO` de `src/lib/fin-de-anio.ts`; en la app, no mostrarlo por ahora. En Inicio, arriba del carrusel, hay una franja roja que invita a entrar ("CALENDARIO DE FIN DE AÑO" / "Hoy te espera la casilla N", o "Del 1 al 31 de diciembre" fuera de diciembre, con los botones "Abrir el calendario" y "Tour de Papá Noel"); solo la ve quien ve la sección. En el menú, el grupo "Fin de año" arranca desplegado. El calendario tiene 31 casillas, del 1 al 31 de diciembre, y cada día se abre una con una sorpresa.
+Sección "Fin de año" con **Calendario** y **Tour Papá Noel**. **Mis fotos** (fotos con Papá Noel, desde el 11/12/2026, ver sección 17) se prende y apaga con la constante `FOTOS_FIN_DE_ANIO_ACTIVO` de `src/lib/fin-de-anio.ts`. En Inicio, arriba del carrusel, hay una franja roja que invita a entrar ("CALENDARIO DE FIN DE AÑO" / "Hoy te espera la casilla N", o "Del 1 al 31 de diciembre" fuera de diciembre, con los botones "Abrir el calendario" y "Tour de Papá Noel"); solo la ve quien ve la sección. En el menú, el grupo "Fin de año" arranca desplegado. El calendario tiene 31 casillas, del 1 al 31 de diciembre, y cada día se abre una con una sorpresa.
 
 Reglas de Marketing:
 
@@ -301,7 +301,7 @@ Para la app: alcanza con una función igual a `isTemaNavidad()` con las mismas f
 - Aviso al ganador del sorteo por email (hoy solo campanita + push en la app).
 - Resumen para el personal: aperturas, stock, ganadores y retiros.
 - El QR impreso es fijo: alguien podría marcarlo desde su casa con una foto. Lo frena que el personal mire la hora de retiro y el reloj en vivo de la pantalla.
-- Cargar el recorrido real del tour. Mis fotos.
+- Marco navideño de Mis fotos (lo manda Marketing).
 
 ## 14. Sorteo: ganadores elegidos por el personal (1/12/2026)
 
@@ -437,4 +437,34 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] (En la app, 10/12: hecha en "Sorteo actual"; la app no tiene tarjeta de sorteo del CRM en Inicio, solo la de Breve en octubre.) Imagen "$10 millones" (`src/assets/sociosa-img/seccion-sorteo-banner.jpeg`, 16:10, alt "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno") del 1/12/2026 al 24/1/2027 inclusive, hora de Córdoba: en "Sorteo actual" de Sorteos (en lugar de nombre y fechas del sorteo) y en la tarjeta del sorteo del Inicio (en lugar de la imagen de la bici; el título y "Participar" siguen saliendo del CRM). Portal: campaña `GRAN_SORTEO_10M` en `src/lib/sorteo-campaign.ts`.
 - La variable de prueba del portal (`NEXT_PUBLIC_PROBAR_FESTEJO`) no va en la app.
 
-**No va en la app:** elegir ganadores y subir la foto del premio (lo hace el personal desde el portal).
+**Mis fotos con Papá Noel (11/12/2026, sección 17)**
+- [ ] Sumar en Fin de año la pantalla "Mis fotos": `GET /portal/me/fotos` → `{ fotos: [{ id, url, urlDescarga, tomadaAt }] }`, la más nueva primero. Título "Mis fotos", bajada "Tus fotos con Papá Noel, para ver y descargar cuando quieras."
+- [ ] Grilla de fotos (proporción 3:4, recortadas) con la fecha abajo ("16 de diciembre, 19:42", hora de Córdoba). Al tocar una: hoja "Tu foto con Papá Noel" con la foto entera, la fecha y el botón "Descargar" (guardar en la galería del teléfono desde `urlDescarga` o `url`).
+- [ ] Sin fotos: "Todavía no tenés fotos" + "Sacate una foto con Papá Noel en el tour por nuestras sucursales y aparece acá." + botón "Ver el tour de Papá Noel" (lleva al tour). Si falla: mensaje + "Probar de nuevo".
+- [ ] Los links vencen a las 12 h: no guardarlos; pedir la lista cada vez que se abre la pantalla.
+- [ ] El aviso "📸 ¡Ya está tu foto con Papá Noel!" (campanita y push, uno por día) trae `actionUrl: "/socios?view=fin-de-anio-fotos"`: al tocarlo, abrir "Mis fotos".
+- Errores: `CALENDARIO_SIN_ACCESO` (igual que el calendario).
+
+**No va en la app:** elegir ganadores, subir la foto del premio ni subir las fotos con Papá Noel (lo hace el personal desde el portal).
+
+## 17. Mis fotos con Papá Noel (11/12/2026)
+
+En el tour, alguien del personal le saca fotos al socio con Papá Noel y se las sube a su cuenta. El socio las ve en Fin de año → **Mis fotos**, las abre en grande y las descarga.
+
+- **Quién sube:** el mismo personal que carga el calendario (`FIN_DE_ANIO_DNIS` de bff-cliente-web + colaborador activo), desde Colaboradores → **Fotos con Papá Noel**. Carga el DNI del socio, ve su nombre para confirmarlo con la persona y sube una o varias fotos (sacarla en el momento o elegirla de la galería). Ve las que ya tiene ese socio y puede borrar una subida por error.
+- **Cómo se busca al socio:** por DNI en clientes-fsa (`GET /clientes/doc/DNI/{dni}`, con el token propio de bff-cliente-web: hace falta el rol `cliente:read` de clientes-fsa para `service-account-sociosa`). Si no está en clientes-fsa lo trae de Plex. La foto queda en su ficha de cliente: si todavía no tiene cuenta, la ve cuando se registra y valida su identidad. El navegador nunca manda el `clienteId`.
+- **Reglas:** una o varias fotos por socio (tope 30 por edición); no se guarda la sucursal; **no se borran nunca** (por ahora). El portal achica cada foto a 2400 px en WebP al 92 % antes de subirla (si pasa los 2 MB, baja al 85 % y después al 75 %; sin WebP, JPG) (al pasar por el navegador se pierden los datos de ubicación de la foto).
+- **Aviso:** campanita (y push en la app) "📸 ¡Ya está tu foto con Papá Noel!" / "Entrá a Mis fotos para verla y descargarla.", uno solo por socio y por día aunque le suban varias (`requestId fotos-papa-noel:{fecha}:{clienteId}`).
+- **Dónde se guardan:** el mismo bucket que la foto del sorteo (sección 15), clave `fotos/{edicion}/{clienteId}/{id}.webp`. Tabla `fotos.fotos` de eventos-back (migración `1796256000000-CreateFotos`). Links firmados de 12 h: `url` para ver y `urlDescarga` para bajarla como `papa-noel-{fecha}-{n}.webp`.
+- **Marco navideño:** lo manda Marketing más adelante. Por ahora se muestra la foto sola.
+
+| Quién | Método y ruta (bff-cliente-web) | Body | Respuesta |
+|---|---|---|---|
+| Socio | `GET /v1/portal/me/fotos` | — | `{ fotos: FotoPapaNoel[] }` |
+| Personal | `GET /v1/portal/me/colaborador/fotos/socios/{dni}` | — | `{ socio: { nombre, dni }, fotos }` |
+| Personal | `POST /v1/portal/me/colaborador/fotos/socios/{dni}` | `{ imagenBase64, tipo }` (máx. 2 MB) | `FotoPapaNoel` |
+| Personal | `DELETE /v1/portal/me/colaborador/fotos/{id}` | — | vacío (204) |
+
+`FotoPapaNoel = { id, url, urlDescarga, tomadaAt }`. Errores: `FOTOS_SOCIO_NO_ENCONTRADO` (404), `FOTOS_IMAGEN_INVALIDA`, `FOTOS_SIN_CONFIGURAR`, `FOTOS_TOPE_POR_SOCIO`, `FOTOS_NO_ENCONTRADA`, `CALENDARIO_SIN_PERMISO` (personal) y `CALENDARIO_SIN_ACCESO` (socio).
+
+**Código:** eventos-back contexto `Fotos` (`domain/Fotos`, `application/Fotos`, `infrastructure/Fotos`; rutas `portal/me/fotos` y `admin/fotos/*`; variable opcional `FOTOS_EDICION`). bff-cliente-web `portal-fotos-papa-noel.usecases.ts`, `ClientesSociosPorDniAdapter`, `EventosFotosPapaNoelAdapter`. Portal: organisms `fin-de-anio/mis-fotos` y `fin-de-anio/fotos-papa-noel-admin`, molecules `fin-de-anio/galeria-fotos` y `fin-de-anio/foto-ampliada`, `lib/fotos-papa-noel.ts`, `lib/use-portal-fotos-papa-noel.ts`; vistas `fin-de-anio-fotos` y `colaboradores-fotos`.

@@ -40,7 +40,7 @@ const parseView = (value: string | null): SociosView | null => {
   // Con la fiesta apagada, el link directo o el QR llevan a Inicio.
   if (view === "colaboradores-fiesta" && !isFiestaActiva()) return null;
   if (isFinDeAnioView(view as SociosView) && !isFinDeAnioActivo()) return null;
-  if (view === "fin-de-anio-fotos" && !FOTOS_FIN_DE_ANIO_ACTIVO) return null;
+  if ((view === "fin-de-anio-fotos" || view === "colaboradores-fotos") && !FOTOS_FIN_DE_ANIO_ACTIVO) return null;
   // AutoBeauty apagado: el link directo lleva a Inicio.
   if (view === "beauty" && !isBeautyActivo()) return null;
   return VALID_VIEWS.includes(view as SociosView) ? (view as SociosView) : null;
@@ -110,7 +110,7 @@ export function SociosPageClient() {
       ? esColaborador && puedeCambiarClaves
       : view === "colaboradores-identidad"
       ? esColaborador && puedeValidarIdentidades
-      : view === "colaboradores-calendario"
+      : view === "colaboradores-calendario" || view === "colaboradores-fotos"
       ? esColaborador && puedeEditarCalendario
       : !isColaboradoresView(view) || esColaborador || (view === "colaboradores-fiesta" && invitadoEvento);
   const { pushToast } = useGlobalToast();

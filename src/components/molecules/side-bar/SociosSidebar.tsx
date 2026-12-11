@@ -99,6 +99,9 @@ const colaboradoresMenuItem = (
     ...(puedeCargarCalendario
       ? [{ id: "colaboradores-calendario" as const, label: "Calendario de regalos" }]
       : []),
+    ...(puedeCargarCalendario && FOTOS_FIN_DE_ANIO_ACTIVO
+      ? [{ id: "colaboradores-fotos" as const, label: "Fotos con Papá Noel" }]
+      : []),
     ...(isFiestaActiva()
       ? [{ id: "colaboradores-fiesta" as const, label: "Evento de Fin de Año" }]
       : []),

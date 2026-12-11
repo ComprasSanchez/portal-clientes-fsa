@@ -19,6 +19,8 @@ export type SociosView =
   | "colaboradores-identidad"
   /** Carga del calendario de fin de año (solo personal habilitado, temporal). */
   | "colaboradores-calendario"
+  /** Subir fotos con Papá Noel a los socios (mismo permiso que el calendario, temporal). */
+  | "colaboradores-fotos"
   /** Fiesta de fin de año de colaboradores (temporal). */
   | "colaboradores-fiesta"
   /** "Dosis de Conexión": fiesta de médicos, farmacéuticos y visitadores (solo invitados, temporal). */
@@ -46,6 +48,7 @@ export const COLABORADORES_VIEWS = [
   "colaboradores-claves",
   "colaboradores-identidad",
   "colaboradores-calendario",
+  "colaboradores-fotos",
   "colaboradores-fiesta",
 ] as const satisfies readonly SociosView[];
 
