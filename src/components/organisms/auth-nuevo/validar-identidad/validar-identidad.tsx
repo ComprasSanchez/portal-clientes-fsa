@@ -29,7 +29,7 @@ import styles from "./validar-identidad.module.scss";
 
 type Vista =
   | { tipo: "cargando" }
-  | { tipo: "elegir"; canales: IdentidadCanal[] }
+  | { tipo: "elegir"; canales: IdentidadCanal[]; emailCuenta: string | null }
   /** Ficha sin contactos: valida con el email de la cuenta o un celular propio. */
   | { tipo: "propio"; email: string | null }
   | { tipo: "celular"; email: string | null }
@@ -71,7 +71,13 @@ export default function ValidarIdentidad() {
     try {
       const r = await consultarIdentidad();
       if (r.status === "LINKED") return terminar();
-      if (r.status === "PENDING") return setVista({ tipo: "elegir", canales: r.channels ?? [] });
+      if (r.status === "PENDING") {
+        const canales = r.channels ?? [];
+        const cuenta = r.accountEmail?.emailMasked ?? null;
+        // Si el email de la ficha es el mismo de la cuenta, no se repite la opción.
+        const repetido = canales.some((c) => c.channel === "email" && c.destination_masked === cuenta);
+        return setVista({ tipo: "elegir", canales, emailCuenta: repetido ? null : cuenta });
+      }
       if (r.status === "ONBOARDING_REQUIRED") return setVista({ tipo: "alta" });
       if (r.self_contact) {
         // Si ya había pedido el mensaje o el código, sigue donde quedó.
@@ -427,8 +433,22 @@ export default function ValidarIdentidad() {
           tone="socios"
         />
       ))}
+      {vista.emailCuenta && (
+        <MetodoOption
+          icon={<Mail size={22} />}
+          title="Con el email de tu cuenta"
+          text={`A ${vista.emailCuenta}. Queda como tu email para todo.`}
+          onClick={() => void validarConEmailPropio()}
+          disabled={enviando}
+          tone="socios"
+        />
+      )}
       {error && <Alert color="warning">{error}</Alert>}
-      <p className={styles.tip}>¿Ese teléfono o email ya no es tuyo? Acercate a una sucursal con tu DNI.</p>
+      <p className={styles.tip}>
+        {vista.emailCuenta
+          ? "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
+          : "¿Ese teléfono o email ya no es tuyo? Acercate a una sucursal con tu DNI."}
+      </p>
     </AuthCard>
   );
 }

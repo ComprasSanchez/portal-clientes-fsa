@@ -630,7 +630,6 @@ export function SociosViews({
                     <tr>
                       <th>Fecha</th>
                       <th>Tipo</th>
-                      <th>Referencia</th>
                       {/* <th>Monto</th> */}
                       <th>Puntos</th>
                     </tr>
@@ -664,9 +663,6 @@ export function SociosViews({
                           <td>{formatPortalDateTime(item.fecha)}</td>
                           <td>
                             {tipoLabel[item.tipo.toLowerCase()] ?? item.tipo}
-                          </td>
-                          <td className={styles.historialRef}>
-                            {item.refOperacion ?? "—"}
                           </td>
                           {/* <td>{montoLabel}</td> */}
                           <td className={deltaClass}>{deltaLabel}</td>
