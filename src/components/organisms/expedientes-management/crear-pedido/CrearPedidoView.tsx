@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
@@ -33,6 +33,7 @@ import {
   getDomicilioLabel,
   todayIso,
 } from "../../../../helpers/expedientes-management.helpers";
+import ProductosResumen from "@/components/molecules/cora/productos-resumen/productos-resumen";
 import { CrearPedidoStep1Productos } from "./CrearPedidoStep1Productos";
 import { CrearPedidoStep2Entrega } from "./CrearPedidoStep2Entrega";
 import { RECETA_UPLOAD_ENABLED } from "@/lib/feature-flags";
@@ -84,7 +85,7 @@ const createSchema = Yup.object({
     Yup.object({
       id: Yup.string().required(),
       nombre: Yup.string().required(),
-      laboratorio: Yup.string().required(),
+      laboratorio: Yup.string(),
       periodoDias: Yup.string()
         .required()
         .test("valid-periodo", "invalid", (value) => {
@@ -156,6 +157,8 @@ export function CrearPedidoView({
   const [recetaOmitida, setRecetaOmitida] = useState(false);
   const [recetaPanelOpen, setRecetaPanelOpen] = useState(true);
   const [showProductPicker, setShowProductPicker] = useState(false);
+  const [productosConfirmados, setProductosConfirmados] = useState(false);
+  const seccionContactoRef = useRef<HTMLDivElement>(null);
   const [submitBlockedMessage, setSubmitBlockedMessage] = useState<
     string | null
   >(null);
@@ -210,7 +213,7 @@ export function CrearPedidoView({
         items: values.items.map((product) => ({
           productoIdOrSkuExt: product.id,
           productoNombre: product.nombre,
-          marcaNombre: product.laboratorio,
+          marcaNombre: product.laboratorio || undefined,
           activo: true,
           periodoDias: Number(product.periodoDias),
           cantidadEnvasesPorCiclo: product.cantidadEnvasesPorCiclo || 1,
@@ -313,6 +316,7 @@ export function CrearPedidoView({
         setProductSearchResetKey((current) => current + 1);
         setSelectedSucursal(null);
         setProductosSubpaso("productos");
+        setProductosConfirmados(false);
         setRecetaFile(null);
         setRecetaOmitida(false);
         setRecetaPanelOpen(true);
@@ -431,6 +435,32 @@ export function CrearPedidoView({
   const canSubmit =
     Boolean(recetaFile) || formik.values.items.length > 0;
 
+  const hayProductos = formik.values.items.length > 0;
+  const mostrarSelectorProductos = RECETA_UPLOAD_ENABLED
+    ? showProductPicker
+    : !productosConfirmados || !hayProductos;
+  const mostrarResumenProductos = productosConfirmados && hayProductos;
+  const separadorProductos =
+    RECETA_UPLOAD_ENABLED && recetaPanelOpen
+      ? "mt-4 border-t border-[#f0e9fb] pt-4"
+      : "";
+
+  const handleConfirmarProductos = () => {
+    setShowProductPicker(false);
+    if (!hayProductos) return;
+    setProductosConfirmados(true);
+    seccionContactoRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const handleEditarProductos = () => {
+    setProductosConfirmados(false);
+    setProductosSubpaso("productos");
+    setShowProductPicker(true);
+  };
+
   return (
     <section className="space-y-4">
       <div className="text-center sm:text-left">
@@ -535,27 +565,34 @@ export function CrearPedidoView({
           </div>
         )}
 
-        {(RECETA_UPLOAD_ENABLED ? showProductPicker : true) && (
-          <div
-            className={
-              RECETA_UPLOAD_ENABLED && recetaPanelOpen
-                ? "mt-4 border-t border-[#f0e9fb] pt-4"
-                : ""
-            }
-          >
+        {mostrarSelectorProductos ? (
+          <div className={separadorProductos}>
             <CrearPedidoStep1Productos
               formik={formik}
               productSearchResetKey={productSearchResetKey}
-              onContinue={() => setShowProductPicker(false)}
+              onContinue={handleConfirmarProductos}
               perfil={perfil}
               subpaso={productosSubpaso}
               onSubpasoChange={setProductosSubpaso}
               onExit={() => setShowProductPicker(false)}
             />
           </div>
-        )}
+        ) : mostrarResumenProductos ? (
+          <div className={separadorProductos}>
+            <ProductosResumen
+              items={formik.values.items.map((item) => ({
+                id: item.id,
+                nombre: item.nombre,
+                cantidad: item.cantidadEnvasesPorCiclo ?? 1,
+                periodoDias: Number(item.periodoDias),
+              }))}
+              onEdit={handleEditarProductos}
+            />
+          </div>
+        ) : null}
       </Section>
 
+      <div ref={seccionContactoRef} className="scroll-mt-4">
       <Section
         number={2}
         title="Confirmá tus datos de contacto"
@@ -580,6 +617,7 @@ export function CrearPedidoView({
           </div>
         )}
       </Section>
+      </div>
 
       <Section
         number={3}
