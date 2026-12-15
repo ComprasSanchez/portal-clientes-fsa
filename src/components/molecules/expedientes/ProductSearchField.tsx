@@ -263,9 +263,11 @@ export function ProductSearchField({
                     <p className="font-semibold text-[#2f3042]">
                       {product.nombre}
                     </p>
-                    <p className="text-xs text-[#6f7085]">
-                      Laboratorio: {product.laboratorio}
-                    </p>
+                    {product.laboratorio ? (
+                      <p className="text-xs text-[#6f7085]">
+                        Laboratorio: {product.laboratorio}
+                      </p>
+                    ) : null}
                     <PriceTag
                       precio={product.precio}
                       precioBase={product.precioBase}
