@@ -39,6 +39,8 @@ import type {
 } from "@/types/portal-profile";
 import { OtpCodeInput } from "@/components/molecules/input-otp/input-otp";
 import { DomicilioFormModal } from "./DomicilioFormModal";
+import CambiarEmailModal from "./cambiar-email-modal/cambiar-email-modal";
+import { consultarEmailDeCuenta } from "@/lib/auth-nuevo";
 import styles from "./ProfileView.module.scss";
 
 type ProfileData = {
@@ -542,6 +544,9 @@ export function ProfileView({
     useState<ContactType | null>(null);
   const [isDomicilioModalOpen, setIsDomicilioModalOpen] = useState(false);
   const [isSucursalFavoritaOpen, setIsSucursalFavoritaOpen] = useState(false);
+  // Email con el que entra (y al que le escribimos); null si no se pudo consultar.
+  const [emailCuenta, setEmailCuenta] = useState<string | null>(null);
+  const [isCambiarEmailOpen, setIsCambiarEmailOpen] = useState(false);
   const { sucursales } = usePortalSucursales();
   const [isDomicilioPickerModalOpen, setIsDomicilioPickerModalOpen] =
     useState(false);
@@ -696,6 +701,12 @@ export function ProfileView({
   const hasSavedDomicilio = Boolean(preferredDomicilio);
   const isSociosVariant = variant === "socios";
   const isCoraVariant = variant === "cora";
+
+  useEffect(() => {
+    consultarEmailDeCuenta()
+      .then((r) => setEmailCuenta(r.email))
+      .catch(() => setEmailCuenta(null));
+  }, []);
   const isAffiliationFormValid =
     affiliationForm.obraSocialId.trim().length > 0 &&
     affiliationForm.affiliateNumber.trim().length > 0;
@@ -1375,17 +1386,24 @@ export function ProfileView({
                       />
                       <ProfileDataRow
                         icon={Mail}
-                        value={preferredEmail?.valor ?? "Sin dato"}
+                        value={emailCuenta ?? preferredEmail?.valor ?? "Sin dato"}
                         label="Correo electrónico"
                         status={
-                          preferredEmail?.verificado ? "verified" : "pending"
+                          emailCuenta || preferredEmail?.verificado
+                            ? "verified"
+                            : "pending"
                         }
-                        onClick={() =>
+                        onClick={() => {
+                          if (emailCuenta) {
+                            setProfileFeedback(null);
+                            setIsCambiarEmailOpen(true);
+                            return;
+                          }
                           handleOpenContactoModal(
                             "EMAIL",
                             preferredEmail ?? null,
-                          )
-                        }
+                          );
+                        }}
                       />
                       <ProfileDataRow
                         icon={Home}
@@ -1563,6 +1581,24 @@ export function ProfileView({
           />
         </div> */}
       </article>
+
+      <CambiarEmailModal
+        open={isCambiarEmailOpen}
+        onClose={() => setIsCambiarEmailOpen(false)}
+        emailActual={emailCuenta}
+        emailAvisos={preferredEmail?.valor ?? null}
+        tone={isCoraVariant ? "cora" : "socios"}
+        onCambiado={(email) => {
+          setEmailCuenta(email);
+          setIsCambiarEmailOpen(false);
+          trackEvent("perfil_guardado", { seccion: "email" });
+          setProfileFeedback({
+            type: "success",
+            message: `Listo: desde ahora entrás con ${email} y te escribimos ahí.`,
+          });
+          void refresh();
+        }}
+      />
 
       <BottomSheet
         open={isSucursalFavoritaOpen}

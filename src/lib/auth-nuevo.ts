@@ -290,6 +290,8 @@ export const consultarIdentidad = () =>
   call<{
     status: IdentidadStatus;
     channels?: IdentidadCanal[];
+    /** PENDING: también puede validar con un código al email de la cuenta. */
+    accountEmail?: { emailMasked: string | null };
     /** UNAVAILABLE con ficha sin contactos: puede validar con un contacto propio. */
     self_contact?: { email_masked: string | null };
     validation?: ValidacionEnCurso;
@@ -318,6 +320,18 @@ export const completarAlta = (datos: { nombre: string; apellido: string; nro_doc
     ...datos,
     acepta_politica_privacidad: true,
   });
+
+// ---- Mi perfil: email de la cuenta (con el que entra y al que le escribimos) ----
+
+export const consultarEmailDeCuenta = () => call<{ email: string | null }>("GET", "me/email");
+
+/** Manda un código al email nuevo. */
+export const pedirCodigoCambioEmail = (email: string) =>
+  call<{ destinationMasked: string; expiresAt: number }>("POST", "me/email", { email: email.trim() });
+
+/** Código correcto: la cuenta y la ficha quedan con el email nuevo. */
+export const confirmarCambioEmail = (code: string) =>
+  call<{ email: string }>("POST", "me/email/codigo", { code });
 
 // ---- Colaboradores habilitados: contraseña nueva para un cliente o colaborador ----
 
@@ -449,6 +463,19 @@ function toAuthError(status: number, body: ApiErrorBody): AuthNuevoError {
       "Tu cuenta de Google no tiene el email confirmado. Ingresá con tu email y contraseña.",
     AUTH_SOCIAL_PROVIDER_DISABLED: "Por ahora no se puede ingresar con Google. Ingresá con tu email.",
     AUTH_SOCIAL_LOGIN_FAILED: "No pudimos ingresar con Google. Probá de nuevo en unos minutos.",
+    AUTH_EMAIL_INVALID: "Revisá el email: parece que no está bien escrito.",
+    AUTH_EMAIL_SAME: "Ya estás usando ese email.",
+    AUTH_EMAIL_IN_USE:
+      "Ese email ya tiene otra cuenta en el portal. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.",
+    AUTH_EMAIL_NOT_LINKED: "Primero tenés que validar tu identidad.",
+    AUTH_EMAIL_RESEND_COOLDOWN: esperar(seconds),
+    AUTH_EMAIL_RESEND_LIMIT: "Ya pediste varios códigos. Probá de nuevo más tarde.",
+    AUTH_EMAIL_SEND_FAILED: "No pudimos enviarte el código. Revisá el email y probá de nuevo.",
+    AUTH_EMAIL_CHANGE_NOT_STARTED: "Pasó demasiado tiempo. Pedí un código nuevo.",
+    AUTH_EMAIL_CODE_INVALID: codigoIncorrecto(attempts),
+    AUTH_EMAIL_CODE_EXPIRED: "El código venció. Pedí uno nuevo.",
+    AUTH_EMAIL_CODE_LOCKED: "Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo.",
+    AUTH_EMAIL_CHANGE_FAILED: "No pudimos cambiar tu email. Probá de nuevo en unos minutos.",
     AUTH_SOPORTE_FORBIDDEN: "No tenés permiso para cambiar contraseñas.",
     AUTH_SOPORTE_CLIENTE_NOT_FOUND: "No encontramos a nadie con ese DNI.",
     AUTH_SOPORTE_CUENTA_NOT_FOUND: "Esa persona todavía no tiene cuenta en el portal. Puede crearla desde el registro.",

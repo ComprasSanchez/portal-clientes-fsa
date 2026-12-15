@@ -445,6 +445,21 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] El aviso "📸 ¡Ya está tu foto con Papá Noel!" (campanita y push, uno por día) trae `actionUrl: "/socios?view=fin-de-anio-fotos"`: al tocarlo, abrir "Mis fotos".
 - Errores: `CALENDARIO_SIN_ACCESO` (igual que el calendario).
 
+**Mi perfil: cambiar email (11/12/2026)** (no es de Fin de año, pero lo ve el socio)
+- Un solo email para entrar y para los avisos: al cambiarlo se cambia el de la cuenta y queda principal y verificado en la ficha (el viejo queda como secundario y no se muestra).
+- [ ] En Mi perfil, "Correo electrónico" muestra `GET /api/v2/mobile/me/email` → `{ ok, email }` (con el que entra). Al tocarlo, hoja "Cambiar email": "Con este email entrás al portal y a la app, y es al que te escribimos. Hoy es **{email}**."; si el email principal de la ficha es otro, aviso "Los avisos te están llegando a **{email de la ficha}**. Si querés usar ese, escribilo abajo y te queda uno solo."; campo "Email nuevo" y botón "Enviarme un código".
+- [ ] `POST /api/v2/mobile/me/email` `{ email }` → `{ ok, destinationMasked, expiresAt }`. Paso 2: "Te mandamos un código de 6 números a **{destinationMasked}**. Escribilo para confirmar que el email es tuyo.", código de 6, "Confirmar", "Reenviar código" y "Usar otro email".
+- [ ] `POST /api/v2/mobile/me/email/codigo` `{ code }` → `{ ok, email }`. Cerrar la hoja, mensaje "Listo: desde ahora entrás con {email} y te escribimos ahí." y recargar el perfil. Desde ese momento la app tiene que ofrecer ese email para entrar.
+- Errores (details en camelCase): `AUTH_EMAIL_INVALID` "Revisá el email: parece que no está bien escrito.", `AUTH_EMAIL_SAME` "Ya estás usando ese email.", `AUTH_EMAIL_IN_USE` "Ese email ya tiene otra cuenta en el portal. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.", `AUTH_EMAIL_NOT_LINKED` "Primero tenés que validar tu identidad.", `AUTH_EMAIL_CODE_INVALID` (con `remainingAttempts`), `AUTH_EMAIL_CODE_EXPIRED`, `AUTH_EMAIL_CODE_LOCKED`, `AUTH_EMAIL_RESEND_COOLDOWN` (`retryAfterSec`), `AUTH_EMAIL_RESEND_LIMIT`, `AUTH_EMAIL_SEND_FAILED`, `AUTH_EMAIL_CHANGE_NOT_STARTED`, `AUTH_EMAIL_CHANGE_FAILED` (mismos textos que el portal, `src/lib/auth-nuevo.ts`).
+
+**Validar identidad con el email de la cuenta (14/12/2026)** (no es de Fin de año, pero lo ve el socio)
+
+> **15/12/2026:** si el email de la cuenta ya está confirmado, `GET /mobile/me/identidad` vincula solo y responde `LINKED` (no muestra la pantalla de validar). La opción "Con el email de tu cuenta" queda para las cuentas con el email sin confirmar. La app no tiene que cambiar nada: ya trata `LINKED` como validado.
+- Para quien no puede validar porque el celular o el email de su ficha están mal o ya no son suyos. Al validar por cualquier camino, el email de la cuenta queda como principal y verificado en la ficha (lo hace el gateway, la app no tiene que hacer nada).
+- [ ] `GET /api/v2/mobile/me/identidad` con `status: "PENDING"` ahora puede traer `accountEmail: { emailMasked }`. Si viene (y no es el mismo que el canal `email` de la lista), sumar debajo de los canales la opción "Con el email de tu cuenta", texto "A {emailMasked}. Queda como tu email para todo.", ícono de email.
+- [ ] Al tocarla: `POST /api/v2/mobile/me/identidad/contacto` `{ channel: "email" }` (ruta nueva en la app, igual que la web) → `{ validation: { destination_masked } }` y la misma pantalla de código de siempre (`POST /api/v2/mobile/me/identidad/validacion/codigo`).
+- [ ] Texto de ayuda con esa opción: "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
+
 **No va en la app:** elegir ganadores, subir la foto del premio ni subir las fotos con Papá Noel (lo hace el personal desde el portal).
 
 ## 17. Mis fotos con Papá Noel (11/12/2026)

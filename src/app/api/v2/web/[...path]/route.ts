@@ -25,6 +25,8 @@ const ALLOWED: Record<string, ReadonlyArray<"GET" | "POST">> = {
   "me/identidad/validacion/codigo": ["POST"],
   "me/identidad/contacto": ["POST"],
   "me/alta": ["POST"],
+  "me/email": ["GET", "POST"],
+  "me/email/codigo": ["POST"],
   "me/soporte/clave": ["GET", "POST"],
   "me/soporte/clave/cuenta": ["POST"],
   "me/soporte/identidad": ["GET", "POST"],
