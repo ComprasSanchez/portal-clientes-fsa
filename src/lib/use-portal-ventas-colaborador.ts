@@ -22,6 +22,8 @@ const GENERIC_ERROR =
 const RANGE_ERROR =
   "Revisá las fechas: el rango puede ser de hasta 3 meses y \"desde\" no puede ser posterior a \"hasta\".";
 const FORBIDDEN_ERROR = "Esta sección está disponible solo para colaboradores.";
+const OPERADOR_ERROR =
+  "No encontramos ventas asociadas a tu legajo. Si creés que es un error, consultá con RRHH.";
 
 export const usePortalVentasColaborador = ({
   enabled = true,
@@ -63,6 +65,13 @@ export const usePortalVentasColaborador = ({
         if (response.status === 403) {
           setVentas(null);
           setError(FORBIDDEN_ERROR);
+          return;
+        }
+
+        // 404: sin legajo o sin operador · 409: el legajo tiene más de un operador.
+        if (response.status === 404 || response.status === 409) {
+          setVentas(null);
+          setError(OPERADOR_ERROR);
           return;
         }
 
