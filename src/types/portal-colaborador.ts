@@ -1,5 +1,7 @@
 export type PortalColaboradorResponse = {
   es_colaborador: boolean;
+  /** Legajo del operador; lo usa el servidor para pedir las ventas al Data Warehouse. */
+  legajo?: string | null;
 };
 
 export type PortalVentasColaboradorDia = {
@@ -10,6 +12,7 @@ export type PortalVentasColaboradorDia = {
   obra_social: number;
   pami: number;
   tickets: number;
+  ticket_promedio?: number;
 };
 
 export type PortalVentasColaboradorResponse = {
