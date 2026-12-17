@@ -3,6 +3,7 @@ import type {
   IndicadorParteSucursal,
   IndicadorPrincipal,
   IndicadorRitmo,
+  IndicadorTicketsPorDia,
   PortalResumenColaboradorResponse,
   RankingResumen,
 } from "@/types/portal-colaborador";
@@ -248,6 +249,26 @@ const donaParteSucursal = (indicador: IndicadorParteSucursal | null | undefined)
   };
 };
 
+/** Tickets por día: el % va al centro; abajo, calificación y promedios (tuyo y de la empresa). */
+const donaTicketsPorDia = (
+  indicador: IndicadorTicketsPorDia | null | undefined,
+  periodo: PeriodoVentas,
+): DonaVentas =>
+  donaConDetalle("tickets-por-dia", "Tickets por día", indicador, (datos) =>
+    sinVacias([
+      datos.ticketPromedioDia == null
+        ? null
+        : [
+            {
+              texto: `${formatUnDecimal.format(datos.ticketPromedioDia)} por día en ${nombreMes(periodo.valor)}`,
+            },
+          ],
+      datos.ticketPromedioDiaEmpresa == null
+        ? null
+        : [{ texto: `Empresa: ${formatUnDecimal.format(datos.ticketPromedioDiaEmpresa)}` }],
+    ]),
+  );
+
 // Si el back todavía no manda un bloque, sus donas salen deshabilitadas.
 export const donasPrincipales = (
   ventas: PortalResumenColaboradorResponse,
@@ -263,13 +284,16 @@ export const donasPrincipales = (
   ];
 };
 
-export const donasSecundarias = (ventas: PortalResumenColaboradorResponse): DonaVentas[] => {
+export const donasSecundarias = (
+  ventas: PortalResumenColaboradorResponse,
+  periodo: PeriodoVentas,
+): DonaVentas[] => {
   const indicadores = ventas.indicadoresSecundarios;
   return [
     donaDeIndicador("tareas", "Tus tareas", indicadores?.tareas),
     donaDeIndicador("esperado", "Lo esperado de vos", indicadores?.esperado),
     donaParteSucursal(indicadores?.parteSucursal),
-    donaDeIndicador("tickets-por-dia", "Tickets por día", indicadores?.ticketsPorDia),
+    donaTicketsPorDia(indicadores?.ticketsPorDia, periodo),
     donaDeIndicador("contra-quien", "Contra quién más facturo", indicadores?.contraQuien),
   ];
 };

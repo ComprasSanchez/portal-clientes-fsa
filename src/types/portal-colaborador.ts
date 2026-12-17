@@ -46,6 +46,15 @@ export type IndicadorParteSucursal = {
   nombreSucursal: string;
 };
 
+/** Tickets por día: solo porcentaje (centro, llenado y color) y promedios de tickets por día. */
+export type IndicadorTicketsPorDia = {
+  porcentaje: number;
+  /** Tus tickets promedio por día en el mes de la fecha elegida (completo o en curso). */
+  ticketPromedioDia: number | null;
+  /** Lo mismo para toda la empresa, en el mismo mes; contra esto se compara. */
+  ticketPromedioDiaEmpresa: number | null;
+};
+
 /** Cada indicador en `null` se muestra deshabilitado. */
 export type PortalResumenColaboradorResponse = {
   desde: string;
@@ -60,7 +69,7 @@ export type PortalResumenColaboradorResponse = {
     tareas: IndicadorSecundario | null;
     esperado: IndicadorSecundario | null;
     parteSucursal: IndicadorParteSucursal | null;
-    ticketsPorDia: IndicadorSecundario | null;
+    ticketsPorDia: IndicadorTicketsPorDia | null;
     contraQuien: IndicadorSecundario | null;
   };
 };

@@ -96,7 +96,7 @@ export function SociosColaboradorVentasView() {
             {donasPrincipales(ventas, periodo).map((dona) => renderDona(dona, "lg"))}
           </section>
           <section className={styles.donasSecundarias} aria-label="Más indicadores">
-            {donasSecundarias(ventas).map((dona) => renderDona(dona, "md"))}
+            {donasSecundarias(ventas, periodo).map((dona) => renderDona(dona, "md"))}
           </section>
         </div>
       ) : null}
