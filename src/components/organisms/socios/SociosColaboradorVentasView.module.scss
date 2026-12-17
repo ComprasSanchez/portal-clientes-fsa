@@ -35,7 +35,8 @@
   gap: 1rem;
 
   @media (max-width: 639px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
 }
 

@@ -30,6 +30,31 @@
   --dona-principal: 1.5625rem;
 }
 
+/* En celular todo más chico para que entre sin cortarse. */
+@media (max-width: 639px) {
+  .dona {
+    gap: 0.5rem;
+  }
+
+  .md {
+    --dona-size: 8rem;
+    --dona-principal: 1.05rem;
+  }
+
+  .lg {
+    --dona-size: 9.5rem;
+    --dona-principal: 1.25rem;
+  }
+
+  .detalle {
+    font-size: var(--fs-badge, 0.75rem);
+  }
+
+  .secundario {
+    font-size: 0.6875rem;
+  }
+}
+
 .svg {
   width: 100%;
   height: 100%;
@@ -101,6 +126,10 @@
   align-items: center;
   gap: 0.25rem;
   white-space: nowrap;
+
+  @media (max-width: 639px) {
+    white-space: normal;
+  }
 }
 
 .separador {
