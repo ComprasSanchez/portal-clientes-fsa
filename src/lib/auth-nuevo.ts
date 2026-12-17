@@ -404,10 +404,6 @@ function toAuthError(status: number, body: ApiErrorBody): AuthNuevoError {
   const maskedEmail = typeof details.masked_email === "string" ? details.masked_email : undefined;
 
   const rawMessage = typeof body.message === "string" ? body.message : "";
-  if (status === 429 || rawMessage.toLowerCase().includes("rate limit")) {
-    return new AuthNuevoError("Hiciste muchos intentos seguidos. Esperá un minuto y probá de nuevo.", "RATE_LIMITED");
-  }
-
   const mensajes: Record<string, string> = {
     AUTH_INVALID_CREDENTIALS: "El email o la contraseña no son correctos.",
     AUTH_EMAIL_NOT_VERIFIED:
@@ -452,6 +448,7 @@ function toAuthError(status: number, body: ApiErrorBody): AuthNuevoError {
       "Revisá el número: ingresá la característica y el número, sin el 0 ni el 15.",
     AUTH_IDENTITY_CHANNEL_NOT_AVAILABLE: "Esta opción ya no está disponible. Volvé a cargar la página.",
     AUTH_PASSWORD_RECOVERY_SEND_FAILED: "No pudimos enviarte el código. Probá de nuevo en unos minutos.",
+    AUTH_PASSWORD_RECOVERY_LIMIT: "Ya pediste varios códigos. Esperá una hora y probá de nuevo.",
     AUTH_RESET_INVALID_CODE: codigoIncorrecto(attempts),
     AUTH_RESET_CHALLENGE_EXPIRED: "El código venció. Pedí uno nuevo.",
     AUTH_RESET_CHALLENGE_INVALID: "El código ya no es válido. Pedí uno nuevo.",
@@ -486,6 +483,13 @@ function toAuthError(status: number, body: ApiErrorBody): AuthNuevoError {
     AUTH_SOPORTE_IDENTIDAD_YA_VINCULADA: "Este DNI ya quedó validado con una cuenta. Buscalo de nuevo para ver cuál.",
   };
 
+  // Los 429 con texto propio (ej. límite de códigos) muestran ese texto.
+  if (
+    (status === 429 && !(code && mensajes[code])) ||
+    rawMessage.toLowerCase().includes("rate limit")
+  ) {
+    return new AuthNuevoError("Hiciste muchos intentos seguidos. Esperá un minuto y probá de nuevo.", "RATE_LIMITED");
+  }
   if (status === 401 && !code) {
     return new AuthNuevoError("Pasó demasiado tiempo. Volvé a iniciar sesión.", "SESSION_EXPIRED");
   }

@@ -460,6 +460,9 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] Al tocarla: `POST /api/v2/mobile/me/identidad/contacto` `{ channel: "email" }` (ruta nueva en la app, igual que la web) → `{ validation: { destination_masked } }` y la misma pantalla de código de siempre (`POST /api/v2/mobile/me/identidad/validacion/codigo`).
 - [ ] Texto de ayuda con esa opción: "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
 
+**Olvidé mi contraseña: límite de códigos (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
+- [ ] `POST /api/v2/mobile/auth/password/forgot` ahora puede responder 429 `AUTH_PASSWORD_RECOVERY_LIMIT` (más de 5 códigos por hora para el mismo email). Texto: "Ya pediste varios códigos. Esperá una hora y probá de nuevo."
+
 **No va en la app:** elegir ganadores, subir la foto del premio ni subir las fotos con Papá Noel (lo hace el personal desde el portal).
 
 ## 17. Mis fotos con Papá Noel (11/12/2026)

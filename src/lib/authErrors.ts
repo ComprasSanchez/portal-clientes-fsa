@@ -69,6 +69,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   AUTH_REGISTER_EMAIL_SEND_FAILED:
     "No pudimos enviar el email de confirmacion.",
   AUTH_REGISTER_FAILED: "No pudimos crear la cuenta. Intenta nuevamente.",
+  AUTH_PASSWORD_RECOVERY_LIMIT:
+    "Ya pediste varios códigos. Esperá una hora y probá de nuevo.",
   AUTH_RESET_CHALLENGE_INVALID:
     "La solicitud para restablecer la contrasena no es valida.",
   AUTH_RESET_CHALLENGE_EXPIRED:
