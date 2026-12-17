@@ -31,6 +31,11 @@
   &:last-child {
     padding-bottom: 0;
   }
+
+  @media (max-width: 639px) {
+    gap: 0.6rem;
+    padding: 0.7rem 0;
+  }
 }
 
 .icono {
@@ -63,6 +68,11 @@
   white-space: nowrap;
   color: #5f7c85;
   background: #eef4f5;
+
+  @media (max-width: 639px) {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.6875rem;
+  }
 }
 
 /* Mismo verde que las donas en el tramo más alto. */

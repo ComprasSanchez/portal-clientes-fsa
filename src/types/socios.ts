@@ -12,6 +12,8 @@ export type SociosView =
   /** Catálogo AutoBeauty (Serendipity + Accurato). */
   | "beauty"
   | "colaboradores-ventas"
+  /** Ventas → Cómo te fue. */
+  | "colaboradores-ventas-como-te-fue"
   | "colaboradores-aplicaciones"
   /** Contraseña nueva para un socio (solo personal habilitado). */
   | "colaboradores-claves"
@@ -44,6 +46,7 @@ export const isFinDeAnioView = (view: SociosView): boolean =>
 /** Vistas de la sección Colaboradores: solo para colaboradores activos. */
 export const COLABORADORES_VIEWS = [
   "colaboradores-ventas",
+  "colaboradores-ventas-como-te-fue",
   "colaboradores-aplicaciones",
   "colaboradores-claves",
   "colaboradores-identidad",
@@ -54,3 +57,12 @@ export const COLABORADORES_VIEWS = [
 
 export const isColaboradoresView = (view: SociosView): boolean =>
   (COLABORADORES_VIEWS as readonly SociosView[]).includes(view);
+
+/** Sub-secciones de Ventas: comparten el filtro de período (viaja en la URL). */
+export const VENTAS_VIEWS = [
+  "colaboradores-ventas",
+  "colaboradores-ventas-como-te-fue",
+] as const satisfies readonly SociosView[];
+
+export const isVentasView = (view: SociosView): boolean =>
+  (VENTAS_VIEWS as readonly SociosView[]).includes(view);

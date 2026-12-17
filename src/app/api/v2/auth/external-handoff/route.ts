@@ -6,15 +6,11 @@ import {
   jsonError,
   readJsonBody,
 } from "@/app/api/_lib/proxy";
-import { EXTERNAL_HANDOFF_SYSTEMS, type ExternalHandoffSystem } from "@/lib/external-systems";
+import { isHandoffSystem } from "@/lib/external-systems";
 
 type ExternalHandoffBody = {
   external_system?: string;
 };
-
-const isHandoffSystem = (value: unknown): value is ExternalHandoffSystem =>
-  typeof value === "string" &&
-  EXTERNAL_HANDOFF_SYSTEMS.includes(value as ExternalHandoffSystem);
 
 export async function POST(req: NextRequest) {
   try {

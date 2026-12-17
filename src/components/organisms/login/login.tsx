@@ -432,6 +432,7 @@ export function Login({ onLogin }: LoginProps) {
   // (Breve/Farma) — ver providers/google/callback en bff-gateway. Determina
   // adónde volver al terminar de completar el perfil.
   const externalSystemHint = searchParams.get("externalSystem");
+  const externalStateHint = searchParams.get("externalState");
   const externalSystemBranding = externalSystemHint
     ? EXTERNAL_SYSTEM_BRANDING[externalSystemHint]
     : undefined;
@@ -657,6 +658,7 @@ export function Login({ onLogin }: LoginProps) {
             customer_identity: buildCustomerIdentityPayload(values),
             account_kind: "CLIENTE",
             external_system: externalSystemHint || "APP",
+            ...(externalStateHint ? { state: externalStateHint } : {}),
             external_ref: values.documentNumber.trim(),
           },
           {

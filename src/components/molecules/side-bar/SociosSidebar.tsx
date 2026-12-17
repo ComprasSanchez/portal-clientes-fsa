@@ -21,6 +21,13 @@ import {
   BoxIcon,
   PackageCheck,
   BadgeCheck,
+  Building2,
+  CalendarDays,
+  ChartPie,
+  Gauge,
+  LayoutDashboard,
+  Store,
+  Trophy,
   QrCode,
   PartyPopper,
   Wine,
@@ -68,16 +75,38 @@ type MenuLeaf = {
   icon: React.ComponentType<{ size?: number; className?: string }>;
 };
 
+/** Tercer nivel (ej. sub-secciones de Ventas). Sin `id`, se muestra apagado: todavía no existe. */
+type MenuSubItem = {
+  id?: SociosView;
+  label: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+};
+
+type MenuChild = { id: SociosView; label: string; children?: MenuSubItem[] };
+
 type MenuGroup = {
   id: string;
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  children: Array<{ id: SociosView; label: string }>;
+  children: MenuChild[];
 };
 
 type MenuItem = MenuLeaf | MenuGroup;
 
 const isMenuGroup = (item: MenuItem): item is MenuGroup => "children" in item;
+
+const childIncluye = (child: MenuChild, view: SociosView) =>
+  child.id === view || Boolean(child.children?.some((sub) => sub.id === view));
+
+const ventasSubItems: MenuSubItem[] = [
+  { id: "colaboradores-ventas", label: "Resumen", icon: LayoutDashboard },
+  { id: "colaboradores-ventas-como-te-fue", label: "Cómo te fue", icon: Trophy },
+  { label: "Día a día", icon: CalendarDays },
+  { label: "Ritmo de trabajo", icon: Gauge },
+  { label: "Ranking de la empresa", icon: Building2 },
+  { label: "Ranking de la sucursal", icon: Store },
+  { label: "Mix de venta", icon: ChartPie },
+];
 
 const colaboradoresMenuItem = (
   puedeCambiarClaves: boolean,
@@ -88,7 +117,7 @@ const colaboradoresMenuItem = (
   label: "Colaboradores",
   icon: BadgeCheck,
   children: [
-    { id: "colaboradores-ventas", label: "Ventas" },
+    { id: "colaboradores-ventas", label: "Ventas", children: ventasSubItems },
     { id: "colaboradores-aplicaciones", label: "Aplicaciones FSA" },
     ...(puedeCambiarClaves
       ? [{ id: "colaboradores-claves" as const, label: "Cambiar contraseñas" }]
@@ -190,9 +219,13 @@ export function SociosSidebar({
   const isGroupOpen = (group: MenuGroup) =>
     openGroups[group.id] ??
     (group.id === finDeAnioMenuItem.id ||
-      group.children.some((child) => child.id === currentView));
+      group.children.some((child) => childIncluye(child, currentView)));
   const toggleGroup = (group: MenuGroup) =>
     setOpenGroups((prev) => ({ ...prev, [group.id]: !isGroupOpen(group) }));
+  // Hijos con tercer nivel (ej. Ventas): abiertos mientras se esté en alguna de sus vistas.
+  const [openChildren, setOpenChildren] = useState<Record<string, boolean>>({});
+  const isChildOpen = (child: MenuChild) =>
+    openChildren[child.id] ?? childIncluye(child, currentView);
 
   const { perfil } = usePortalPerfilContext();
 
@@ -315,8 +348,8 @@ export function SociosSidebar({
 
                 if (isMenuGroup(item)) {
                   const isOpen = isGroupOpen(item);
-                  const hasActiveChild = item.children.some(
-                    (child) => child.id === currentView,
+                  const hasActiveChild = item.children.some((child) =>
+                    childIncluye(child, currentView),
                   );
                   const submenuId = `socios-submenu-${item.id}`;
 
@@ -367,6 +400,64 @@ export function SociosSidebar({
                           className={`ml-[1.35rem] mt-1 space-y-1 border-l border-[#d3dee2] pl-3 ${isCollapsed ? "lg:hidden" : ""}`}
                         >
                           {item.children.map((child) => {
+                            if (child.children) {
+                              const isOpenChild = isChildOpen(child);
+                              const isParentActive = childIncluye(child, currentView);
+                              const subId = `socios-submenu-${child.id}`;
+                              return (
+                                <li key={child.id}>
+                                  <button
+                                    onClick={() => {
+                                      // Fuera de la sección, entra a la primera y despliega; adentro, pliega o despliega.
+                                      if (isParentActive) {
+                                        setOpenChildren((prev) => ({ ...prev, [child.id]: !isOpenChild }));
+                                      } else {
+                                        setOpenChildren((prev) => ({ ...prev, [child.id]: true }));
+                                        handleNavigate(child.id);
+                                      }
+                                    }}
+                                    className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-[14px] transition-colors hover:bg-[#e2ecef] ${isParentActive ? "font-semibold text-[#007c98]" : "font-medium text-[#32505a]"}`}
+                                    aria-expanded={isOpenChild}
+                                    aria-controls={subId}
+                                    type="button"
+                                  >
+                                    <span className="flex-1">{child.label}</span>
+                                    <ChevronDown
+                                      size={14}
+                                      className={`shrink-0 transition-transform duration-200 ${isOpenChild ? "rotate-0" : "-rotate-90"}`}
+                                    />
+                                  </button>
+                                  {isOpenChild && (
+                                    <ul id={subId} className="ml-3 mt-1 space-y-0.5 border-l border-[#d3dee2] pl-2">
+                                      {child.children.map((sub) => {
+                                        const SubIcon = sub.icon;
+                                        const subView = sub.id;
+                                        const isSubActive = subView === currentView;
+                                        return (
+                                          <li key={sub.label}>
+                                            <button
+                                              onClick={subView ? () => handleNavigate(subView) : undefined}
+                                              disabled={!subView}
+                                              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${isSubActive ? "bg-[#dcebef] font-semibold text-[#007c98]" : subView ? "font-medium text-[#32505a] hover:bg-[#e2ecef]" : "cursor-not-allowed font-medium text-[#9bb3ba]"}`}
+                                              aria-current={isSubActive ? "page" : undefined}
+                                              type="button"
+                                            >
+                                              <SubIcon size={15} className="shrink-0" />
+                                              <span className="flex-1">{sub.label}</span>
+                                              {!subView && (
+                                                <span className="rounded-full bg-[#eef4f5] px-1.5 py-0.5 text-[10px] font-semibold text-[#7d969d]">
+                                                  Pronto
+                                                </span>
+                                              )}
+                                            </button>
+                                          </li>
+                                        );
+                                      })}
+                                    </ul>
+                                  )}
+                                </li>
+                              );
+                            }
                             const isChildActive = currentView === child.id;
                             return (
                               <li key={child.id}>

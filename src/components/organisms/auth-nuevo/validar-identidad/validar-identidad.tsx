@@ -13,6 +13,7 @@ import { OtpCodeInput } from "@/components/molecules/input-otp/input-otp";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trackEvent } from "@/lib/analytics";
 import { getSafeRedirectPath } from "@/lib/auth";
+import { esIngresoExterno } from "@/lib/external-systems";
 import {
   completarAlta,
   confirmarCodigoDeIdentidad,
@@ -100,7 +101,9 @@ export default function ValidarIdentidad() {
   };
 
   // Sin validar igual puede usar el portal (modo limitado).
-  const irAlPortal = () => window.location.assign(destinoFinal);
+  // Si venía de Breve/Farma va a /socios: volver al ingreso externo pediría validar otra vez.
+  const irAlPortal = () =>
+    window.location.assign(esIngresoExterno(destinoFinal) ? "/socios" : destinoFinal);
 
   useEffect(() => {
     void cargar();

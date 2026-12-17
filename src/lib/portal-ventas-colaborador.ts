@@ -3,11 +3,11 @@ import type {
   IndicadorContraQuien,
   IndicadorParteSucursal,
   IndicadorPrincipal,
-  IndicadorRitmo,
   IndicadorTicketsPorDia,
   PortalResumenColaboradorResponse,
   RankingResumen,
 } from "@/types/portal-colaborador";
+import type { SociosView } from "@/types/socios";
 
 export type ModoPeriodo = "dia" | "mes";
 
@@ -47,6 +47,38 @@ export const ultimosMeses = (hoy: string): OpcionMes[] => {
     };
   });
 };
+
+const esFechaReal = (fecha: string) => {
+  const date = new Date(`${fecha}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(fecha);
+};
+
+/** Período de `?periodo=&fecha=`; si falta, es inválido o queda fuera de los últimos 12 meses, el mes en curso. */
+export const periodoDeParams = (
+  params: { get: (name: string) => string | null },
+  hoy: string,
+): PeriodoVentas => {
+  const modo = params.get("periodo");
+  const fecha = params.get("fecha") ?? "";
+  const mesMinimo = ultimosMeses(hoy)[MESES_ELEGIBLES - 1].value;
+  if (modo === "mes" && /^\d{4}-\d{2}$/.test(fecha) && fecha >= mesMinimo && fecha <= hoy.slice(0, 7)) {
+    return { modo, valor: fecha };
+  }
+  if (
+    modo === "dia" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(fecha) &&
+    esFechaReal(fecha) &&
+    fecha >= `${mesMinimo}-01` &&
+    fecha <= hoy
+  ) {
+    return { modo, valor: fecha };
+  }
+  return { modo: "mes", valor: hoy.slice(0, 7) };
+};
+
+/** Link a una sub-sección de Ventas con el período elegido. */
+export const hrefVentas = (view: SociosView, periodo: PeriodoVentas) =>
+  `/socios?${new URLSearchParams({ view, periodo: periodo.modo, fecha: periodo.valor })}`;
 
 const formatUnDecimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
 
@@ -115,6 +147,8 @@ export type DonaVentas = {
   secundario: string;
   /** Se muestra pero apagada: el indicador vino en `null`. */
   deshabilitada?: boolean;
+  /** Qué mide la dona; se ve al pasar el mouse. */
+  ayuda?: string;
   /** Líneas de abajo; la calificación solo en las principales. */
   detalle?: { calificacion?: string; lineas: LineaDetalle[] };
 };
@@ -149,33 +183,6 @@ const lineasPrincipal = (indicador: IndicadorPrincipal, periodo: PeriodoVentas) 
   ]);
 
 /** Ritmo: esperado, venta por día (promedio contra mediana) y variaciones de tickets. */
-const lineasRitmo = (indicador: IndicadorRitmo) => {
-  const { ventaPorDia, variacionTicketsPorDia, variacionTicket } = indicador;
-  const tickets: LineaDetalle = [];
-  if (variacionTicketsPorDia != null) {
-    tickets.push({
-      etiqueta: "Tk/día",
-      variacion: variacionTicketsPorDia,
-      texto: formatVariacion(variacionTicketsPorDia),
-    });
-  }
-  if (variacionTicket != null) {
-    tickets.push({ etiqueta: "Tk", variacion: variacionTicket, texto: formatVariacion(variacionTicket) });
-  }
-  return sinVacias([
-    [{ texto: "Esperado: 100%" }],
-    ventaPorDia
-      ? [
-          {
-            // Venta por día: promedio vs mediana, corto para que entre en una línea.
-            texto: `Día: ${formatNumeroAbreviado(ventaPorDia.promedio, { moneda: true })} vs ${formatNumeroAbreviado(ventaPorDia.mediana, { moneda: true })}`,
-          },
-        ]
-      : null,
-    tickets,
-  ]);
-};
-
 // Sin `valor` (Ritmo), el centro muestra el porcentaje.
 type IndicadorDona = { porcentaje: number; valor?: number };
 
@@ -215,17 +222,11 @@ const donaConDetalle = <T extends IndicadorDona>(
 };
 
 /** Ritmo es un porcentaje: aunque el back mande `valor`, el centro muestra el % sin abreviar. */
-const donaRitmo = (indicador: IndicadorRitmo | null | undefined, periodo: PeriodoVentas) => {
-  const titulo = tituloRitmo(periodo);
-  const dona = donaConDetalle(
-    "ritmo",
-    titulo,
-    indicador ? { ...indicador, valor: undefined } : indicador,
-    lineasRitmo,
-  );
-  // Debajo del porcentaje va "Ritmo de Diciembre" en lugar de "Superaste al".
-  return indicador ? { ...dona, secundario: titulo } : dona;
-};
+// Ritmo queda apagado hasta nuevo aviso, aunque el back mande datos.
+const donaRitmo = (periodo: PeriodoVentas): DonaVentas => ({
+  ...donaDeIndicador("ritmo", tituloRitmo(periodo), null),
+  secundario: "Próximamente",
+});
 
 /** Centro: tu parte (%) "de {sucursal}"; el llenado y el color salen de `porcentaje`. */
 const donaParteSucursal = (indicador: IndicadorParteSucursal | null | undefined): DonaVentas => {
@@ -290,6 +291,20 @@ const donaContraQuien = (indicador: IndicadorContraQuien | null | undefined): Do
 };
 
 // Si el back todavía no manda un bloque, sus donas salen deshabilitadas.
+const AYUDA_DONAS: Record<string, string> = {
+  venta: "Tu venta neta del período y cómo quedás en comparación con la empresa y tu sucursal.",
+  tickets: "Cantidad de tickets que hiciste en el período.",
+  "ticket-promedio": "Tu venta dividida por tus tickets.",
+  ritmo: "Tu ritmo de venta del mes comparado con el mes anterior. Próximamente.",
+  tareas: "Tareas del checklist que ya marcaste. Próximamente.",
+  esperado: "Cuántas de las 6 referencias estás cumpliendo.",
+  "parte-sucursal": "Qué porcentaje de la venta de tu sucursal es tuyo.",
+  "tickets-por-dia": "Tus tickets diarios del período contra el promedio de la empresa.",
+  "contra-quien": "Tu venta comparada con la del que más vendió.",
+};
+
+const conAyuda = (dona: DonaVentas): DonaVentas => ({ ...dona, ayuda: AYUDA_DONAS[dona.id] });
+
 export const donasPrincipales = (
   ventas: PortalResumenColaboradorResponse,
   periodo: PeriodoVentas,
@@ -300,8 +315,8 @@ export const donasPrincipales = (
     donaConDetalle("venta", "Venta", indicadores?.venta, principal, true),
     donaConDetalle("tickets", "Tickets", indicadores?.tickets, principal),
     donaConDetalle("ticket-promedio", "Ticket promedio", indicadores?.ticketPromedio, principal, true),
-    donaRitmo(indicadores?.ritmo, periodo),
-  ];
+    donaRitmo(periodo),
+  ].map(conAyuda);
 };
 
 export const donasSecundarias = (
@@ -315,7 +330,10 @@ export const donasSecundarias = (
     donaParteSucursal(indicadores?.parteSucursal),
     donaTicketsPorDia(indicadores?.ticketsPorDia, periodo),
     donaContraQuien(indicadores?.contraQuien),
-  ];
+  ]
+    .map(conAyuda)
+    // Las de abajo que vienen apagadas todavía no existen: "Próximamente" en vez de "Sin datos".
+    .map((dona) => (dona.deshabilitada ? { ...dona, secundario: "Próximamente" } : dona));
 };
 
 export type MetaColaborador = {
@@ -379,7 +397,6 @@ export const metasDeResumen = (
   // En modo día se compara la venta de ese día; en modo mes, tu venta promedio por día.
   const ventaDelDia =
     periodo.modo === "dia" ? indicadores?.venta?.valor : indicadores?.ritmo?.ventaPorDia?.promedio;
-  const ritmo = indicadores?.ritmo?.porcentaje;
 
   return [
     metaContra(
@@ -407,17 +424,17 @@ export const metasDeResumen = (
     {
       id: "llegadas-tarde",
       texto: `Sin llegadas tarde en ${mes}`,
-      comparacion: "Sin datos todavía",
+      comparacion: "Próximamente",
       cumplida: false,
       deshabilitada: true,
     },
-    ritmo == null
-      ? null
-      : {
-          id: "ritmo",
-          texto: `Ritmo de ${mes} al 100% o más`,
-          comparacion: `${formatUnDecimal.format(ritmo)}% del ritmo de ${nombreMes(periodo.valor, -1)}`,
-          cumplida: ritmo >= 100,
-        },
+    // Ritmo apagado hasta nuevo aviso.
+    {
+      id: "ritmo",
+      texto: `Ritmo de ${mes} al 100% o más`,
+      comparacion: "Próximamente",
+      cumplida: false,
+      deshabilitada: true,
+    },
   ].filter((meta): meta is MetaColaborador => meta !== null);
 };
