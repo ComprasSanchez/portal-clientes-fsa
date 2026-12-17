@@ -14,8 +14,6 @@ import type {
 // El legajo se resuelve acá con la sesión: el navegador nunca lo elige, así
 // nadie puede pedir las ventas de otro operador.
 
-// TODO: provisorio para trabajar la vista; sacar y usar el legajo de la sesión.
-const LEGAJO_PRUEBA = "348";
 // Sucursal favorita del perfil (cod_sucursal); si no viene, esta.
 const SUCURSAL_POR_DEFECTO = "11";
 const SUCURSAL_REGEX = /^\d+$/;
@@ -85,7 +83,7 @@ export async function GET(req: NextRequest) {
     if (!colaborador.data?.es_colaborador) {
       return jsonError("not_colaborador", 403);
     }
-    const legajo = LEGAJO_PRUEBA || colaborador.data.legajo?.trim();
+    const legajo = colaborador.data.legajo?.trim();
     if (!legajo) {
       return jsonError("legajo_not_found", 404);
     }
