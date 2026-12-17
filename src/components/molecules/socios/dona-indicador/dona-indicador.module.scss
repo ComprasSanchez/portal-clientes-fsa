@@ -56,6 +56,21 @@
     border-top-color: #17343d;
     transform: translateX(-50%);
   }
+  /* En celular, a lo ancho de la tarjeta: menos renglones. */
+  @media (max-width: 639px) {
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    max-width: none;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .contenedor:hover .ayuda,
+  .contenedor:focus-visible .ayuda {
+    transform: none;
+  }
 }
 
 .dona {

@@ -330,7 +330,10 @@ export const donasSecundarias = (
     donaParteSucursal(indicadores?.parteSucursal),
     donaTicketsPorDia(indicadores?.ticketsPorDia, periodo),
     donaContraQuien(indicadores?.contraQuien),
-  ].map(conAyuda);
+  ]
+    .map(conAyuda)
+    // Las de abajo que vienen apagadas todavía no existen: "Próximamente" en vez de "Sin datos".
+    .map((dona) => (dona.deshabilitada ? { ...dona, secundario: "Próximamente" } : dona));
 };
 
 export type MetaColaborador = {
