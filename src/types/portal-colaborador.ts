@@ -4,28 +4,50 @@ export type PortalColaboradorResponse = {
   legajo?: string | null;
 };
 
-export type PortalVentasColaboradorDia = {
-  /** YYYY-MM-DD */
-  fecha: string;
-  total: number;
-  particular: number;
-  obra_social: number;
-  pami: number;
-  tickets: number;
-  ticket_promedio?: number;
+export type RankingResumen = { posicion: number; total: number };
+
+/** Dona de abajo: el número del centro y cuánto se llena. */
+export type IndicadorSecundario = {
+  /** Monto o cantidad, sin redondear. */
+  valor: number;
+  /** Cumplimiento; puede pasar de 100. */
+  porcentaje: number;
 };
 
-export type PortalVentasColaboradorResponse = {
+/** Dona de arriba: lo mismo, más rankings y variación. */
+export type IndicadorPrincipal = IndicadorSecundario & {
+  rankingEmpresa: RankingResumen | null;
+  rankingSucursal: RankingResumen | null;
+  /** %, con signo, contra el mes del día (modo día) o el mes anterior (modo mes). */
+  variacion: number | null;
+};
+
+/** Ritmo: solo porcentaje (sin valor), venta por día y variaciones de tickets. */
+export type IndicadorRitmo = {
+  /** Cumplimiento; puede pasar de 100. */
+  porcentaje: number;
+  ventaPorDia: { promedio: number; mediana: number } | null;
+  /** %, con signo. */
+  variacionTicketsPorDia: number | null;
+  /** %, con signo. */
+  variacionTicket: number | null;
+};
+
+/** Cada indicador en `null` se muestra deshabilitado. */
+export type PortalResumenColaboradorResponse = {
   desde: string;
   hasta: string;
-  resumen: {
-    total: number;
-    particular: number;
-    obra_social: number;
-    pami: number;
-    tickets: number;
-    ticket_promedio: number | null;
-    dias_con_ventas: number;
+  indicadoresPrincipales: {
+    venta: IndicadorPrincipal | null;
+    tickets: IndicadorPrincipal | null;
+    ticketPromedio: IndicadorPrincipal | null;
+    ritmo: IndicadorRitmo | null;
   };
-  dias: PortalVentasColaboradorDia[];
+  indicadoresSecundarios: {
+    tareas: IndicadorSecundario | null;
+    esperado: IndicadorSecundario | null;
+    parteSucursal: IndicadorSecundario | null;
+    ticketsPorDia: IndicadorSecundario | null;
+    contraQuien: IndicadorSecundario | null;
+  };
 };

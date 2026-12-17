@@ -434,32 +434,23 @@ export function SociosDashboardSkeleton() {
 export function ColaboradorVentasSkeleton() {
   return (
     <section className="space-y-4" aria-hidden="true">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <SkeletonCard key={index} variant="socios">
-            <div className="space-y-3">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-8 w-36" />
-              <Skeleton className="h-3.5 w-24" />
-            </div>
-          </SkeletonCard>
-        ))}
-      </div>
-
-      <SkeletonCard variant="socios">
-        <div className="space-y-4">
-          <Skeleton className="h-6 w-48" />
-          <div className="flex h-56 items-end gap-2">
-            {Array.from({ length: 14 }).map((_, index) => (
-              <Skeleton
-                key={index}
-                className="w-full rounded-b-none"
-                style={{ height: `${30 + ((index * 37) % 60)}%` }}
-              />
-            ))}
-          </div>
+      {[4, 5].map((cantidad) => (
+        <div
+          key={cantidad}
+          className={`grid gap-4 sm:grid-cols-2 ${cantidad === 4 ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}
+        >
+          {Array.from({ length: cantidad }).map((_, index) => (
+            <SkeletonCard key={index} variant="socios">
+              <div className="flex flex-col items-center gap-4">
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton
+                  className={`aspect-square w-full rounded-full ${cantidad === 4 ? "max-w-[12.5rem]" : "max-w-[10rem]"}`}
+                />
+              </div>
+            </SkeletonCard>
+          ))}
         </div>
-      </SkeletonCard>
+      ))}
     </section>
   );
 }

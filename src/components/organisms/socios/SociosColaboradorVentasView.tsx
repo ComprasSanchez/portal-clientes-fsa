@@ -1,53 +1,60 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, CircleAlert } from "lucide-react";
-import Card from "@/components/atoms/card/card";
+import { CircleAlert } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
-import EmptyState from "@/components/molecules/empty-state/empty-state";
-import { DateRangeFilter } from "@/components/molecules/socios/DateRangeFilter";
-import StatTile from "@/components/molecules/stat-tile/stat-tile";
-import { VentasDiariasChart } from "@/components/molecules/socios/VentasDiariasChart";
+import { DonaIndicador } from "@/components/molecules/socios/dona-indicador/dona-indicador";
+import { PeriodoFilter } from "@/components/molecules/socios/periodo-filter/periodo-filter";
+import SegmentedControl from "@/components/molecules/segmented-control/segmented-control";
 import { ColaboradorVentasSkeleton } from "@/components/organisms/loading/ViewSkeletons";
-import { formatPortalCurrency } from "@/lib/portal-compras";
-import { formatPortalPoints } from "@/lib/portal-puntos";
+import {
+  donasPrincipales,
+  donasSecundarias,
+  hoyCordoba,
+  ultimosMeses,
+  type DonaVentas,
+  type ModoPeriodo,
+  type PeriodoVentas,
+} from "@/lib/portal-ventas-colaborador";
+import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalVentasColaborador } from "@/lib/use-portal-ventas-colaborador";
 import styles from "./SociosColaboradorVentasView.module.scss";
 
-type Rango = { desde: string; hasta: string };
+const MODOS = [
+  { value: "dia" as const, label: "Día" },
+  { value: "mes" as const, label: "Mes" },
+];
 
-const hoyLocal = () =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Cordoba",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-
-const formatFecha = (fecha: string) => {
-  const [year, month, day] = fecha.split("-");
-  return `${day}/${month}/${year}`;
-};
-
-const porcentaje = (parte: number, total: number) =>
-  total > 0 ? `${Math.round((parte / total) * 100)}% del total` : undefined;
+const renderDona = (dona: DonaVentas, size: "md" | "lg") => (
+  <DonaIndicador
+    key={dona.id}
+    size={size}
+    titulo={dona.titulo}
+    porcentaje={dona.porcentaje}
+    principal={dona.principal}
+    secundario={dona.secundario}
+    disabled={dona.deshabilitada}
+    detalle={dona.detalle}
+  />
+);
 
 export function SociosColaboradorVentasView() {
-  // `null` = mes en curso (el rango lo define el servidor).
-  const [rango, setRango] = useState<Rango | null>(null);
-  const hoy = useMemo(() => hoyLocal(), []);
+  const hoy = useMemo(() => hoyCordoba(), []);
+  const meses = useMemo(() => ultimosMeses(hoy), [hoy]);
+  const [periodo, setPeriodo] = useState<PeriodoVentas>({
+    modo: "mes",
+    valor: hoy.slice(0, 7),
+  });
+  // Pestaña elegida; el período cambia recién al tocar "Filtrar".
+  const [modo, setModo] = useState<ModoPeriodo>("mes");
+  // El perfil ya está cargado en el contexto; se espera para no pedir dos veces.
+  const { perfil, isLoading: isPerfilLoading } = usePortalPerfilContext();
   const { ventas, isLoading, error } = usePortalVentasColaborador({
-    desde: rango?.desde,
-    hasta: rango?.hasta,
+    periodo,
+    sucursal: perfil?.sucursalFavorita ?? undefined,
+    enabled: !isPerfilLoading,
   });
 
-  const filtroDesde = ventas?.desde ?? rango?.desde ?? "";
-  const filtroHasta = ventas?.hasta ?? rango?.hasta ?? "";
-  const resumen = ventas?.resumen;
-  const promedioTicketsDia =
-    resumen && resumen.dias_con_ventas > 0
-      ? Math.round(resumen.tickets / resumen.dias_con_ventas)
-      : null;
 
   return (
     <div className={styles.view}>
@@ -58,86 +65,39 @@ export function SociosColaboradorVentasView() {
         </p>
       </header>
 
-      <DateRangeFilter
-        key={`${filtroDesde}|${filtroHasta}`}
-        desde={filtroDesde}
-        hasta={filtroHasta}
-        maxValue={hoy}
+      <PeriodoFilter
+        key={`${modo}|${periodo.modo}|${periodo.valor}`}
+        modo={modo}
+        valor={periodo.modo === modo ? periodo.valor : ""}
+        valorInicial={modo === "dia" ? hoy : meses[0].value}
+        meses={meses}
+        minDia={`${meses[meses.length - 1].value}-01`}
+        maxDia={hoy}
         disabled={isLoading}
-        onApply={setRango}
-        onReset={rango ? () => setRango(null) : undefined}
-      />
+        onApply={(valor) => setPeriodo({ modo, valor })}
+      >
+        <SegmentedControl
+          options={MODOS}
+          value={modo}
+          onChange={setModo}
+          ariaLabel="Ver ventas por"
+        />
+      </PeriodoFilter>
 
-      {isLoading && !ventas ? (
+      {(isLoading || isPerfilLoading) && !ventas ? (
         <ColaboradorVentasSkeleton />
       ) : error ? (
         <Alert icon={<CircleAlert size={18} />}>{error}</Alert>
-      ) : resumen && ventas ? (
+      ) : ventas ? (
         <div
           className={`${styles.content} ${isLoading ? styles.refreshing : ""}`}
         >
-          <section
-            className={styles.statsGrid}
-            aria-label="Resumen del período"
-          >
-            <StatTile
-              variant="highlight"
-              label="Total del período"
-              value={formatPortalCurrency(resumen.total)}
-              hint={`${formatPortalPoints(resumen.dias_con_ventas)} días con ventas`}
-            />
-            <StatTile
-              label="Ticket promedio"
-              value={
-                resumen.ticket_promedio !== null
-                  ? formatPortalCurrency(resumen.ticket_promedio)
-                  : "—"
-              }
-            />
-            <StatTile
-              label="Tickets"
-              value={formatPortalPoints(resumen.tickets)}
-              hint={
-                promedioTicketsDia !== null
-                  ? `${formatPortalPoints(promedioTicketsDia)} por día en promedio`
-                  : undefined
-              }
-            />
+          <section className={styles.donasPrincipales} aria-label="Indicadores principales">
+            {donasPrincipales(ventas, periodo).map((dona) => renderDona(dona, "lg"))}
           </section>
-
-          <section
-            className={styles.statsGrid}
-            aria-label="Ventas por tipo de atención"
-          >
-            <StatTile
-              label="Particular"
-              value={formatPortalCurrency(resumen.particular)}
-              hint={porcentaje(resumen.particular, resumen.total)}
-            />
-            <StatTile
-              label="Obra social"
-              value={formatPortalCurrency(resumen.obra_social)}
-              hint={porcentaje(resumen.obra_social, resumen.total)}
-            />
-            <StatTile
-              label="PAMI"
-              value={formatPortalCurrency(resumen.pami)}
-              hint={porcentaje(resumen.pami, resumen.total)}
-            />
+          <section className={styles.donasSecundarias} aria-label="Más indicadores">
+            {donasSecundarias(ventas).map((dona) => renderDona(dona, "md"))}
           </section>
-
-          <Card className="flex flex-col gap-4">
-            <h2 className={styles.panelTitle}>Ventas por día</h2>
-            {ventas.dias.length > 0 ? (
-              <VentasDiariasChart dias={ventas.dias} />
-            ) : (
-              <EmptyState
-                variant="plain"
-                icon={BarChart3}
-                text="Todavía no hay ventas registradas para estas fechas."
-              />
-            )}
-          </Card>
         </div>
       ) : null}
     </div>

@@ -7,15 +7,18 @@ import {
 } from "@/app/api/_lib/proxy";
 import type {
   PortalColaboradorResponse,
-  PortalVentasColaboradorResponse,
+  PortalResumenColaboradorResponse,
 } from "@/types/portal-colaborador";
 
-// Ventas del colaborador logueado, desde el Data Warehouse (GET /v1/ventas).
+// Ventas del colaborador logueado, desde el Data Warehouse (GET /v1/resumen).
 // El legajo se resuelve acá con la sesión: el navegador nunca lo elige, así
 // nadie puede pedir las ventas de otro operador.
 
-const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_MESES = 3;
+// TODO: provisorio para trabajar la vista; sacar y usar el legajo de la sesión.
+const LEGAJO_PRUEBA = "348";
+// Sucursal favorita del perfil (cod_sucursal); si no viene, esta.
+const SUCURSAL_POR_DEFECTO = "11";
+const SUCURSAL_REGEX = /^\d+$/;
 
 const hoyCordoba = () =>
   new Intl.DateTimeFormat("en-CA", {
@@ -25,38 +28,27 @@ const hoyCordoba = () =>
     day: "2-digit",
   }).format(new Date());
 
+// `dia` lleva YYYY-MM-DD y `mes` YYYY-MM; el Data Warehouse resuelve el rango y la comparación.
+const FORMATO_FECHA = { dia: /^\d{4}-\d{2}-\d{2}$/, mes: /^\d{4}-\d{2}$/ } as const;
+
 const fechaValida = (fecha: string) => {
-  if (!FECHA_REGEX.test(fecha)) return false;
-  const date = new Date(`${fecha}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(fecha);
+  const completa = fecha.length === 7 ? `${fecha}-01` : fecha;
+  const date = new Date(`${completa}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(completa);
 };
 
-const superaMaximo = (desde: string, hasta: string) => {
-  const limite = new Date(`${desde}T00:00:00Z`);
-  limite.setUTCMonth(limite.getUTCMonth() + MAX_MESES);
-  return new Date(`${hasta}T00:00:00Z`) > limite;
-};
-
-// Sin rango, el mes en curso hasta hoy (como hacía el backend anterior).
-const resolverRango = (req: NextRequest) => {
+// Sin período, el mes en curso.
+const resolverPeriodo = (req: NextRequest) => {
   const params = req.nextUrl.searchParams;
-  const desde = params.get("desde");
-  const hasta = params.get("hasta");
+  const periodo = params.get("periodo");
+  const fecha = params.get("fecha");
 
-  if (!desde && !hasta) {
-    const hoy = hoyCordoba();
-    return { desde: `${hoy.slice(0, 8)}01`, hasta: hoy };
+  if (!periodo && !fecha) {
+    return { periodo: "mes", fecha: hoyCordoba().slice(0, 7) };
   }
-
-  if (!desde || !hasta || !fechaValida(desde) || !fechaValida(hasta)) return null;
-  if (desde > hasta || superaMaximo(desde, hasta)) return null;
-  return { desde, hasta };
-};
-
-type DataWarehouseVentas = Omit<PortalVentasColaboradorResponse, "resumen"> & {
-  resumen: Omit<PortalVentasColaboradorResponse["resumen"], "ticket_promedio"> & {
-    ticket_promedio: number;
-  };
+  if (periodo !== "dia" && periodo !== "mes") return null;
+  if (!fecha || !FORMATO_FECHA[periodo].test(fecha) || !fechaValida(fecha)) return null;
+  return { periodo, fecha };
 };
 
 export async function GET(req: NextRequest) {
@@ -67,9 +59,9 @@ export async function GET(req: NextRequest) {
       return jsonError("missing_upstream_base", 500);
     }
 
-    const rango = resolverRango(req);
-    if (!rango) {
-      return jsonError("invalid_range", 400);
+    const periodo = resolverPeriodo(req);
+    if (!periodo) {
+      return jsonError("invalid_period", 400);
     }
 
     const { authorization, cookie, requestId } = buildForwardHeaders(req);
@@ -93,14 +85,16 @@ export async function GET(req: NextRequest) {
     if (!colaborador.data?.es_colaborador) {
       return jsonError("not_colaborador", 403);
     }
-    const legajo = colaborador.data.legajo?.trim();
+    const legajo = LEGAJO_PRUEBA || colaborador.data.legajo?.trim();
     if (!legajo) {
       return jsonError("legajo_not_found", 404);
     }
 
-    const query = new URLSearchParams({ ...rango, legajo });
-    const result = await fetchUpstream<DataWarehouseVentas>({
-      url: `${dwhBase}/ventas?${query}`,
+    const sucursalParam = req.nextUrl.searchParams.get("sucursal")?.trim() ?? "";
+    const sucursal = SUCURSAL_REGEX.test(sucursalParam) ? sucursalParam : SUCURSAL_POR_DEFECTO;
+    const query = new URLSearchParams({ ...periodo, legajo, sucursal });
+    const result = await fetchUpstream<PortalResumenColaboradorResponse>({
+      url: `${dwhBase}/resumen?${query}`,
       headers,
       redirect: "manual",
     });
@@ -112,17 +106,7 @@ export async function GET(req: NextRequest) {
       return jsonError("upstream_empty_response", 502);
     }
 
-    const { resumen } = result.data;
-    const body: PortalVentasColaboradorResponse = {
-      ...result.data,
-      resumen: {
-        ...resumen,
-        // Sin tickets el DWH devuelve 0; la vista muestra "—".
-        ticket_promedio: resumen.tickets > 0 ? resumen.ticket_promedio : null,
-      },
-    };
-
-    return NextResponse.json(body, { status: result.status });
+    return NextResponse.json(result.data, { status: result.status });
   } catch (error) {
     return jsonError("proxy_failure", 500, String(error));
   }

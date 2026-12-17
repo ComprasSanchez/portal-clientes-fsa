@@ -1,17 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { PortalVentasColaboradorResponse } from "@/types/portal-colaborador";
+import type { PeriodoVentas } from "@/lib/portal-ventas-colaborador";
+import type { PortalResumenColaboradorResponse } from "@/types/portal-colaborador";
 
 type UsePortalVentasColaboradorOptions = {
   enabled?: boolean;
-  /** YYYY-MM-DD. Sin rango, el servidor devuelve el mes en curso. */
-  desde?: string;
-  hasta?: string;
+  /** Día (YYYY-MM-DD) o mes (YYYY-MM). Sin período, el servidor devuelve el mes en curso. */
+  periodo?: PeriodoVentas;
+  /** cod_sucursal de la sucursal favorita del perfil. */
+  sucursal?: string;
 };
 
 export type UsePortalVentasColaboradorResult = {
-  ventas: PortalVentasColaboradorResponse | null;
+  ventas: PortalResumenColaboradorResponse | null;
   isLoading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
@@ -20,17 +22,20 @@ export type UsePortalVentasColaboradorResult = {
 const GENERIC_ERROR =
   "No pudimos cargar tus ventas ahora mismo. Intentá nuevamente en unos minutos.";
 const RANGE_ERROR =
-  "Revisá las fechas: el rango puede ser de hasta 3 meses y \"desde\" no puede ser posterior a \"hasta\".";
+  "Revisá la fecha elegida e intentá nuevamente.";
 const FORBIDDEN_ERROR = "Esta sección está disponible solo para colaboradores.";
 const OPERADOR_ERROR =
   "No encontramos ventas asociadas a tu legajo. Si creés que es un error, consultá con RRHH.";
 
 export const usePortalVentasColaborador = ({
   enabled = true,
-  desde,
-  hasta,
+  periodo,
+  sucursal,
 }: UsePortalVentasColaboradorOptions = {}): UsePortalVentasColaboradorResult => {
-  const [ventas, setVentas] = useState<PortalVentasColaboradorResponse | null>(null);
+  // Primitivos para que un objeto nuevo con el mismo período no vuelva a pedir.
+  const modo = periodo?.modo;
+  const fecha = periodo?.valor;
+  const [ventas, setVentas] = useState<PortalResumenColaboradorResponse | null>(null);
   const [isLoading, setIsLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,8 +53,11 @@ export const usePortalVentasColaborador = ({
         setError(null);
 
         const params = new URLSearchParams();
-        if (desde) params.set("desde", desde);
-        if (hasta) params.set("hasta", hasta);
+        if (modo && fecha) {
+          params.set("periodo", modo);
+          params.set("fecha", fecha);
+        }
+        if (sucursal) params.set("sucursal", sucursal);
         const query = params.toString();
 
         const response = await fetch(
@@ -85,7 +93,7 @@ export const usePortalVentasColaborador = ({
           throw new Error(GENERIC_ERROR);
         }
 
-        setVentas((await response.json()) as PortalVentasColaboradorResponse);
+        setVentas((await response.json()) as PortalResumenColaboradorResponse);
       } catch {
         if (signal?.aborted) return;
         setError(GENERIC_ERROR);
@@ -95,7 +103,7 @@ export const usePortalVentasColaborador = ({
         }
       }
     },
-    [enabled, desde, hasta],
+    [enabled, modo, fecha, sucursal],
   );
 
   useEffect(() => {
