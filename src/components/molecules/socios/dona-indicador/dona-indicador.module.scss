@@ -1,3 +1,63 @@
+/* Envuelve la tarjeta para que el globo no herede el gris de las apagadas. */
+.contenedor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.1rem;
+  outline: none;
+
+  > .dona {
+    flex: 1;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0, 124, 152, 0.35);
+  }
+
+  &:hover .ayuda,
+  &:focus-visible .ayuda {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Globo arriba de la tarjeta: no tapa la dona. */
+.ayuda {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: min(16rem, 90vw);
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: var(--fs-badge, 0.75rem);
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  background: #17343d;
+  box-shadow: 0 8px 20px rgba(0, 68, 84, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 0.25rem);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border: 6px solid transparent;
+    border-top-color: #17343d;
+    transform: translateX(-50%);
+  }
+}
+
 .dona {
   display: flex;
   flex-direction: column;

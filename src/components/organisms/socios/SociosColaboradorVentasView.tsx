@@ -27,6 +27,7 @@ const renderDona = (dona: DonaVentas, size: "md" | "lg") => (
     principal={dona.principal}
     secundario={dona.secundario}
     disabled={dona.deshabilitada}
+    ayuda={dona.ayuda}
     detalle={dona.detalle}
   />
 );
