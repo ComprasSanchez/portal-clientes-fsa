@@ -437,12 +437,12 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] (En la app, 10/12: hecha en "Sorteo actual"; la app no tiene tarjeta de sorteo del CRM en Inicio, solo la de Breve en octubre.) Imagen "$10 millones" (`src/assets/sociosa-img/seccion-sorteo-banner.jpeg`, 16:10, alt "Sorteamos $10 millones: 10 ganadores, $1.000.000 para cada uno") del 1/12/2026 al 24/1/2027 inclusive, hora de Córdoba: en "Sorteo actual" de Sorteos (en lugar de nombre y fechas del sorteo) y en la tarjeta del sorteo del Inicio (en lugar de la imagen de la bici; el título y "Participar" siguen saliendo del CRM). Portal: campaña `GRAN_SORTEO_10M` en `src/lib/sorteo-campaign.ts`.
 - La variable de prueba del portal (`NEXT_PUBLIC_PROBAR_FESTEJO`) no va en la app.
 
-**Mis fotos con Papá Noel (11/12/2026, sección 17)**
-- [ ] Sumar en Fin de año la pantalla "Mis fotos": `GET /portal/me/fotos` → `{ fotos: [{ id, url, urlDescarga, tomadaAt }] }`, la más nueva primero. Título "Mis fotos", bajada "Tus fotos con Papá Noel, para ver y descargar cuando quieras."
-- [ ] Grilla de fotos (proporción 3:4, recortadas) con la fecha abajo ("16 de diciembre, 19:42", hora de Córdoba). Al tocar una: hoja "Tu foto con Papá Noel" con la foto entera, la fecha y el botón "Descargar" (guardar en la galería del teléfono desde `urlDescarga` o `url`).
-- [ ] Sin fotos: "Todavía no tenés fotos" + "Sacate una foto con Papá Noel en el tour por nuestras sucursales y aparece acá." + botón "Ver el tour de Papá Noel" (lleva al tour). Si falla: mensaje + "Probar de nuevo".
-- [ ] Los links vencen a las 12 h: no guardarlos; pedir la lista cada vez que se abre la pantalla.
-- [ ] El aviso "📸 ¡Ya está tu foto con Papá Noel!" (campanita y push, uno por día) trae `actionUrl: "/socios?view=fin-de-anio-fotos"`: al tocarlo, abrir "Mis fotos".
+**Mis fotos con Papá Noel (11/12/2026, sección 17)** (hecho y publicado en la app el 17/12, en 1.4.1 y 1.4.0; "Descargar" abre `urlDescarga` en el navegador del teléfono: guardar directo en la galería necesita versión nueva en las tiendas)
+- [x] Sumar en Fin de año la pantalla "Mis fotos": `GET /portal/me/fotos` → `{ fotos: [{ id, url, urlDescarga, tomadaAt }] }`, la más nueva primero. Título "Mis fotos", bajada "Tus fotos con Papá Noel, para ver y descargar cuando quieras."
+- [x] Grilla de fotos (proporción 3:4, recortadas) con la fecha abajo ("16 de diciembre, 19:42", hora de Córdoba). Al tocar una: hoja "Tu foto con Papá Noel" con la foto entera, la fecha y el botón "Descargar" (guardar en la galería del teléfono desde `urlDescarga` o `url`).
+- [x] Sin fotos: "Todavía no tenés fotos" + "Sacate una foto con Papá Noel en el tour por nuestras sucursales y aparece acá." + botón "Ver el tour de Papá Noel" (lleva al tour). Si falla: mensaje + "Probar de nuevo".
+- [x] Los links vencen a las 12 h: no guardarlos; pedir la lista cada vez que se abre la pantalla.
+- [x] El aviso "📸 ¡Ya está tu foto con Papá Noel!" (campanita y push, uno por día) trae `actionUrl: "/socios?view=fin-de-anio-fotos"`: al tocarlo, abrir "Mis fotos".
 - Errores: `CALENDARIO_SIN_ACCESO` (igual que el calendario).
 
 **Mi perfil: cambiar email (11/12/2026)** (no es de Fin de año, pero lo ve el socio)
@@ -463,7 +463,15 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 **Olvidé mi contraseña: límite de códigos (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
 - [ ] `POST /api/v2/mobile/auth/password/forgot` ahora puede responder 429 `AUTH_PASSWORD_RECOVERY_LIMIT` (más de 5 códigos por hora para el mismo email). Texto: "Ya pediste varios códigos. Esperá una hora y probá de nuevo."
 
-**No va en la app:** elegir ganadores, subir la foto del premio ni subir las fotos con Papá Noel (lo hace el personal desde el portal).
+**Fotos con Papá Noel para el personal (17/12/2026)** (hecho en la app en `dev`, sin publicar)
+- [x] Más → Colaboradores → "Fotos con Papá Noel", solo si `GET .../colaborador/calendario/permiso` da `habilitado`. DNI → nombre → sacar la foto o elegir varias de la galería → subir; ve las del socio y puede borrar.
+- [x] Con la cámara sale en JPG: la app baja la calidad hasta que la foto en base64 entre en 1,9 millones de caracteres, porque bff-gateway acepta pedidos de hasta 2 MB.
+- [x] Galería: el selector es una página web mínima dentro de la app (sin versión nueva en las tiendas). Achica como el portal (2400 px, WebP o JPG) y, si no entra en el tope, baja el tamaño y no la calidad. Falta probarla en iPhone.
+
+**CORA: sin chat flotante (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
+- [ ] En el portal, la burbuja del chat de atención ya no aparece en CORA (queda solo en el Inicio de Socios). En la app: no mostrar la burbuja (`ChatFab`, prop `showChat` de `AppScreen`) en las pantallas de CORA.
+
+**No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 
 ## 17. Mis fotos con Papá Noel (11/12/2026)
 
