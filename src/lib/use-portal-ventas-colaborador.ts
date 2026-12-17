@@ -61,7 +61,7 @@ export const usePortalVentasColaborador = ({
         const query = params.toString();
 
         const response = await fetch(
-          `/api/portal/me/colaborador/ventas${query ? `?${query}` : ""}`,
+          `/api/portal/me/colaborador/resumen${query ? `?${query}` : ""}`,
           { cache: "no-store", signal },
         );
 

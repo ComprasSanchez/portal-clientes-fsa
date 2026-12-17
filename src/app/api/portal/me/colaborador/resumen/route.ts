@@ -10,7 +10,7 @@ import type {
   PortalResumenColaboradorResponse,
 } from "@/types/portal-colaborador";
 
-// Ventas del colaborador logueado, desde el Data Warehouse (GET /v1/resumen).
+// Resumen del colaborador logueado, desde el Data Warehouse (GET /v1/resumen).
 // El legajo se resuelve acá con la sesión: el navegador nunca lo elige, así
 // nadie puede pedir las ventas de otro operador.
 
