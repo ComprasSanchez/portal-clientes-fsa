@@ -24,6 +24,7 @@ import {
   FIN_DE_ANIO_VIEWS,
   isColaboradoresView,
   isFinDeAnioView,
+  isVentasView,
   type SociosView,
 } from "@/types/socios";
 
@@ -198,7 +199,13 @@ export function SociosPageClient() {
   const handleNavigate = (view: SociosView) => {
     if (convenioLocked) return;
     setCurrentView(view);
-    const url = view === DEFAULT_VIEW ? "/socios" : `/socios?view=${view}`;
+    let url = view === DEFAULT_VIEW ? "/socios" : `/socios?view=${view}`;
+    // Entre sub-secciones de Ventas se conserva el período elegido.
+    const periodo = searchParams.get("periodo");
+    const fecha = searchParams.get("fecha");
+    if (isVentasView(currentView) && isVentasView(view) && periodo && fecha) {
+      url += `&${new URLSearchParams({ periodo, fecha })}`;
+    }
     router.push(url, { scroll: false });
     window.scrollTo(0, 0);
   };

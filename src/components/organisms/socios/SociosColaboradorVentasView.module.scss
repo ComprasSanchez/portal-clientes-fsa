@@ -5,18 +5,6 @@
   font-family: var(--font-socios, "Poppins", "BD Supper", Arial, Helvetica, sans-serif);
 }
 
-.pageHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.pageTitle {
-  font-size: var(--fs-socios-title-page, var(--fs-page-title));
-  font-weight: var(--fw-socios-title-page, 700);
-  color: #17343d;
-}
-
 .content {
   display: flex;
   flex-direction: column;

@@ -46,6 +46,7 @@ import { SociosSorteosView } from "./SociosSorteosView";
 import { SociosSucursalesView } from "./SociosSucursalesView";
 import { SociosPedidosView } from "./SociosPedidosView";
 import { NotificacionesView } from "@/components/organisms/notificaciones/NotificacionesView";
+import { SociosColaboradorComoTeFueView } from "./SociosColaboradorComoTeFueView";
 import { SociosColaboradorVentasView } from "./SociosColaboradorVentasView";
 import { SociosColaboradorAplicacionesView } from "./SociosColaboradorAplicacionesView";
 import { SociosColaboradorFiestaView } from "./SociosColaboradorFiestaView";
@@ -141,8 +142,12 @@ const viewContent: Record<
     description: "Escaneá los stands del evento y retirá tu premio.",
   },
   "colaboradores-ventas": {
-    title: "Mis ventas",
-    description: "Tu desempeño en el mostrador, día a día.",
+    title: "Resumen",
+    description: "Tus indicadores de venta del período elegido.",
+  },
+  "colaboradores-ventas-como-te-fue": {
+    title: "Cómo te fue",
+    description: "Cómo te fue en el período elegido.",
   },
   "colaboradores-aplicaciones": {
     title: "Aplicaciones FSA",
@@ -495,6 +500,14 @@ export function SociosViews({
     return (
       <main className={styles.container}>
         <SociosColaboradorVentasView />
+      </main>
+    );
+  }
+
+  if (currentView === "colaboradores-ventas-como-te-fue") {
+    return (
+      <main className={styles.container}>
+        <SociosColaboradorComoTeFueView />
       </main>
     );
   }

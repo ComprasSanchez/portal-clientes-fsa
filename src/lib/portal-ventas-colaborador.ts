@@ -8,6 +8,7 @@ import type {
   PortalResumenColaboradorResponse,
   RankingResumen,
 } from "@/types/portal-colaborador";
+import type { SociosView } from "@/types/socios";
 
 export type ModoPeriodo = "dia" | "mes";
 
@@ -47,6 +48,38 @@ export const ultimosMeses = (hoy: string): OpcionMes[] => {
     };
   });
 };
+
+const esFechaReal = (fecha: string) => {
+  const date = new Date(`${fecha}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(fecha);
+};
+
+/** Período de `?periodo=&fecha=`; si falta, es inválido o queda fuera de los últimos 12 meses, el mes en curso. */
+export const periodoDeParams = (
+  params: { get: (name: string) => string | null },
+  hoy: string,
+): PeriodoVentas => {
+  const modo = params.get("periodo");
+  const fecha = params.get("fecha") ?? "";
+  const mesMinimo = ultimosMeses(hoy)[MESES_ELEGIBLES - 1].value;
+  if (modo === "mes" && /^\d{4}-\d{2}$/.test(fecha) && fecha >= mesMinimo && fecha <= hoy.slice(0, 7)) {
+    return { modo, valor: fecha };
+  }
+  if (
+    modo === "dia" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(fecha) &&
+    esFechaReal(fecha) &&
+    fecha >= `${mesMinimo}-01` &&
+    fecha <= hoy
+  ) {
+    return { modo, valor: fecha };
+  }
+  return { modo: "mes", valor: hoy.slice(0, 7) };
+};
+
+/** Link a una sub-sección de Ventas con el período elegido. */
+export const hrefVentas = (view: SociosView, periodo: PeriodoVentas) =>
+  `/socios?${new URLSearchParams({ view, periodo: periodo.modo, fecha: periodo.valor })}`;
 
 const formatUnDecimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
 
