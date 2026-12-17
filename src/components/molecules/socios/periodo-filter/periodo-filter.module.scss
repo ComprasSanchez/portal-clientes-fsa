@@ -1,0 +1,67 @@
+.filter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #d5e4e8;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0, 68, 84, 0.06);
+
+  @media (max-width: 639px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.modo {
+  display: flex;
+  align-items: center;
+  width: 12rem;
+  min-height: 2.9rem;
+
+  @media (max-width: 639px) {
+    width: 100%;
+  }
+}
+
+.field {
+  min-width: 0;
+}
+
+.select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0 1rem;
+  border: 1px solid #d5e4e8;
+  border-radius: 1rem;
+  font-size: var(--fs-sm, 0.875rem);
+  color: #17343d;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    border-color: #007c98;
+  }
+}
+
+.applyButton {
+  min-height: 2.9rem;
+  padding: 0 1.1rem;
+  border: none;
+  border-radius: 0.9rem;
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(135deg, #007c98 0%, #0e6277 100%);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}

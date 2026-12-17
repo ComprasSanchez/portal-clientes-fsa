@@ -17,12 +17,6 @@
   color: #17343d;
 }
 
-.pageSubtitle {
-  font-size: var(--fs-socios-read, var(--fs-description));
-  font-weight: var(--fw-socios-read, 400);
-  color: #5f7c85;
-}
-
 .content {
   display: flex;
   flex-direction: column;
@@ -35,22 +29,28 @@
   pointer-events: none;
 }
 
-.statsGrid {
+.donasPrincipales,
+.donasSecundarias {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
-
-  @media (max-width: 960px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   @media (max-width: 639px) {
     grid-template-columns: 1fr;
   }
 }
 
-.panelTitle {
-  font-size: var(--fs-socios-card-subtitle, var(--fs-panel-title));
-  font-weight: var(--fw-socios-card-subtitle, 600);
-  color: #17343d;
+.donasPrincipales {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.donasSecundarias {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
