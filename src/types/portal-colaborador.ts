@@ -55,6 +55,16 @@ export type IndicadorTicketsPorDia = {
   ticketPromedioDiaEmpresa: number | null;
 };
 
+/** Contra quién más facturo: la persona (y su sucursal) con más peso en tu venta. */
+export type IndicadorContraQuien = {
+  /** En %, "de su venta"; va en el centro y pinta la dona. */
+  porcentaje: number;
+  nombreOperador: string;
+  nombreSucursal: string;
+  /** Monto facturado con esa persona. */
+  venta: number;
+};
+
 /** Cada indicador en `null` se muestra deshabilitado. */
 export type PortalResumenColaboradorResponse = {
   desde: string;
@@ -70,6 +80,6 @@ export type PortalResumenColaboradorResponse = {
     esperado: IndicadorSecundario | null;
     parteSucursal: IndicadorParteSucursal | null;
     ticketsPorDia: IndicadorTicketsPorDia | null;
-    contraQuien: IndicadorSecundario | null;
+    contraQuien: IndicadorContraQuien | null;
   };
 };

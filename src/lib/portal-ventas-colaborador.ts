@@ -1,5 +1,6 @@
 import { formatPortalPoints } from "@/lib/portal-puntos";
 import type {
+  IndicadorContraQuien,
   IndicadorParteSucursal,
   IndicadorPrincipal,
   IndicadorRitmo,
@@ -269,6 +270,25 @@ const donaTicketsPorDia = (
     ]),
   );
 
+/** Contra quién más facturo: % "de su venta" en el centro; abajo, la persona y el monto. */
+const donaContraQuien = (indicador: IndicadorContraQuien | null | undefined): DonaVentas => {
+  const titulo = "Contra quién más facturo";
+  if (!indicador) return donaDeIndicador("contra-quien", titulo, null);
+  return {
+    id: "contra-quien",
+    titulo,
+    porcentaje: indicador.porcentaje,
+    principal: `${formatUnDecimal.format(indicador.porcentaje)}%`,
+    secundario: "de su venta",
+    detalle: {
+      lineas: [
+        [{ texto: `${indicador.nombreOperador} - ${indicador.nombreSucursal}` }],
+        [{ texto: formatNumeroAbreviado(indicador.venta, { moneda: true }) }],
+      ],
+    },
+  };
+};
+
 // Si el back todavía no manda un bloque, sus donas salen deshabilitadas.
 export const donasPrincipales = (
   ventas: PortalResumenColaboradorResponse,
@@ -294,6 +314,6 @@ export const donasSecundarias = (
     donaDeIndicador("esperado", "Lo esperado de vos", indicadores?.esperado),
     donaParteSucursal(indicadores?.parteSucursal),
     donaTicketsPorDia(indicadores?.ticketsPorDia, periodo),
-    donaDeIndicador("contra-quien", "Contra quién más facturo", indicadores?.contraQuien),
+    donaContraQuien(indicadores?.contraQuien),
   ];
 };
