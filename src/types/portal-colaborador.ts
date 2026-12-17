@@ -33,6 +33,19 @@ export type IndicadorRitmo = {
   variacionTicket: number | null;
 };
 
+/** Tu parte de la sucursal. */
+export type IndicadorParteSucursal = {
+  /** Tu participación en la venta de la sucursal, en %; va en el centro. */
+  valor: number;
+  /** Cuánto se llena la dona y su color (lo calcula el back). */
+  porcentaje: number;
+  /** Lo que le tocaría a cada operador si fuera parejo, en %. */
+  partePareja: number;
+  /** Cantidad de operadores de la sucursal. */
+  operadores: number;
+  nombreSucursal: string;
+};
+
 /** Cada indicador en `null` se muestra deshabilitado. */
 export type PortalResumenColaboradorResponse = {
   desde: string;
@@ -46,7 +59,7 @@ export type PortalResumenColaboradorResponse = {
   indicadoresSecundarios: {
     tareas: IndicadorSecundario | null;
     esperado: IndicadorSecundario | null;
-    parteSucursal: IndicadorSecundario | null;
+    parteSucursal: IndicadorParteSucursal | null;
     ticketsPorDia: IndicadorSecundario | null;
     contraQuien: IndicadorSecundario | null;
   };

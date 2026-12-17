@@ -15,10 +15,10 @@ interface DonaIndicadorProps {
   size?: "md" | "lg";
   /** Visible pero apagada (ej. indicador que todavía no tiene datos). */
   disabled?: boolean;
-  /** Líneas debajo de la dona (solo los indicadores principales). */
+  /** Líneas debajo de la dona. */
   detalle?: {
     /** Primera línea, en negrita y con el color de la dona. */
-    calificacion: string;
+    calificacion?: string;
     /** Cada tramo con `variacion` lleva flecha: positiva sube, negativa baja. */
     lineas: LineaDetalle[];
   };
@@ -71,9 +71,11 @@ export function DonaIndicador({
 
       {detalle ? (
         <ul className={styles.detalle}>
-          <li className={styles.calificacion} style={{ color }}>
-            {detalle.calificacion}
-          </li>
+          {detalle.calificacion ? (
+            <li className={styles.calificacion} style={{ color }}>
+              {detalle.calificacion}
+            </li>
+          ) : null}
           {detalle.lineas.map((linea, index) => (
             <li key={index} className={styles.linea}>
               {linea.map((tramo, tramoIndex) => (

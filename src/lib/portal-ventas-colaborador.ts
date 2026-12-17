@@ -1,5 +1,6 @@
 import { formatPortalPoints } from "@/lib/portal-puntos";
 import type {
+  IndicadorParteSucursal,
   IndicadorPrincipal,
   IndicadorRitmo,
   PortalResumenColaboradorResponse,
@@ -112,8 +113,8 @@ export type DonaVentas = {
   secundario: string;
   /** Se muestra pero apagada: el indicador vino en `null`. */
   deshabilitada?: boolean;
-  /** Solo las principales con datos: calificación y líneas de abajo. */
-  detalle?: { calificacion: string; lineas: LineaDetalle[] };
+  /** Líneas de abajo; la calificación solo en las principales. */
+  detalle?: { calificacion?: string; lineas: LineaDetalle[] };
 };
 
 const formatVariacion = (variacion: number) => `${formatUnDecimal.format(Math.abs(variacion))}%`;
@@ -224,6 +225,29 @@ const donaRitmo = (indicador: IndicadorRitmo | null | undefined, periodo: Period
   return indicador ? { ...dona, secundario: titulo } : dona;
 };
 
+/** Centro: tu parte (%) "de {sucursal}"; el llenado y el color salen de `porcentaje`. */
+const donaParteSucursal = (indicador: IndicadorParteSucursal | null | undefined): DonaVentas => {
+  const titulo = "Tu parte de la sucursal";
+  if (!indicador) return donaDeIndicador("parte-sucursal", titulo, null);
+  return {
+    id: "parte-sucursal",
+    titulo,
+    porcentaje: indicador.porcentaje,
+    principal: `${formatUnDecimal.format(indicador.valor)}%`,
+    secundario: `de ${indicador.nombreSucursal}`,
+    detalle: {
+      lineas: [
+        [{ texto: `Parte pareja: ${formatUnDecimal.format(indicador.partePareja)}%` }],
+        [
+          {
+            texto: `${formatPortalPoints(indicador.operadores)} ${indicador.operadores === 1 ? "operador" : "operadores"}`,
+          },
+        ],
+      ],
+    },
+  };
+};
+
 // Si el back todavía no manda un bloque, sus donas salen deshabilitadas.
 export const donasPrincipales = (
   ventas: PortalResumenColaboradorResponse,
@@ -244,7 +268,7 @@ export const donasSecundarias = (ventas: PortalResumenColaboradorResponse): Dona
   return [
     donaDeIndicador("tareas", "Tus tareas", indicadores?.tareas),
     donaDeIndicador("esperado", "Lo esperado de vos", indicadores?.esperado),
-    donaDeIndicador("parte-sucursal", "Tu parte de la sucursal", indicadores?.parteSucursal),
+    donaParteSucursal(indicadores?.parteSucursal),
     donaDeIndicador("tickets-por-dia", "Tickets por día", indicadores?.ticketsPorDia),
     donaDeIndicador("contra-quien", "Contra quién más facturo", indicadores?.contraQuien),
   ];
