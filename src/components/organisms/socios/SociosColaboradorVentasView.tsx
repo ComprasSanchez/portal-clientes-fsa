@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
 import { DonaIndicador } from "@/components/molecules/socios/dona-indicador/dona-indicador";
+import { MetasColaborador } from "@/components/molecules/socios/metas-colaborador/metas-colaborador";
 import { PeriodoFilter } from "@/components/molecules/socios/periodo-filter/periodo-filter";
 import SegmentedControl from "@/components/molecules/segmented-control/segmented-control";
 import { ColaboradorVentasSkeleton } from "@/components/organisms/loading/ViewSkeletons";
@@ -11,6 +12,8 @@ import {
   donasPrincipales,
   donasSecundarias,
   hoyCordoba,
+  metasDeResumen,
+  tituloMetas,
   ultimosMeses,
   type DonaVentas,
   type ModoPeriodo,
@@ -56,13 +59,12 @@ export function SociosColaboradorVentasView() {
   });
 
 
+  const metas = ventas ? metasDeResumen(ventas, periodo) : [];
+
   return (
     <div className={styles.view}>
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Mis ventas</h1>
-        <p className={styles.pageSubtitle}>
-          Tu desempeño en el mostrador, día a día
-        </p>
       </header>
 
       <PeriodoFilter
@@ -98,6 +100,7 @@ export function SociosColaboradorVentasView() {
           <section className={styles.donasSecundarias} aria-label="Más indicadores">
             {donasSecundarias(ventas, periodo).map((dona) => renderDona(dona, "md"))}
           </section>
+          {metas.length > 0 ? <MetasColaborador titulo={tituloMetas(periodo)} metas={metas} /> : null}
         </div>
       ) : null}
     </div>

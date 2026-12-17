@@ -317,3 +317,107 @@ export const donasSecundarias = (
     donaContraQuien(indicadores?.contraQuien),
   ];
 };
+
+export type MetaColaborador = {
+  id: string;
+  texto: string;
+  comparacion: string;
+  cumplida: boolean;
+  /** Se muestra pero apagada: todavía no hay datos. */
+  deshabilitada?: boolean;
+};
+
+const formatDiaMetas = new Intl.DateTimeFormat("es-AR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+const formatMesMetas = new Intl.DateTimeFormat("es-AR", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "Lo esperado de vos · diciembre 2026" o, en modo día, "· lunes 7 de diciembre". */
+export const tituloMetas = (periodo: PeriodoVentas) => {
+  const [year, month, day = 1] = periodo.valor.split("-").map(Number);
+  const fecha = new Date(Date.UTC(year, month - 1, day));
+  const texto =
+    periodo.modo === "dia"
+      ? formatDiaMetas.format(fecha).replace(",", "")
+      : formatMesMetas.format(fecha).replace(" de ", " ");
+  return `Lo esperado de vos · ${texto}`;
+};
+
+/** Meta "lo tuyo ≥ la referencia"; sin alguno de los dos datos, no se muestra. */
+const metaContra = (
+  id: string,
+  texto: string,
+  tuyo: number | null | undefined,
+  referencia: number | null | undefined,
+  moneda = false,
+): MetaColaborador | null =>
+  tuyo == null || referencia == null
+    ? null
+    : {
+        id,
+        texto,
+        comparacion: `${formatNumeroAbreviado(tuyo, { moneda })} contra ${formatNumeroAbreviado(referencia, { moneda })}`,
+        cumplida: tuyo >= referencia,
+      };
+
+/** Metas del período; las que no tienen datos quedan afuera, salvo las que todavía no existen. */
+export const metasDeResumen = (
+  ventas: PortalResumenColaboradorResponse,
+  periodo: PeriodoVentas,
+): MetaColaborador[] => {
+  const { metas, indicadoresPrincipales: indicadores } = ventas;
+  if (!metas) return [];
+  const mes = nombreMes(periodo.valor);
+  // En modo día se compara la venta de ese día; en modo mes, tu venta promedio por día.
+  const ventaDelDia =
+    periodo.modo === "dia" ? indicadores?.venta?.valor : indicadores?.ritmo?.ventaPorDia?.promedio;
+  const ritmo = indicadores?.ritmo?.porcentaje;
+
+  return [
+    metaContra(
+      "venta-sucursal",
+      "Venta igual o mayor al promedio de tu sucursal",
+      indicadores?.venta?.valor,
+      metas.ventaPromedioSucursal,
+      true,
+    ),
+    metaContra(
+      "tickets-empresa",
+      "Tickets igual o más que el promedio de la empresa",
+      indicadores?.tickets?.valor,
+      metas.cantidadTicketsPromedioEmpresa,
+    ),
+    metaContra(
+      "ticket-promedio-empresa",
+      "Ticket promedio igual o mayor al de la empresa",
+      indicadores?.ticketPromedio?.valor,
+      metas.ticketPromedioEmpresa,
+      true,
+    ),
+    metaContra("dia-promedio", "Venta igual o mayor a tu día promedio", ventaDelDia, metas.diaPromedio, true),
+    // TODO: todavía no hay datos de llegadas tarde; se muestra apagada.
+    {
+      id: "llegadas-tarde",
+      texto: `Sin llegadas tarde en ${mes}`,
+      comparacion: "Sin datos todavía",
+      cumplida: false,
+      deshabilitada: true,
+    },
+    ritmo == null
+      ? null
+      : {
+          id: "ritmo",
+          texto: `Ritmo de ${mes} al 100% o más`,
+          comparacion: `${formatUnDecimal.format(ritmo)}% del ritmo de ${nombreMes(periodo.valor, -1)}`,
+          cumplida: ritmo >= 100,
+        },
+  ].filter((meta): meta is MetaColaborador => meta !== null);
+};

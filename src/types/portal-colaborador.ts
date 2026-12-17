@@ -65,6 +65,18 @@ export type IndicadorContraQuien = {
   venta: number;
 };
 
+/** Valores de referencia para "Lo esperado de vos" (cuentan a todos los operadores). */
+export type MetasResumen = {
+  /** Venta de la sucursal en el período / operadores que vendieron. */
+  ventaPromedioSucursal: number | null;
+  /** Tickets de las sucursales en el período / sus operadores. */
+  cantidadTicketsPromedioEmpresa: number | null;
+  /** Venta / tickets de las sucursales en el período. */
+  ticketPromedioEmpresa: number | null;
+  /** Tu venta por día con ventas, en todo el mes anterior. */
+  diaPromedio: number | null;
+};
+
 /** Cada indicador en `null` se muestra deshabilitado. */
 export type PortalResumenColaboradorResponse = {
   desde: string;
@@ -82,4 +94,5 @@ export type PortalResumenColaboradorResponse = {
     ticketsPorDia: IndicadorTicketsPorDia | null;
     contraQuien: IndicadorContraQuien | null;
   };
+  metas: MetasResumen | null;
 };
