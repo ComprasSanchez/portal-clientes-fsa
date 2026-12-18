@@ -1,0 +1,14 @@
+.lista {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.etiqueta {
+  font-weight: 500;
+}
+
+.valor {
+  font-weight: 700;
+}

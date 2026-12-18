@@ -431,20 +431,42 @@ export function SociosDashboardSkeleton() {
   );
 }
 
+export function ColaboradorComoTeFueSkeleton() {
+  return (
+    <section className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <SkeletonCard key={index} variant="socios">
+          <div className="space-y-5">
+            <Skeleton className="h-3.5 w-28" />
+            <div className="flex items-center gap-4">
+              <div className="flex-1 space-y-2">
+                <Skeleton className="mx-auto h-8 w-28" />
+                <Skeleton className="mx-auto h-3.5 w-32" />
+              </div>
+              <Skeleton className="aspect-square w-28 rounded-full" />
+            </div>
+            <Skeleton className="h-36 w-full" />
+          </div>
+        </SkeletonCard>
+      ))}
+    </section>
+  );
+}
+
 export function ColaboradorVentasSkeleton() {
   return (
     <section className="space-y-4" aria-hidden="true">
-      {[4, 5].map((cantidad) => (
+      {[3, 5].map((cantidad) => (
         <div
           key={cantidad}
-          className={`grid gap-4 sm:grid-cols-2 ${cantidad === 4 ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}
+          className={`grid gap-4 ${cantidad === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-5"}`}
         >
           {Array.from({ length: cantidad }).map((_, index) => (
             <SkeletonCard key={index} variant="socios">
               <div className="flex flex-col items-center gap-4">
                 <Skeleton className="h-3.5 w-28" />
                 <Skeleton
-                  className={`aspect-square w-full rounded-full ${cantidad === 4 ? "max-w-[12.5rem]" : "max-w-[10rem]"}`}
+                  className={`aspect-square w-full rounded-full ${cantidad === 3 ? "max-w-[12.5rem]" : "max-w-[10rem]"}`}
                 />
               </div>
             </SkeletonCard>
@@ -454,7 +476,7 @@ export function ColaboradorVentasSkeleton() {
       <SkeletonCard variant="socios">
         <div className="space-y-4">
           <Skeleton className="h-5 w-64" />
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex items-center gap-3">
               <Skeleton className="h-6 w-6 rounded-full" />
               <div className="flex-1 space-y-2">

@@ -1,6 +1,7 @@
 import { useId } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import Anillo from "@/components/atoms/anillo/anillo";
 import Card from "@/components/atoms/card/card";
+import LineasDetalle from "@/components/atoms/lineas-detalle/lineas-detalle";
 import { colorDePorcentaje, type LineaDetalle } from "@/lib/portal-ventas-colaborador";
 import styles from "./dona-indicador.module.scss";
 
@@ -26,9 +27,6 @@ interface DonaIndicadorProps {
     lineas: LineaDetalle[];
   };
 }
-
-const RADIO = 42;
-const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 
 /** Indicador en forma de dona con dos textos en el centro. */
 export function DonaIndicador({
@@ -60,49 +58,14 @@ export function DonaIndicador({
           role="img"
           aria-label={`${titulo}: ${principal}. ${secundario}${disabled ? " (no disponible)" : ""}`}
         >
-          <svg viewBox="0 0 100 100" className={styles.svg} style={{ color }} aria-hidden="true">
-            <circle className={styles.track} cx="50" cy="50" r={RADIO} stroke={color} />
-            {valor > 0 ? (
-              <circle
-                className={styles.arc}
-                cx="50"
-                cy="50"
-                r={RADIO}
-                stroke={color}
-                strokeDasharray={`${(valor / 100) * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`}
-              />
-            ) : null}
-          </svg>
-          <figcaption className={styles.centro}>
+          <Anillo porcentaje={valor} color={color}>
             <span className={styles.principal}>{principal}</span>
             <span className={styles.secundario}>{secundario}</span>
-          </figcaption>
+          </Anillo>
         </figure>
 
         {detalle ? (
-          <ul className={styles.detalle}>
-            {detalle.calificacion ? (
-              <li className={styles.calificacion} style={{ color }}>
-                {detalle.calificacion}
-              </li>
-            ) : null}
-            {detalle.lineas.map((linea, index) => (
-              <li key={index} className={styles.linea}>
-                {linea.map((tramo, tramoIndex) => (
-                  <span key={tramoIndex} className={styles.tramo}>
-                    {tramoIndex > 0 ? <span className={styles.separador}>·</span> : null}
-                    {tramo.etiqueta ? <span>{tramo.etiqueta}</span> : null}
-                    {tramo.variacion === undefined ? null : tramo.variacion >= 0 ? (
-                      <ArrowUp size={14} className={styles.sube} aria-label="Sube" />
-                    ) : (
-                      <ArrowDown size={14} className={styles.baja} aria-label="Baja" />
-                    )}
-                    {tramo.texto}
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
+          <LineasDetalle calificacion={detalle.calificacion} color={color} lineas={detalle.lineas} />
         ) : null}
       </Card>
       {ayuda ? (

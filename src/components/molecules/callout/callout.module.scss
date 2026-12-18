@@ -1,0 +1,17 @@
+.titulo {
+  margin-bottom: 0.35rem;
+  font-size: var(--fs-badge, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  strong {
+    font-weight: 700;
+  }
+}
