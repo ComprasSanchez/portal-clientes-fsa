@@ -621,84 +621,8 @@
   }
 }
 
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(22, 54, 64, 0.54);
-  backdrop-filter: blur(6px);
-}
-
-.modalDialog {
-  width: min(100%, 38rem);
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-  border-radius: 1.25rem;
-  background: #ffffff;
-  padding: 1.5rem;
-  box-shadow: 0 24px 70px rgba(20, 49, 58, 0.25);
-  border: 1px solid transparent;
-}
-
-.modalDialogSocios {
-  border-color: rgba(0, 124, 152, 0.12);
-  box-shadow: 0 24px 70px rgba(8, 80, 99, 0.18);
-}
-
-.modalDialogCora {
-  border-color: rgba(143, 99, 217, 0.12);
-  box-shadow: 0 24px 70px rgba(66, 38, 114, 0.18);
-}
-
-.modalHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.modalTitle {
-  font-size: clamp(1.5rem, 4vw, 1.8rem);
-  font-weight: 700;
-  color: #24303c;
-}
-
-.modalSubtitle {
-  margin-top: 0.35rem;
-  font-size: 0.98rem;
-  color: #74808c;
-}
-
-.modalCloseButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  width: 2.5rem;
-  border-radius: 9999px;
-  color: #6f7884;
-  transition: background 0.2s ease;
-
-  &:hover {
-    background: #f3f6f7;
-  }
-}
-
-.modalCloseButtonSocios:hover {
-  background: rgba(0, 124, 152, 0.08);
-  color: #0b667e;
-}
-
-.modalCloseButtonCora:hover {
-  background: rgba(143, 99, 217, 0.08);
-  color: #7d53c9;
-}
-
 .modalForm {
-  margin-top: 1.5rem;
+  margin-top: 0;
 }
 
 .fieldBlock + .fieldBlock {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
 import styles from "./ProfileView.module.scss";
 
 type DomicilioFormData = {
@@ -34,13 +34,38 @@ const FIELDS: Array<{
   label: string;
   required?: boolean;
 }> = [
-  { field: "street", id: "profile-address-street", label: "Calle", required: true },
-  { field: "number", id: "profile-address-number", label: "Número", required: true },
+  {
+    field: "street",
+    id: "profile-address-street",
+    label: "Calle",
+    required: true,
+  },
+  {
+    field: "number",
+    id: "profile-address-number",
+    label: "Número",
+    required: true,
+  },
   { field: "floor", id: "profile-address-floor", label: "Piso" },
   { field: "apartment", id: "profile-address-apartment", label: "Depto" },
-  { field: "city", id: "profile-address-city", label: "Ciudad", required: true },
-  { field: "province", id: "profile-address-province", label: "Provincia", required: true },
-  { field: "postalCode", id: "profile-address-postal-code", label: "Código postal", required: true },
+  {
+    field: "city",
+    id: "profile-address-city",
+    label: "Ciudad",
+    required: true,
+  },
+  {
+    field: "province",
+    id: "profile-address-province",
+    label: "Provincia",
+    required: true,
+  },
+  {
+    field: "postalCode",
+    id: "profile-address-postal-code",
+    label: "Código postal",
+    required: true,
+  },
   { field: "country", id: "profile-address-country", label: "País" },
 ];
 
@@ -57,7 +82,8 @@ const readMutationError = async (response: Response) => {
   }
 
   return (
-    (await response.text().catch(() => "")) || "No se pudo guardar el domicilio."
+    (await response.text().catch(() => "")) ||
+    "No se pudo guardar el domicilio."
   );
 };
 
@@ -137,40 +163,22 @@ export function DomicilioFormModal({
   };
 
   return (
-    <div
-      className={`${styles.modalOverlay} ${
-        variant === "socios" ? styles.profileViewSocios : styles.profileViewCora
-      }`}
-      onClick={handleClose}
+    <BottomSheet
+      open
+      onClose={handleClose}
+      title="Añadir nuevo domicilio"
+      subtitle="Cargá un domicilio nuevo para guardarlo como principal en el portal."
+      tone={variant}
+      centrado
+      bloqueado={isSaving}
     >
       <div
-        className={styles.modalDialog}
-        onClick={(event) => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="domicilio-modal-title"
+        className={
+          variant === "socios"
+            ? styles.profileViewSocios
+            : styles.profileViewCora
+        }
       >
-        <header className={styles.modalHeader}>
-          <div>
-            <h2 id="domicilio-modal-title" className={styles.modalTitle}>
-              Añadir nuevo domicilio
-            </h2>
-            <p className={styles.modalSubtitle}>
-              Cargá un domicilio nuevo para guardarlo como principal en el
-              portal.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className={styles.modalCloseButton}
-            onClick={handleClose}
-            aria-label="Cerrar formulario de domicilio"
-          >
-            <X size={22} />
-          </button>
-        </header>
-
         <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.addressGrid}>
             {FIELDS.map(({ field, id, label, required }) => (
@@ -221,6 +229,6 @@ export function DomicilioFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </BottomSheet>
   );
 }

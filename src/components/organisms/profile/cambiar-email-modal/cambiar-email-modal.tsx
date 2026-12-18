@@ -20,18 +20,15 @@ type CambiarEmailModalProps = {
   onClose: () => void;
   /** Email con el que entra hoy. */
   emailActual: string | null;
-  /** Email de los avisos, si es distinto al de la cuenta. */
-  emailAvisos?: string | null;
   onCambiado: (email: string) => void;
   tone?: UiTone;
 };
 
-/** Cambia el email de la cuenta: código al email nuevo y queda uno solo para entrar y para los avisos. */
+/** Cambia el email de la cuenta: código al email nuevo; queda el mismo para entrar y para los avisos. */
 export default function CambiarEmailModal({
   open,
   onClose,
   emailActual,
-  emailAvisos,
   onCambiado,
   tone = "socios",
 }: CambiarEmailModalProps) {
@@ -89,21 +86,12 @@ export default function CambiarEmailModal({
   };
 
   return (
-    <BottomSheet open={open} onClose={cerrar} title="Cambiar email" tone={tone}>
+    <BottomSheet open={open} onClose={cerrar} title="Cambiar email" tone={tone} centrado>
       {paso === "email" ? (
         <form className={styles.form} onSubmit={pedirCodigo} noValidate>
-          <p className={styles.text}>
-            Con este email entrás al portal y a la app, y es al que te escribimos.
-            {emailActual ? (
-              <>
-                {" "}Hoy es <strong>{emailActual}</strong>.
-              </>
-            ) : null}
-          </p>
-          {emailAvisos && emailAvisos !== emailActual ? (
-            <p className={styles.hint}>
-              Los avisos te están llegando a <strong>{emailAvisos}</strong>. Si querés usar ese, escribilo
-              abajo y te queda uno solo.
+          {emailActual ? (
+            <p className={styles.text}>
+              Tu email actual es <strong>{emailActual}</strong>.
             </p>
           ) : null}
           <TextField

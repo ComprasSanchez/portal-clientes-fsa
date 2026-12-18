@@ -463,7 +463,7 @@ function toAuthError(status: number, body: ApiErrorBody): AuthNuevoError {
     AUTH_EMAIL_INVALID: "Revisá el email: parece que no está bien escrito.",
     AUTH_EMAIL_SAME: "Ya estás usando ese email.",
     AUTH_EMAIL_IN_USE:
-      "Ese email ya tiene otra cuenta en el portal. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.",
+      "Ese email ya está en uso en otra cuenta. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.",
     AUTH_EMAIL_NOT_LINKED: "Primero tenés que validar tu identidad.",
     AUTH_EMAIL_RESEND_COOLDOWN: esperar(seconds),
     AUTH_EMAIL_RESEND_LIMIT: "Ya pediste varios códigos. Probá de nuevo más tarde.",
