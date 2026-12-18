@@ -14,6 +14,8 @@ export type SociosView =
   | "colaboradores-ventas"
   /** Ventas → Cómo te fue. */
   | "colaboradores-ventas-como-te-fue"
+  /** Ventas → Ranking de la empresa. */
+  | "colaboradores-ventas-ranking-empresa"
   | "colaboradores-aplicaciones"
   /** Contraseña nueva para un socio (solo personal habilitado). */
   | "colaboradores-claves"
@@ -47,6 +49,7 @@ export const isFinDeAnioView = (view: SociosView): boolean =>
 export const COLABORADORES_VIEWS = [
   "colaboradores-ventas",
   "colaboradores-ventas-como-te-fue",
+  "colaboradores-ventas-ranking-empresa",
   "colaboradores-aplicaciones",
   "colaboradores-claves",
   "colaboradores-identidad",
@@ -62,6 +65,7 @@ export const isColaboradoresView = (view: SociosView): boolean =>
 export const VENTAS_VIEWS = [
   "colaboradores-ventas",
   "colaboradores-ventas-como-te-fue",
+  "colaboradores-ventas-ranking-empresa",
 ] as const satisfies readonly SociosView[];
 
 export const isVentasView = (view: SociosView): boolean =>

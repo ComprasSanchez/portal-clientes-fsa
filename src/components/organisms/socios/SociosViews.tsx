@@ -47,6 +47,7 @@ import { SociosSucursalesView } from "./SociosSucursalesView";
 import { SociosPedidosView } from "./SociosPedidosView";
 import { NotificacionesView } from "@/components/organisms/notificaciones/NotificacionesView";
 import { SociosColaboradorComoTeFueView } from "./SociosColaboradorComoTeFueView";
+import { SociosColaboradorRankingEmpresaView } from "./SociosColaboradorRankingEmpresaView";
 import { SociosColaboradorVentasView } from "./SociosColaboradorVentasView";
 import { SociosColaboradorAplicacionesView } from "./SociosColaboradorAplicacionesView";
 import { SociosColaboradorFiestaView } from "./SociosColaboradorFiestaView";
@@ -148,6 +149,10 @@ const viewContent: Record<
   "colaboradores-ventas-como-te-fue": {
     title: "Cómo te fue",
     description: "Cómo te fue en el período elegido.",
+  },
+  "colaboradores-ventas-ranking-empresa": {
+    title: "Ranking de la empresa",
+    description: "Tu puesto entre todos los colaboradores de la empresa.",
   },
   "colaboradores-aplicaciones": {
     title: "Aplicaciones FSA",
@@ -508,6 +513,14 @@ export function SociosViews({
     return (
       <main className={styles.container}>
         <SociosColaboradorComoTeFueView />
+      </main>
+    );
+  }
+
+  if (currentView === "colaboradores-ventas-ranking-empresa") {
+    return (
+      <main className={styles.container}>
+        <SociosColaboradorRankingEmpresaView />
       </main>
     );
   }

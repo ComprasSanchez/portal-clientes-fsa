@@ -23,6 +23,7 @@ import {
   BadgeCheck,
   LayoutDashboard,
   Trophy,
+  Building2,
   QrCode,
   PartyPopper,
   Wine,
@@ -96,7 +97,8 @@ const childIncluye = (child: MenuChild, view: SociosView) =>
 const ventasSubItems: MenuSubItem[] = [
   { id: "colaboradores-ventas", label: "Resumen", icon: LayoutDashboard },
   { id: "colaboradores-ventas-como-te-fue", label: "Cómo te fue", icon: Trophy },
-  // Próximas: Día a día, Ritmo de trabajo, Ranking de la empresa, Ranking de la sucursal y Mix de venta.
+  { id: "colaboradores-ventas-ranking-empresa", label: "Ranking de la empresa", icon: Building2 },
+  // Próximas: Día a día, Ritmo de trabajo, Ranking de la sucursal y Mix de venta.
 ];
 
 const colaboradoresMenuItem = (

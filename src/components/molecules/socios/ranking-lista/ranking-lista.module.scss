@@ -1,0 +1,169 @@
+.lista {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Puesto | nombre y sucursal | barras; en celular las barras van debajo del nombre. */
+.fila {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid #e6eff1;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 639px) {
+    grid-template-columns: 2rem minmax(0, 1fr);
+
+    .barras {
+      grid-column: 2;
+    }
+  }
+}
+
+/* Tu fila resalta sobre el resto con `--color-vos`: borde y fondo, sombra y el puesto en un círculo. */
+.vos {
+  position: relative;
+  z-index: 1;
+  margin: 0.25rem -0.25rem;
+  padding: 0.85rem 0.75rem;
+  border: 2px solid var(--color-vos, #e6007e);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-vos, #e6007e) 9%, transparent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-vos, #e6007e) 18%, transparent);
+
+  &:last-child {
+    border-bottom: 2px solid var(--color-vos, #e6007e);
+  }
+
+  .posicion {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--color-vos, #e6007e);
+  }
+
+  .nombre {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+/* Separada de los primeros con "⋯", porque no es el puesto siguiente. */
+.vosAfuera {
+  position: relative;
+  margin-top: 1.25rem;
+
+  &::before {
+    content: "⋯";
+    position: absolute;
+    top: -1.25rem;
+    left: 0.5rem;
+    width: 2rem;
+    text-align: center;
+    color: #5f7c85;
+  }
+}
+
+.posicion {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  color: #17343d;
+}
+
+.quien {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 600;
+  color: #17343d;
+  overflow-wrap: anywhere;
+}
+
+.marcaVos {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-vos, #e6007e);
+}
+
+.sucursal {
+  font-size: var(--fs-badge, 0.75rem);
+  color: #5f7c85;
+}
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Barra a la izquierda y su valor a la derecha. */
+.barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* La métrica elegida en el filtro, más gruesa y fuerte; la otra, finita y apagada. */
+.destacada .pista {
+  height: 0.7rem;
+}
+
+.destacada .valor {
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 700;
+}
+
+.apagada {
+  opacity: 0.45;
+
+  .pista {
+    height: 0.4rem;
+  }
+
+  .valor {
+    font-weight: 500;
+  }
+}
+
+.pista {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #eef4f6;
+}
+
+.relleno {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.valor {
+  font-size: var(--fs-badge, 0.75rem);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  color: #17343d;
+}
