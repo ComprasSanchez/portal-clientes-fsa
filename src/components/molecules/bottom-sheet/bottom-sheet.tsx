@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { estiloAreaVisible, useVisualViewport } from "@/lib/use-visual-viewport";
 import { toneClass, type UiTone } from "@/types/ui-tone";
 import styles from "./bottom-sheet.module.scss";
 
@@ -9,10 +10,16 @@ type BottomSheetProps = {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Texto chico debajo del título. */
+  subtitle?: ReactNode;
   children: ReactNode;
   /** Botones al pie (ej. "Entendido"). */
   footer?: ReactNode;
   tone?: UiTone;
+  /** Ventana centrada también en celular, acomodada sobre el teclado (para formularios). */
+  centrado?: boolean;
+  /** No se puede cerrar (ej. mientras guarda). */
+  bloqueado?: boolean;
 };
 
 /**
@@ -23,14 +30,22 @@ export default function BottomSheet({
   open,
   onClose,
   title,
+  subtitle,
   children,
   footer,
   tone = "socios",
+  centrado = false,
+  bloqueado = false,
 }: BottomSheetProps) {
+  const visible = useVisualViewport(open && centrado);
+  const cerrar = () => {
+    if (!bloqueado) onClose();
+  };
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !bloqueado) onClose();
     };
     const overflowPrevio = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -39,12 +54,16 @@ export default function BottomSheet({
       document.body.style.overflow = overflowPrevio;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+  }, [open, onClose, bloqueado]);
 
   if (!open) return null;
 
   return (
-    <div className={`${styles.overlay} ${toneClass(tone)}`} onClick={onClose}>
+    <div
+      className={`${styles.overlay} ${centrado ? styles.centrado : ""} ${toneClass(tone)}`}
+      style={estiloAreaVisible(visible)}
+      onClick={cerrar}
+    >
       <div
         className={styles.sheet}
         role="dialog"
@@ -54,8 +73,17 @@ export default function BottomSheet({
       >
         <span className={styles.handle} aria-hidden />
         <div className={styles.header}>
-          <h2 className={styles.title}>{title}</h2>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Cerrar">
+          <div className={styles.headings}>
+            <h2 className={styles.title}>{title}</h2>
+            {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
+          </div>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={cerrar}
+            disabled={bloqueado}
+            aria-label="Cerrar"
+          >
             <X size={20} />
           </button>
         </div>

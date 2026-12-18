@@ -40,11 +40,23 @@
   gap: 12px;
 }
 
+.headings {
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--tone-text);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--tone-muted);
+  overflow-wrap: anywhere;
 }
 
 .close {
@@ -59,6 +71,11 @@
   background: var(--tone-soft-hover);
   color: var(--tone-muted);
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 
 .body {
@@ -73,6 +90,25 @@
 .footer {
   flex-shrink: 0;
   margin-top: 20px;
+}
+
+// Popup centrado también en celular; el alto del overlay sigue al área visible (sin teclado).
+.centrado {
+  align-items: center;
+  padding: 16px;
+
+  .sheet {
+    max-width: 480px;
+    max-height: 100%;
+    padding-bottom: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px var(--tone-shadow);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .handle {
+    display: none;
+  }
 }
 
 @media (min-width: 640px) {
