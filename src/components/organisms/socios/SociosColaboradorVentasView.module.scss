@@ -23,13 +23,17 @@
   gap: 1rem;
 
   @media (max-width: 639px) {
-    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
 }
 
+/* Las media queries van después de la base: con la misma especificidad gana la última. */
 .donasPrincipales {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 639px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .donasSecundarias {
