@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { PeriodoVentas } from "@/lib/portal-ventas-colaborador";
 
 /** Endpoints de las secciones de Ventas: todos con el mismo período y sucursal. */
-export type RutaVentas = "resumen" | "mi-rendimiento";
+export type RutaVentas = "resumen" | "mi-rendimiento" | "ranking";
 
-const RUTAS_VENTAS: RutaVentas[] = ["resumen", "mi-rendimiento"];
+const RUTAS_VENTAS: RutaVentas[] = ["resumen", "mi-rendimiento", "ranking"];
 
 type ParamsVentas = { modo?: string; fecha?: string; sucursal?: string };
 type Resultado = { status: number; body: unknown };

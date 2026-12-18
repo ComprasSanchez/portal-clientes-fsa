@@ -1,0 +1,42 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  font-family: var(--font-socios, "Poppins", "BD Supper", Arial, Helvetica, sans-serif);
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Tus 4 donas: de a 4 en pantallas grandes, de a 2 en tablet y celular. */
+.puestos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Empresa / Mi sucursal y Tickets / Venta, uno al lado del otro (o uno abajo del otro si no entran). */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.refreshing {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sinDatos {
+  padding: 1rem 0;
+  text-align: center;
+  color: #5f7c85;
+}

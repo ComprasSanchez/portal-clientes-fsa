@@ -1,0 +1,47 @@
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #17343d;
+}
+
+/* Las cajas se reparten el ancho: una sola ocupa todo. */
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  color: #fff;
+  /* Cada caja con el color de su dona, para que llame la atención. */
+  background: linear-gradient(135deg, var(--color) 0%, color-mix(in srgb, var(--color) 75%, #000) 100%);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--color) 35%, transparent);
+}
+
+.etiqueta {
+  font-size: var(--fs-badge, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 85%);
+}
+
+.texto {
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 700;
+  line-height: 1.35;
+}

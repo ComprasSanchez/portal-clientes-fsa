@@ -172,3 +172,28 @@ export type PortalMiRendimientoResponse = {
   objetivos: Record<string, { valor: number; referencia: number; cumplido: boolean }> | null;
 };
 
+export type OperadorRanking = TotalesRendimiento & {
+  posicion: number;
+  nombreOperador: string;
+  nombreSucursal: string;
+};
+
+/** Un ranking (por venta o por tickets): los primeros y tu puesto. */
+export type RankingBloque = {
+  top: OperadorRanking[];
+  /**
+   * `posicion`: 0 si no vendiste en ese ranking. `porcentaje`: % de operadores que quedan detrás.
+   * `faltaTop`: para empatar al último de los primeros (null si ya estás). `faltaSiguiente`: para empatar al de arriba.
+   */
+  vos: { posicion: number; porcentaje: number; faltaTop: number | null; faltaSiguiente: number | null } | null;
+};
+
+/** GET /ranking: rankings de la empresa y de tu sucursal. */
+export type PortalRankingResponse = {
+  periodo: "dia" | "mes";
+  desde: string;
+  hasta: string;
+  empresa: { venta: RankingBloque; tickets: RankingBloque } | null;
+  sucursal: { venta: RankingBloque; tickets: RankingBloque } | null;
+};
+
