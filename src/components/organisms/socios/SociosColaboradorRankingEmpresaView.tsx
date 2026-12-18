@@ -38,7 +38,8 @@ export function SociosColaboradorRankingEmpresaView() {
     enabled: !isPerfilLoading,
   });
   const bloque = data?.[alcance]?.[metrica] ?? null;
-  const paraSubir = data ? paraSubirRanking(data) : [];
+  // Solo el ranking elegido en los filtros.
+  const paraSubir = data ? paraSubirRanking(data).filter((item) => item.id === `${alcance}-${metrica}`) : [];
 
   return (
     <div className={styles.view}>
