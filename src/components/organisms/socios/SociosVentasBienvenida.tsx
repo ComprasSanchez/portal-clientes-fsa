@@ -1,33 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PortalButton from "@/components/atoms/button/button";
 import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
+import { debeMostrarBienvenida, entrarAVentas } from "@/lib/visita-ventas";
 import styles from "./SociosVentasBienvenida.module.scss";
 
-// Se muestra una vez por sesión del navegador, no en cada sub-sección.
-const CLAVE_VISTO = "ventas-bienvenida-vista";
-
-const yaLoVio = () => {
-  try {
-    return sessionStorage.getItem(CLAVE_VISTO) === "1";
-  } catch {
-    return false;
-  }
-};
-
-/** Aviso de portal en prueba al entrar a Ventas. */
+/** Aviso de portal en prueba: cada vez que se entra a Ventas (no al cambiar de sección adentro). */
 export function SociosVentasBienvenida() {
-  const [open, setOpen] = useState(() => !yaLoVio());
+  const [open, setOpen] = useState(debeMostrarBienvenida);
+  useEffect(() => entrarAVentas(), []);
 
-  const cerrar = () => {
-    try {
-      sessionStorage.setItem(CLAVE_VISTO, "1");
-    } catch {
-      // Sin almacenamiento, vuelve a aparecer la próxima vez: no pasa nada.
-    }
-    setOpen(false);
-  };
+  const cerrar = () => setOpen(false);
 
   return (
     <BottomSheet
