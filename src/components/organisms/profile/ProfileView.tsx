@@ -11,14 +11,16 @@ import {
   Search,
   Store,
   UserRound,
-  X,
 } from "lucide-react";
 import { ProfileViewSkeleton } from "@/components/organisms/loading/ViewSkeletons";
 import { ProfileField } from "@/components/molecules/home/ProfileField";
 import { ProfileDataRow } from "@/components/molecules/home/ProfileDataRow";
 import BottomSheet from "@/components/molecules/bottom-sheet/bottom-sheet";
 import SucursalFavoritaPicker from "@/components/organisms/sucursal-favorita-picker/sucursal-favorita-picker";
-import { guardarSucursalFavorita, nombreSucursalFavorita } from "@/lib/sucursal-favorita";
+import {
+  guardarSucursalFavorita,
+  nombreSucursalFavorita,
+} from "@/lib/sucursal-favorita";
 import { usePortalSucursales } from "@/lib/use-portal-sucursales";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { trackEvent } from "@/lib/analytics";
@@ -147,7 +149,6 @@ const initialAffiliationForm: AffiliationFormData = {
   isHolder: true,
   isPrimary: false,
 };
-
 
 const buildContactFormData = (
   tipo: ContactType,
@@ -822,7 +823,8 @@ export function ProfileView({
   };
 
   const handleConfirmarOtp = async () => {
-    if (!verificandoContacto?.id || otpCode.length !== 6 || isConfirmingOtp) return;
+    if (!verificandoContacto?.id || otpCode.length !== 6 || isConfirmingOtp)
+      return;
     setIsConfirmingOtp(true);
     setOtpError(null);
     try {
@@ -835,7 +837,9 @@ export function ProfileView({
         },
       );
       if (!res.ok) {
-        setOtpError("El código no es correcto o ya venció. Revisalo o pedí uno nuevo.");
+        setOtpError(
+          "El código no es correcto o ya venció. Revisalo o pedí uno nuevo.",
+        );
         setOtpCode("");
         return;
       }
@@ -1347,7 +1351,9 @@ export function ProfileView({
                         icon={CalendarDays}
                         value={profileValues.birthDate || "Sin dato"}
                         label="Fecha de nacimiento"
-                        status={profileValues.birthDateValue ? undefined : "pending"}
+                        status={
+                          profileValues.birthDateValue ? undefined : "pending"
+                        }
                         onClick={handleStartEditingPersonalData}
                       />
                       <ProfileDataRow
@@ -1386,7 +1392,9 @@ export function ProfileView({
                       />
                       <ProfileDataRow
                         icon={Mail}
-                        value={emailCuenta ?? preferredEmail?.valor ?? "Sin dato"}
+                        value={
+                          emailCuenta ?? preferredEmail?.valor ?? "Sin dato"
+                        }
                         label="Correo electrónico"
                         status={
                           emailCuenta || preferredEmail?.verificado
@@ -1425,7 +1433,9 @@ export function ProfileView({
                           ) ?? "Sin dato"
                         }
                         label="Sucursal favorita"
-                        status={perfil?.sucursalFavorita ? undefined : "pending"}
+                        status={
+                          perfil?.sucursalFavorita ? undefined : "pending"
+                        }
                         onClick={() => setIsSucursalFavoritaOpen(true)}
                       />
                     </div>
@@ -1586,7 +1596,6 @@ export function ProfileView({
         open={isCambiarEmailOpen}
         onClose={() => setIsCambiarEmailOpen(false)}
         emailActual={emailCuenta}
-        emailAvisos={preferredEmail?.valor ?? null}
         tone={isCoraVariant ? "cora" : "socios"}
         onCambiado={(email) => {
           setEmailCuenta(email);
@@ -1594,7 +1603,7 @@ export function ProfileView({
           trackEvent("perfil_guardado", { seccion: "email" });
           setProfileFeedback({
             type: "success",
-            message: `Listo: desde ahora entrás con ${email} y te escribimos ahí.`,
+            message: `Listo, tu email ahora es ${email}.`,
           });
           void refresh();
         }}
@@ -1604,6 +1613,7 @@ export function ProfileView({
         open={isSucursalFavoritaOpen}
         onClose={() => setIsSucursalFavoritaOpen(false)}
         title="Tu sucursal favorita"
+        centrado
       >
         <SucursalFavoritaPicker
           actual={perfil?.sucursalFavorita ?? null}
@@ -1633,749 +1643,617 @@ export function ProfileView({
       ) : null}
 
       {isDomicilioPickerModalOpen ? (
-        <div
-          className={styles.modalOverlay}
-          onClick={handleCloseDomicilioPickerModal}
+        <BottomSheet
+          open
+          onClose={handleCloseDomicilioPickerModal}
+          title="Elegir domicilio"
+          subtitle="Seleccioná cuál de tus domicilios guardados querés usar como principal."
+          tone={variant}
+          centrado
+          bloqueado={isSwitchingDomicilio}
         >
-          <div
-            className={styles.modalDialog}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="domicilio-picker-modal-title"
-          >
-            <header className={styles.modalHeader}>
-              <div>
-                <h2
-                  id="domicilio-picker-modal-title"
-                  className={styles.modalTitle}
-                >
-                  Elegir domicilio
-                </h2>
-                <p className={styles.modalSubtitle}>
-                  Seleccioná cuál de tus domicilios guardados querés usar como
-                  principal.
-                </p>
-              </div>
+          <div className={styles.modalForm}>
+            <div className={styles.fieldBlock}>
+              <label
+                className={styles.fieldLabel}
+                htmlFor="domicilio-picker-select"
+              >
+                Domicilio principal
+              </label>
+              <select
+                id="domicilio-picker-select"
+                className={styles.fieldInput}
+                value={
+                  preferredDomicilio
+                    ? getDomicilioOptionValue(preferredDomicilio)
+                    : ""
+                }
+                onChange={(event) =>
+                  void handleSelectPrincipalDomicilio(event.target.value)
+                }
+                disabled={domicilios.length === 0 || isSwitchingDomicilio}
+              >
+                {domicilios.length === 0 ? (
+                  <option value="">No hay domicilios cargados</option>
+                ) : null}
+                {domicilios.map((domicilio) => (
+                  <option
+                    key={getDomicilioOptionValue(domicilio)}
+                    value={getDomicilioOptionValue(domicilio)}
+                  >
+                    {getDomicilioOptionLabel(domicilio)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
+            <div className={styles.modalFooter}>
               <button
                 type="button"
-                className={styles.modalCloseButton}
+                className={styles.secondaryAction}
+                onClick={() => {
+                  setIsDomicilioPickerModalOpen(false);
+                  handleOpenDomicilioModal();
+                }}
+              >
+                Añadir nuevo domicilio
+              </button>
+              <button
+                type="button"
+                className={styles.primaryAction}
                 onClick={handleCloseDomicilioPickerModal}
-                aria-label="Cerrar selección de domicilio"
                 disabled={isSwitchingDomicilio}
               >
-                <X size={22} />
+                Listo
               </button>
-            </header>
-
-            <div className={styles.modalForm}>
-              <div className={styles.fieldBlock}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="domicilio-picker-select"
-                >
-                  Domicilio principal
-                </label>
-                <select
-                  id="domicilio-picker-select"
-                  className={styles.fieldInput}
-                  value={
-                    preferredDomicilio
-                      ? getDomicilioOptionValue(preferredDomicilio)
-                      : ""
-                  }
-                  onChange={(event) =>
-                    void handleSelectPrincipalDomicilio(event.target.value)
-                  }
-                  disabled={domicilios.length === 0 || isSwitchingDomicilio}
-                >
-                  {domicilios.length === 0 ? (
-                    <option value="">No hay domicilios cargados</option>
-                  ) : null}
-                  {domicilios.map((domicilio) => (
-                    <option
-                      key={getDomicilioOptionValue(domicilio)}
-                      value={getDomicilioOptionValue(domicilio)}
-                    >
-                      {getDomicilioOptionLabel(domicilio)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={() => {
-                    setIsDomicilioPickerModalOpen(false);
-                    handleOpenDomicilioModal();
-                  }}
-                >
-                  Añadir nuevo domicilio
-                </button>
-                <button
-                  type="button"
-                  className={styles.primaryAction}
-                  onClick={handleCloseDomicilioPickerModal}
-                  disabled={isSwitchingDomicilio}
-                >
-                  Listo
-                </button>
-              </div>
             </div>
           </div>
-        </div>
+        </BottomSheet>
       ) : null}
 
       {isEditingPersonalData ? (
-        <div
-          className={styles.modalOverlay}
-          onClick={handleCancelEditingPersonalData}
+        <BottomSheet
+          open
+          onClose={handleCancelEditingPersonalData}
+          title="Editar datos personales"
+          tone={variant}
+          centrado
+          bloqueado={isSavingPersonalData}
         >
-          <div
-            className={styles.modalDialog}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="personal-data-modal-title"
-          >
-            <header className={styles.modalHeader}>
-              <div>
-                <h2
-                  id="personal-data-modal-title"
-                  className={styles.modalTitle}
-                >
-                  Editar datos personales
-                </h2>
-              </div>
+          <div className={styles.modalForm}>
+            <div className={styles.fieldsGrid}>
+              <ProfileField
+                label="Nombre"
+                value={profileValues.firstName}
+                isEditing
+                onChange={(value) => {
+                  handlePersonalDataFieldChange("firstName", value);
+                }}
+              />
+              <ProfileField
+                label="Apellido"
+                value={profileValues.lastName}
+                isEditing
+                onChange={(value) => {
+                  handlePersonalDataFieldChange("lastName", value);
+                }}
+              />
+              <ProfileField
+                label="Fecha de nacimiento"
+                value={profileValues.birthDateValue}
+                type="date"
+                isEditing
+                onChange={(value) => {
+                  handlePersonalDataFieldChange("birthDateValue", value);
+                }}
+              />
+            </div>
 
+            <div className={styles.modalFooter}>
               <button
                 type="button"
-                className={styles.modalCloseButton}
+                className={styles.secondaryAction}
                 onClick={handleCancelEditingPersonalData}
-                aria-label="Cerrar edición de datos personales"
                 disabled={isSavingPersonalData}
               >
-                <X size={22} />
+                Cancelar
               </button>
-            </header>
-
-            <div className={styles.modalForm}>
-              <div className={styles.fieldsGrid}>
-                <ProfileField
-                  label="Nombre"
-                  value={profileValues.firstName}
-                  isEditing
-                  onChange={(value) => {
-                    handlePersonalDataFieldChange("firstName", value);
-                  }}
-                />
-                <ProfileField
-                  label="Apellido"
-                  value={profileValues.lastName}
-                  isEditing
-                  onChange={(value) => {
-                    handlePersonalDataFieldChange("lastName", value);
-                  }}
-                />
-                <ProfileField
-                  label="Fecha de nacimiento"
-                  value={profileValues.birthDateValue}
-                  type="date"
-                  isEditing
-                  onChange={(value) => {
-                    handlePersonalDataFieldChange("birthDateValue", value);
-                  }}
-                />
-              </div>
-
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={handleCancelEditingPersonalData}
-                  disabled={isSavingPersonalData}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  className={styles.primaryAction}
-                  onClick={() => {
-                    void handleSavePersonalData();
-                  }}
-                  disabled={isSavingPersonalData}
-                >
-                  {isSavingPersonalData ? "Guardando..." : "Guardar cambios"}
-                </button>
-              </div>
+              <button
+                type="button"
+                className={styles.primaryAction}
+                onClick={() => {
+                  void handleSavePersonalData();
+                }}
+                disabled={isSavingPersonalData}
+              >
+                {isSavingPersonalData ? "Guardando..." : "Guardar cambios"}
+              </button>
             </div>
           </div>
-        </div>
+        </BottomSheet>
       ) : null}
 
       {activeContactEditorType ? (
-        <div
-          className={styles.modalOverlay}
-          onClick={handleCancelContactoEditor}
+        <BottomSheet
+          open
+          onClose={handleCancelContactoEditor}
+          title={
+            activeContactEditorType === "TELEFONO"
+              ? "Editar teléfono"
+              : "Editar correo electrónico"
+          }
+          tone={variant}
+          centrado
+          bloqueado={isSavingContacto}
         >
-          <div
-            className={styles.modalDialog}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contacto-modal-title"
-          >
-            <header className={styles.modalHeader}>
-              <div>
-                <h2 id="contacto-modal-title" className={styles.modalTitle}>
-                  {activeContactEditorType === "TELEFONO"
-                    ? "Editar teléfono"
-                    : "Editar correo electrónico"}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                className={styles.modalCloseButton}
-                onClick={handleCancelContactoEditor}
-                aria-label="Cerrar edición de contacto"
-                disabled={isSavingContacto}
-              >
-                <X size={22} />
-              </button>
-            </header>
-
-            <form className={styles.modalForm} onSubmit={handleSaveContacto}>
-              {activeContactEditorType === "TELEFONO" ? (
-                <div className={styles.fieldBlock}>
-                  <label
-                    className={styles.fieldLabel}
-                    htmlFor="modal-phone-value"
-                  >
-                    Teléfono principal
-                  </label>
-                  <div className={styles.phoneInputRow}>
-                    <span className={styles.phonePrefix} aria-hidden="true">
-                      {PHONE_PREFIX}
-                    </span>
-                    <input
-                      id="modal-phone-value"
-                      type="tel"
-                      inputMode="numeric"
-                      value={contactForm.valor}
-                      onChange={(event) =>
-                        handleContactFieldChange(
-                          "valor",
-                          normalizePhoneDigits(event.target.value),
-                        )
-                      }
-                      className={`${styles.fieldInput} ${styles.phoneValueInput}`}
-                      placeholder="3511234567"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className={styles.fieldBlock}>
-                  <label
-                    className={styles.fieldLabel}
-                    htmlFor="modal-email-value"
-                  >
-                    Correo electrónico
-                  </label>
+          <form className={styles.modalForm} onSubmit={handleSaveContacto}>
+            {activeContactEditorType === "TELEFONO" ? (
+              <div className={styles.fieldBlock}>
+                <label
+                  className={styles.fieldLabel}
+                  htmlFor="modal-phone-value"
+                >
+                  Teléfono principal
+                </label>
+                <div className={styles.phoneInputRow}>
+                  <span className={styles.phonePrefix} aria-hidden="true">
+                    {PHONE_PREFIX}
+                  </span>
                   <input
-                    id="modal-email-value"
-                    type="email"
-                    className={styles.fieldInput}
+                    id="modal-phone-value"
+                    type="tel"
+                    inputMode="numeric"
                     value={contactForm.valor}
                     onChange={(event) =>
-                      handleContactFieldChange("valor", event.target.value)
+                      handleContactFieldChange(
+                        "valor",
+                        normalizePhoneDigits(event.target.value),
+                      )
                     }
-                    placeholder="usuario@email.com"
+                    className={`${styles.fieldInput} ${styles.phoneValueInput}`}
+                    placeholder="3511234567"
                   />
                 </div>
-              )}
+              </div>
+            ) : (
+              <div className={styles.fieldBlock}>
+                <label
+                  className={styles.fieldLabel}
+                  htmlFor="modal-email-value"
+                >
+                  Correo electrónico
+                </label>
+                <input
+                  id="modal-email-value"
+                  type="email"
+                  className={styles.fieldInput}
+                  value={contactForm.valor}
+                  onChange={(event) =>
+                    handleContactFieldChange("valor", event.target.value)
+                  }
+                  placeholder="usuario@email.com"
+                />
+              </div>
+            )}
 
-              {activeContactEditorType === "TELEFONO" &&
-              preferredPhone &&
-              !preferredPhone.verificado ? (
-                <div className={styles.verificationHint}>
-                  <span>Este teléfono principal aún no está verificado.</span>
-                  <button
-                    type="button"
-                    className={styles.verificationAction}
-                    onClick={() => handleOpenVerificacionModal(preferredPhone)}
-                  >
-                    Verificar teléfono
-                  </button>
-                </div>
-              ) : null}
-
-              {activeContactEditorType === "EMAIL" &&
-              preferredEmail &&
-              !preferredEmail.verificado ? (
-                <div className={styles.verificationHint}>
-                  <span>Este email principal aún no está verificado.</span>
-                  <button
-                    type="button"
-                    className={styles.verificationAction}
-                    onClick={() => handleOpenVerificacionModal(preferredEmail)}
-                  >
-                    Verificar email
-                  </button>
-                </div>
-              ) : null}
-
-              <div className={styles.modalFooter}>
+            {activeContactEditorType === "TELEFONO" &&
+            preferredPhone &&
+            !preferredPhone.verificado ? (
+              <div className={styles.verificationHint}>
+                <span>Este teléfono principal aún no está verificado.</span>
                 <button
                   type="button"
-                  className={styles.secondaryAction}
-                  onClick={handleCancelContactoEditor}
-                  disabled={isSavingContacto}
+                  className={styles.verificationAction}
+                  onClick={() => handleOpenVerificacionModal(preferredPhone)}
                 >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className={styles.primaryAction}
-                  disabled={isSavingContacto}
-                >
-                  {isSavingContacto ? "Guardando..." : "Guardar"}
+                  Verificar teléfono
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+            ) : null}
+
+            {activeContactEditorType === "EMAIL" &&
+            preferredEmail &&
+            !preferredEmail.verificado ? (
+              <div className={styles.verificationHint}>
+                <span>Este email principal aún no está verificado.</span>
+                <button
+                  type="button"
+                  className={styles.verificationAction}
+                  onClick={() => handleOpenVerificacionModal(preferredEmail)}
+                >
+                  Verificar email
+                </button>
+              </div>
+            ) : null}
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.secondaryAction}
+                onClick={handleCancelContactoEditor}
+                disabled={isSavingContacto}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className={styles.primaryAction}
+                disabled={isSavingContacto}
+              >
+                {isSavingContacto ? "Guardando..." : "Guardar"}
+              </button>
+            </div>
+          </form>
+        </BottomSheet>
       ) : null}
 
       {isAffiliationModalOpen ? (
-        <div
-          className={styles.modalOverlay}
-          onClick={handleCloseAffiliationModal}
+        <BottomSheet
+          open
+          onClose={handleCloseAffiliationModal}
+          title="Agregar Nueva Afiliacion"
+          subtitle="Completa los datos de la obra social para este cliente."
+          tone={variant}
+          centrado
         >
-          <div
-            className={`${styles.modalDialog} ${
-              isCoraVariant ? styles.modalDialogCora : styles.modalDialogSocios
-            }`}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="affiliation-modal-title"
-          >
-            <header className={styles.modalHeader}>
-              <div>
-                <h2 id="affiliation-modal-title" className={styles.modalTitle}>
-                  Agregar Nueva Afiliacion
-                </h2>
-                <p className={styles.modalSubtitle}>
-                  Completa los datos de la obra social para este cliente.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className={`${styles.modalCloseButton} ${
-                  isCoraVariant
-                    ? styles.modalCloseButtonCora
-                    : styles.modalCloseButtonSocios
-                }`}
-                onClick={handleCloseAffiliationModal}
-                aria-label="Cerrar formulario de afiliacion"
-              >
-                <X size={22} />
-              </button>
-            </header>
-
-            <form
-              className={styles.modalForm}
-              onSubmit={handleAffiliationSubmit}
-            >
-              <div className={styles.fieldBlock}>
-                <label className={styles.fieldLabel} htmlFor="providerName">
-                  Buscar Obra Social *
-                </label>
-                <div className={styles.searchRow}>
-                  <input
-                    id="providerName"
-                    type="text"
-                    value={affiliationForm.searchTerm}
-                    onChange={(event) =>
-                      handleAffiliationInputChange(
-                        "searchTerm",
-                        event.target.value,
-                      )
-                    }
-                    className={styles.fieldInput}
-                    placeholder="Ej: OSDE, Swiss Medical, PAMI..."
-                  />
-                  <button
-                    type="button"
-                    className={styles.searchButton}
-                    onClick={() => {
-                      void handleSearchObrasSociales();
-                    }}
-                    disabled={
-                      isSearchingObrasSociales ||
-                      affiliationForm.searchTerm.trim().length === 0
-                    }
-                  >
-                    <Search size={16} />
-                    {isSearchingObrasSociales ? "Buscando..." : "Buscar"}
-                  </button>
-                </div>
-              </div>
-
-              {obraSocialSearchResults.length > 0 ? (
-                <div className={styles.fieldBlock}>
-                  <label className={styles.fieldLabel} htmlFor="obraSocialId">
-                    Seleccionar Obra Social *
-                  </label>
-                  <select
-                    id="obraSocialId"
-                    className={styles.selectorInput}
-                    value={affiliationForm.obraSocialId}
-                    onChange={(event) => {
-                      const obraSocialId = event.target.value;
-                      const obraSocial = obraSocialSearchResults.find(
-                        (item) => item.id === obraSocialId,
-                      );
-                      const activePlanes = (obraSocial?.planes ?? []).filter(
-                        (plan) => plan.activo !== false,
-                      );
-
-                      setAffiliationForm((current) => ({
-                        ...current,
-                        obraSocialId,
-                        planId: activePlanes.some(
-                          (plan) => plan.id === current.planId,
-                        )
-                          ? current.planId
-                          : "",
-                      }));
-                    }}
-                  >
-                    <option value="">Seleccione una obra social</option>
-                    {obraSocialSearchResults.map((obraSocial) => (
-                      <option key={obraSocial.id} value={obraSocial.id}>
-                        {obraSocial.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
-
-              {requiresPlanSelection ? (
-                <div className={styles.fieldBlock}>
-                  <label className={styles.fieldLabel} htmlFor="planId">
-                    Seleccionar Plan *
-                  </label>
-                  <select
-                    id="planId"
-                    className={styles.selectorInput}
-                    value={affiliationForm.planId}
-                    onChange={(event) =>
-                      handleAffiliationInputChange("planId", event.target.value)
-                    }
-                  >
-                    <option value="">Seleccione un plan</option>
-                    {availablePlanes.map((plan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
-
-              <div className={styles.fieldBlock}>
-                <label className={styles.fieldLabel} htmlFor="affiliateNumber">
-                  Numero de Afiliado *
-                </label>
+          <form className={styles.modalForm} onSubmit={handleAffiliationSubmit}>
+            <div className={styles.fieldBlock}>
+              <label className={styles.fieldLabel} htmlFor="providerName">
+                Buscar Obra Social *
+              </label>
+              <div className={styles.searchRow}>
                 <input
-                  id="affiliateNumber"
+                  id="providerName"
                   type="text"
-                  value={affiliationForm.affiliateNumber}
+                  value={affiliationForm.searchTerm}
                   onChange={(event) =>
                     handleAffiliationInputChange(
-                      "affiliateNumber",
+                      "searchTerm",
                       event.target.value,
                     )
                   }
                   className={styles.fieldInput}
-                  placeholder="Ej: 123456789"
+                  placeholder="Ej: OSDE, Swiss Medical, PAMI..."
                 />
+                <button
+                  type="button"
+                  className={styles.searchButton}
+                  onClick={() => {
+                    void handleSearchObrasSociales();
+                  }}
+                  disabled={
+                    isSearchingObrasSociales ||
+                    affiliationForm.searchTerm.trim().length === 0
+                  }
+                >
+                  <Search size={16} />
+                  {isSearchingObrasSociales ? "Buscando..." : "Buscar"}
+                </button>
               </div>
+            </div>
 
-              <div className={styles.dateGrid}>
-                <div className={styles.fieldBlock}>
-                  <label className={styles.fieldLabel} htmlFor="startsAt">
-                    Desde
-                  </label>
-                  <div className={styles.inputWithIcon}>
-                    <input
-                      id="startsAt"
-                      type="date"
-                      value={affiliationForm.startsAt}
-                      onChange={(event) =>
-                        handleAffiliationInputChange(
-                          "startsAt",
-                          event.target.value,
-                        )
-                      }
-                      className={styles.fieldInput}
-                    />
-                    <CalendarDays size={18} className={styles.fieldIcon} />
-                  </div>
-                </div>
+            {obraSocialSearchResults.length > 0 ? (
+              <div className={styles.fieldBlock}>
+                <label className={styles.fieldLabel} htmlFor="obraSocialId">
+                  Seleccionar Obra Social *
+                </label>
+                <select
+                  id="obraSocialId"
+                  className={styles.selectorInput}
+                  value={affiliationForm.obraSocialId}
+                  onChange={(event) => {
+                    const obraSocialId = event.target.value;
+                    const obraSocial = obraSocialSearchResults.find(
+                      (item) => item.id === obraSocialId,
+                    );
+                    const activePlanes = (obraSocial?.planes ?? []).filter(
+                      (plan) => plan.activo !== false,
+                    );
 
-                <div className={styles.fieldBlock}>
-                  <label className={styles.fieldLabel} htmlFor="endsAt">
-                    Hasta
-                  </label>
-                  <div className={styles.inputWithIcon}>
-                    <input
-                      id="endsAt"
-                      type="date"
-                      value={affiliationForm.endsAt}
-                      onChange={(event) =>
-                        handleAffiliationInputChange(
-                          "endsAt",
-                          event.target.value,
-                        )
-                      }
-                      className={styles.fieldInput}
-                    />
-                    <CalendarDays size={18} className={styles.fieldIcon} />
-                  </div>
+                    setAffiliationForm((current) => ({
+                      ...current,
+                      obraSocialId,
+                      planId: activePlanes.some(
+                        (plan) => plan.id === current.planId,
+                      )
+                        ? current.planId
+                        : "",
+                    }));
+                  }}
+                >
+                  <option value="">Seleccione una obra social</option>
+                  {obraSocialSearchResults.map((obraSocial) => (
+                    <option key={obraSocial.id} value={obraSocial.id}>
+                      {obraSocial.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {requiresPlanSelection ? (
+              <div className={styles.fieldBlock}>
+                <label className={styles.fieldLabel} htmlFor="planId">
+                  Seleccionar Plan *
+                </label>
+                <select
+                  id="planId"
+                  className={styles.selectorInput}
+                  value={affiliationForm.planId}
+                  onChange={(event) =>
+                    handleAffiliationInputChange("planId", event.target.value)
+                  }
+                >
+                  <option value="">Seleccione un plan</option>
+                  {availablePlanes.map((plan) => (
+                    <option key={plan.id} value={plan.id}>
+                      {plan.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            <div className={styles.fieldBlock}>
+              <label className={styles.fieldLabel} htmlFor="affiliateNumber">
+                Numero de Afiliado *
+              </label>
+              <input
+                id="affiliateNumber"
+                type="text"
+                value={affiliationForm.affiliateNumber}
+                onChange={(event) =>
+                  handleAffiliationInputChange(
+                    "affiliateNumber",
+                    event.target.value,
+                  )
+                }
+                className={styles.fieldInput}
+                placeholder="Ej: 123456789"
+              />
+            </div>
+
+            <div className={styles.dateGrid}>
+              <div className={styles.fieldBlock}>
+                <label className={styles.fieldLabel} htmlFor="startsAt">
+                  Desde
+                </label>
+                <div className={styles.inputWithIcon}>
+                  <input
+                    id="startsAt"
+                    type="date"
+                    value={affiliationForm.startsAt}
+                    onChange={(event) =>
+                      handleAffiliationInputChange(
+                        "startsAt",
+                        event.target.value,
+                      )
+                    }
+                    className={styles.fieldInput}
+                  />
+                  <CalendarDays size={18} className={styles.fieldIcon} />
                 </div>
               </div>
 
               <div className={styles.fieldBlock}>
-                <label className={styles.fieldLabel} htmlFor="notes">
-                  Notas
+                <label className={styles.fieldLabel} htmlFor="endsAt">
+                  Hasta
                 </label>
-                <textarea
-                  id="notes"
-                  value={affiliationForm.notes}
-                  onChange={(event) =>
-                    handleAffiliationInputChange("notes", event.target.value)
-                  }
-                  className={styles.fieldTextarea}
-                  placeholder="Observaciones adicionales sobre la afiliacion"
-                  rows={4}
-                />
-              </div>
-
-              <div className={styles.checkboxGroup}>
-                <label className={styles.checkboxLabel}>
+                <div className={styles.inputWithIcon}>
                   <input
-                    type="checkbox"
-                    checked={affiliationForm.isCurrent}
+                    id="endsAt"
+                    type="date"
+                    value={affiliationForm.endsAt}
                     onChange={(event) =>
-                      handleAffiliationInputChange(
-                        "isCurrent",
-                        event.target.checked,
-                      )
+                      handleAffiliationInputChange("endsAt", event.target.value)
                     }
+                    className={styles.fieldInput}
                   />
-                  Afiliacion vigente
-                </label>
-                <label className={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={affiliationForm.isHolder}
-                    onChange={(event) =>
-                      handleAffiliationInputChange(
-                        "isHolder",
-                        event.target.checked,
-                      )
-                    }
-                  />
-                  Es titular
-                </label>
-                <label className={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={affiliationForm.isPrimary}
-                    onChange={(event) =>
-                      handleAffiliationInputChange(
-                        "isPrimary",
-                        event.target.checked,
-                      )
-                    }
-                  />
-                  Marcar como afiliacion principal
-                </label>
-              </div>
-
-              <footer className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={handleCloseAffiliationModal}
-                  disabled={isSavingAffiliation}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className={styles.primaryAction}
-                  disabled={isAffiliationSubmitDisabled}
-                >
-                  {isSavingAffiliation ? "Guardando..." : "Guardar Afiliacion"}
-                </button>
-              </footer>
-            </form>
-          </div>
-        </div>
-      ) : null}
-      {isVerificacionModalOpen && verificandoContacto ? (
-        <div
-          className={styles.modalOverlay}
-          onClick={handleCloseVerificacionModal}
-        >
-          <div
-            className={styles.modalDialog}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="verificacion-modal-title"
-          >
-            <header className={styles.modalHeader}>
-              <div>
-                <h2 id="verificacion-modal-title" className={styles.modalTitle}>
-                  {verificandoContacto?.tipo === "EMAIL"
-                    ? "Verificar email"
-                    : "Verificar contacto"}
-                </h2>
-                <p className={styles.modalSubtitle}>
-                  {verificandoContacto?.valor ??
-                    (verificandoContacto?.tipo === "EMAIL"
-                      ? "Tu email"
-                      : "Tu contacto")}
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.modalCloseButton}
-                onClick={handleCloseVerificacionModal}
-                aria-label="Cerrar"
-                disabled={otpStep === "sending"}
-              >
-                <X size={22} />
-              </button>
-            </header>
-
-            <div className={styles.modalForm}>
-              {otpStep === "waiting_whatsapp" ? (
-                <div className={styles.fieldBlock}>
-                  <p className={styles.fieldLabel}>
-                    {verificandoContacto?.tipo === "EMAIL" ? (
-                      <>
-                        Te enviamos un código de 6 dígitos a{" "}
-                        <strong>
-                          {verificandoContacto.valor ?? "tu email"}
-                        </strong>
-                        . Ingresalo para confirmar tu email.
-                      </>
-                    ) : (
-                      <>
-                        Te enviamos un mensaje de WhatsApp a{" "}
-                        <strong>
-                          {verificandoContacto?.valor ?? "tu celular"}
-                        </strong>
-                        . Toca el boton <strong>Validar</strong> en ese mensaje
-                        para confirmar tu numero.
-                      </>
-                    )}
-                  </p>
-                  {verificandoContacto?.tipo === "EMAIL" ? (
-                    <div style={{ marginTop: "0.75rem" }}>
-                      <OtpCodeInput
-                        value={otpCode}
-                        onChange={setOtpCode}
-                        isInvalid={!!otpError}
-                        autoFocus
-                      />
-                    </div>
-                  ) : (
-                    <p
-                      className={styles.fieldLabel}
-                      style={{
-                        marginTop: "0.5rem",
-                        opacity: 0.6,
-                        fontSize: "0.85em",
-                      }}
-                    >
-                      Esperando confirmacion...
-                    </p>
-                  )}
-                  {otpError ? (
-                    <p className={styles.profileFeedbackError}>{otpError}</p>
-                  ) : null}
+                  <CalendarDays size={18} className={styles.fieldIcon} />
                 </div>
-              ) : (
-                <div className={styles.fieldBlock}>
-                  <p className={styles.fieldLabel}>
-                    {verificandoContacto?.tipo === "EMAIL"
-                      ? "Te enviaremos un email para confirmar que te pertenece."
-                      : "Te enviaremos un mensaje de WhatsApp a tu celular para confirmar que es tuyo."}
-                  </p>
-                  {otpError ? (
-                    <p className={styles.profileFeedbackError}>{otpError}</p>
-                  ) : null}
-                </div>
-              )}
-
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={handleCloseVerificacionModal}
-                  disabled={otpStep === "sending"}
-                >
-                  Cancelar
-                </button>
-                {otpStep === "waiting_whatsapp" ? (
-                  <button
-                    type="button"
-                    className={styles.secondaryAction}
-                    onClick={() => void handleSolicitarOtp()}
-                    disabled={resendCooldown > 0}
-                  >
-                    {resendCooldown > 0
-                      ? `Reenviar en ${resendCooldown}s`
-                      : verificandoContacto?.tipo === "EMAIL"
-                        ? "Reenviar código"
-                        : "Reenviar mensaje"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.primaryAction}
-                    onClick={() => void handleSolicitarOtp()}
-                    disabled={otpStep === "sending"}
-                  >
-                    {otpStep === "sending" ? "Enviando..." : "Enviar mensaje"}
-                  </button>
-                )}
-                {otpStep === "waiting_whatsapp" &&
-                verificandoContacto?.tipo === "EMAIL" ? (
-                  <button
-                    type="button"
-                    className={styles.primaryAction}
-                    onClick={() => void handleConfirmarOtp()}
-                    disabled={otpCode.length !== 6 || isConfirmingOtp}
-                  >
-                    {isConfirmingOtp ? "Confirmando..." : "Confirmar"}
-                  </button>
-                ) : null}
               </div>
             </div>
+
+            <div className={styles.fieldBlock}>
+              <label className={styles.fieldLabel} htmlFor="notes">
+                Notas
+              </label>
+              <textarea
+                id="notes"
+                value={affiliationForm.notes}
+                onChange={(event) =>
+                  handleAffiliationInputChange("notes", event.target.value)
+                }
+                className={styles.fieldTextarea}
+                placeholder="Observaciones adicionales sobre la afiliacion"
+                rows={4}
+              />
+            </div>
+
+            <div className={styles.checkboxGroup}>
+              <label className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={affiliationForm.isCurrent}
+                  onChange={(event) =>
+                    handleAffiliationInputChange(
+                      "isCurrent",
+                      event.target.checked,
+                    )
+                  }
+                />
+                Afiliacion vigente
+              </label>
+              <label className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={affiliationForm.isHolder}
+                  onChange={(event) =>
+                    handleAffiliationInputChange(
+                      "isHolder",
+                      event.target.checked,
+                    )
+                  }
+                />
+                Es titular
+              </label>
+              <label className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={affiliationForm.isPrimary}
+                  onChange={(event) =>
+                    handleAffiliationInputChange(
+                      "isPrimary",
+                      event.target.checked,
+                    )
+                  }
+                />
+                Marcar como afiliacion principal
+              </label>
+            </div>
+
+            <footer className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.secondaryAction}
+                onClick={handleCloseAffiliationModal}
+                disabled={isSavingAffiliation}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className={styles.primaryAction}
+                disabled={isAffiliationSubmitDisabled}
+              >
+                {isSavingAffiliation ? "Guardando..." : "Guardar Afiliacion"}
+              </button>
+            </footer>
+          </form>
+        </BottomSheet>
+      ) : null}
+      {isVerificacionModalOpen && verificandoContacto ? (
+        <BottomSheet
+          open
+          onClose={handleCloseVerificacionModal}
+          title={
+            verificandoContacto.tipo === "EMAIL"
+              ? "Verificar email"
+              : "Verificar contacto"
+          }
+          subtitle={
+            verificandoContacto.valor ??
+            (verificandoContacto.tipo === "EMAIL" ? "Tu email" : "Tu contacto")
+          }
+          tone={variant}
+          centrado
+          bloqueado={otpStep === "sending"}
+        >
+          <div className={styles.modalForm}>
+            {otpStep === "waiting_whatsapp" ? (
+              <div className={styles.fieldBlock}>
+                <p className={styles.fieldLabel}>
+                  {verificandoContacto?.tipo === "EMAIL" ? (
+                    <>
+                      Te enviamos un código de 6 dígitos a{" "}
+                      <strong>{verificandoContacto.valor ?? "tu email"}</strong>
+                      . Ingresalo para confirmar tu email.
+                    </>
+                  ) : (
+                    <>
+                      Te enviamos un mensaje de WhatsApp a{" "}
+                      <strong>
+                        {verificandoContacto?.valor ?? "tu celular"}
+                      </strong>
+                      . Toca el boton <strong>Validar</strong> en ese mensaje
+                      para confirmar tu numero.
+                    </>
+                  )}
+                </p>
+                {verificandoContacto?.tipo === "EMAIL" ? (
+                  <div style={{ marginTop: "0.75rem" }}>
+                    <OtpCodeInput
+                      value={otpCode}
+                      onChange={setOtpCode}
+                      isInvalid={!!otpError}
+                      autoFocus
+                    />
+                  </div>
+                ) : (
+                  <p
+                    className={styles.fieldLabel}
+                    style={{
+                      marginTop: "0.5rem",
+                      opacity: 0.6,
+                      fontSize: "0.85em",
+                    }}
+                  >
+                    Esperando confirmacion...
+                  </p>
+                )}
+                {otpError ? (
+                  <p className={styles.profileFeedbackError}>{otpError}</p>
+                ) : null}
+              </div>
+            ) : (
+              <div className={styles.fieldBlock}>
+                <p className={styles.fieldLabel}>
+                  {verificandoContacto?.tipo === "EMAIL"
+                    ? "Te enviaremos un email para confirmar que te pertenece."
+                    : "Te enviaremos un mensaje de WhatsApp a tu celular para confirmar que es tuyo."}
+                </p>
+                {otpError ? (
+                  <p className={styles.profileFeedbackError}>{otpError}</p>
+                ) : null}
+              </div>
+            )}
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.secondaryAction}
+                onClick={handleCloseVerificacionModal}
+                disabled={otpStep === "sending"}
+              >
+                Cancelar
+              </button>
+              {otpStep === "waiting_whatsapp" ? (
+                <button
+                  type="button"
+                  className={styles.secondaryAction}
+                  onClick={() => void handleSolicitarOtp()}
+                  disabled={resendCooldown > 0}
+                >
+                  {resendCooldown > 0
+                    ? `Reenviar en ${resendCooldown}s`
+                    : verificandoContacto?.tipo === "EMAIL"
+                      ? "Reenviar código"
+                      : "Reenviar mensaje"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.primaryAction}
+                  onClick={() => void handleSolicitarOtp()}
+                  disabled={otpStep === "sending"}
+                >
+                  {otpStep === "sending" ? "Enviando..." : "Enviar mensaje"}
+                </button>
+              )}
+              {otpStep === "waiting_whatsapp" &&
+              verificandoContacto?.tipo === "EMAIL" ? (
+                <button
+                  type="button"
+                  className={styles.primaryAction}
+                  onClick={() => void handleConfirmarOtp()}
+                  disabled={otpCode.length !== 6 || isConfirmingOtp}
+                >
+                  {isConfirmingOtp ? "Confirmando..." : "Confirmar"}
+                </button>
+              ) : null}
+            </div>
           </div>
-        </div>
+        </BottomSheet>
       ) : null}
     </section>
   );

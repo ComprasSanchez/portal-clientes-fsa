@@ -445,11 +445,15 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [x] El aviso "📸 ¡Ya está tu foto con Papá Noel!" (campanita y push, uno por día) trae `actionUrl: "/socios?view=fin-de-anio-fotos"`: al tocarlo, abrir "Mis fotos".
 - Errores: `CALENDARIO_SIN_ACCESO` (igual que el calendario).
 
-**Mi perfil: cambiar email (11/12/2026)** (no es de Fin de año, pero lo ve el socio)
+**Mi perfil: cambiar email (11/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 18/12, en `dev`, sin publicar: pantalla `/perfil/email` en vez de ventana)
 - Un solo email para entrar y para los avisos: al cambiarlo se cambia el de la cuenta y queda principal y verificado en la ficha (el viejo queda como secundario y no se muestra).
-- [ ] En Mi perfil, "Correo electrónico" muestra `GET /api/v2/mobile/me/email` → `{ ok, email }` (con el que entra). Al tocarlo, hoja "Cambiar email": "Con este email entrás al portal y a la app, y es al que te escribimos. Hoy es **{email}**."; si el email principal de la ficha es otro, aviso "Los avisos te están llegando a **{email de la ficha}**. Si querés usar ese, escribilo abajo y te queda uno solo."; campo "Email nuevo" y botón "Enviarme un código".
-- [ ] `POST /api/v2/mobile/me/email` `{ email }` → `{ ok, destinationMasked, expiresAt }`. Paso 2: "Te mandamos un código de 6 números a **{destinationMasked}**. Escribilo para confirmar que el email es tuyo.", código de 6, "Confirmar", "Reenviar código" y "Usar otro email".
-- [ ] `POST /api/v2/mobile/me/email/codigo` `{ code }` → `{ ok, email }`. Cerrar la hoja, mensaje "Listo: desde ahora entrás con {email} y te escribimos ahí." y recargar el perfil. Desde ese momento la app tiene que ofrecer ese email para entrar.
+- [x] En Mi perfil, "Correo electrónico" muestra `GET /api/v2/mobile/me/email` → `{ ok, email }` (con el que entra). Al tocarlo, ventana "Cambiar email": "Con este email entrás al portal y a la app, y es al que te escribimos. Hoy es **{email}**."; si el email principal de la ficha es otro, aviso "Los avisos te están llegando a **{email de la ficha}**. Si querés usar ese, escribilo abajo y te queda uno solo."; campo "Email nuevo" y botón "Enviarme un código".
+- [x] `POST /api/v2/mobile/me/email` `{ email }` → `{ ok, destinationMasked, expiresAt }`. Paso 2: "Te mandamos un código de 6 números a **{destinationMasked}**. Escribilo para confirmar que el email es tuyo.", código de 6, "Confirmar", "Reenviar código" y "Usar otro email".
+- [x] `POST /api/v2/mobile/me/email/codigo` `{ code }` → `{ ok, email }`. Cerrar la ventana, mensaje "Listo: desde ahora entrás con {email} y te escribimos ahí." y recargar el perfil. Desde ese momento la app tiene que ofrecer ese email para entrar.
+- [x] (18/12/2026) Textos más simples (cambiaron en el portal; reemplazan los de arriba) (hecho en la app el 18/12, en `dev`):
+  - Arriba del campo, solo: "Tu email actual es **{email}**." Sacar "Con este email entrás al portal y a la app, y es al que te escribimos." y el aviso "Los avisos te están llegando a…".
+  - Al confirmar: "Listo, tu email ahora es {email}."
+  - `AUTH_EMAIL_IN_USE`: "Ese email ya está en uso en otra cuenta. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo."
 - Errores (details en camelCase): `AUTH_EMAIL_INVALID` "Revisá el email: parece que no está bien escrito.", `AUTH_EMAIL_SAME` "Ya estás usando ese email.", `AUTH_EMAIL_IN_USE` "Ese email ya tiene otra cuenta en el portal. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.", `AUTH_EMAIL_NOT_LINKED` "Primero tenés que validar tu identidad.", `AUTH_EMAIL_CODE_INVALID` (con `remainingAttempts`), `AUTH_EMAIL_CODE_EXPIRED`, `AUTH_EMAIL_CODE_LOCKED`, `AUTH_EMAIL_RESEND_COOLDOWN` (`retryAfterSec`), `AUTH_EMAIL_RESEND_LIMIT`, `AUTH_EMAIL_SEND_FAILED`, `AUTH_EMAIL_CHANGE_NOT_STARTED`, `AUTH_EMAIL_CHANGE_FAILED` (mismos textos que el portal, `src/lib/auth-nuevo.ts`).
 
 **Validar identidad con el email de la cuenta (14/12/2026)** (no es de Fin de año, pero lo ve el socio)
@@ -460,16 +464,30 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] Al tocarla: `POST /api/v2/mobile/me/identidad/contacto` `{ channel: "email" }` (ruta nueva en la app, igual que la web) → `{ validation: { destination_masked } }` y la misma pantalla de código de siempre (`POST /api/v2/mobile/me/identidad/validacion/codigo`).
 - [ ] Texto de ayuda con esa opción: "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
 
-**Olvidé mi contraseña: límite de códigos (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
-- [ ] `POST /api/v2/mobile/auth/password/forgot` ahora puede responder 429 `AUTH_PASSWORD_RECOVERY_LIMIT` (más de 5 códigos por hora para el mismo email). Texto: "Ya pediste varios códigos. Esperá una hora y probá de nuevo."
+**Olvidé mi contraseña: límite de códigos (17/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 18/12, en `dev`, sin publicar)
+- [x] `POST /api/v2/mobile/auth/password/forgot` ahora puede responder 429 `AUTH_PASSWORD_RECOVERY_LIMIT` (más de 5 códigos por hora para el mismo email). Texto: "Ya pediste varios códigos. Esperá una hora y probá de nuevo."
 
-**Fotos con Papá Noel para el personal (17/12/2026)** (hecho en la app en `dev`, sin publicar)
+**Fotos con Papá Noel para el personal (17/12/2026)** (publicado en la app el 17/12, en 1.4.1 y 1.4.0)
 - [x] Más → Colaboradores → "Fotos con Papá Noel", solo si `GET .../colaborador/calendario/permiso` da `habilitado`. DNI → nombre → sacar la foto o elegir varias de la galería → subir; ve las del socio y puede borrar.
 - [x] Con la cámara sale en JPG: la app baja la calidad hasta que la foto en base64 entre en 1,9 millones de caracteres, porque bff-gateway acepta pedidos de hasta 2 MB.
-- [x] Galería: el selector es una página web mínima dentro de la app (sin versión nueva en las tiendas). Achica como el portal (2400 px, WebP o JPG) y, si no entra en el tope, baja el tamaño y no la calidad. Falta probarla en iPhone.
+- [x] Galería: el selector es una página web mínima dentro de la app (sin versión nueva en las tiendas). Achica como el portal (2400 px, WebP o JPG) y, si no entra en el tope, baja el tamaño y no la calidad. Probada en Android; falta probarla en iPhone.
 
 **CORA: sin chat flotante (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
 - [ ] En el portal, la burbuja del chat de atención ya no aparece en CORA (queda solo en el Inicio de Socios). En la app: no mostrar la burbuja (`ChatFab`, prop `showChat` de `AppScreen`) en las pantallas de CORA.
+
+**Mi perfil: todas las ventanas iguales y arriba del teclado (18/12/2026)** (no es de Fin de año, pero lo ve el socio)
+- Por qué: en algunos celulares la ventana "Cambiar email" subía desde abajo y el teclado la tapaba (no se veía el campo ni el botón).
+- En el portal, todas las ventanas de Mi perfil se abren igual: popup centrado, con título, texto chico abajo (si tiene), X para cerrar y el mismo fundido al aparecer. Son: Cambiar email, Tu sucursal favorita, Editar datos personales, Editar teléfono / Editar correo electrónico, Elegir domicilio, Añadir nuevo domicilio, Verificar email / Verificar contacto (y Agregar afiliación, hoy oculta).
+- Mientras guarda (o manda el código) no se puede cerrar: la X queda deshabilitada y tocar afuera no hace nada.
+- Cuando se abre el teclado, la ventana se achica al espacio que queda libre y se puede desplazar adentro.
+- [ ] En la app: que ninguna pantalla u hoja de Mi perfil quede tapada por el teclado (campos y botón "Confirmar"/"Guardar" siempre visibles, ej. `KeyboardAvoidingView` + scroll). Si la app usa hojas que suben desde abajo, alcanza con que suban arriba del teclado; no hace falta que sean popups.
+- [ ] En la app: no dejar cerrar la hoja mientras guarda o manda un código.
+- Textos de títulos y bajadas: los mismos de siempre (no cambiaron).
+
+**Un solo email para todos los clientes (18/12/2026)** (no es de Fin de año; la app no tiene que hacer nada)
+- Donde la ficha tiene otro email (o ninguno), queda como principal y verificado el email con el que la persona entra. Lo hace un script del gateway (`scripts/alinear-emails-cuenta-ficha.ts`); además el gateway ya lo hacía solo al entrar. Revisado en producción el 18/12 (unas 6700 fichas para alinear); **falta correrlo para todos**.
+- Efecto en la app: en Mi perfil, "Correo electrónico" va a mostrar el mismo email con el que se entra.
+- Cuentas con el email sin confirmar no se tocaron.
 
 **No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 
