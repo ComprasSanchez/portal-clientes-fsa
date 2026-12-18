@@ -485,7 +485,7 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - Textos de títulos y bajadas: los mismos de siempre (no cambiaron).
 
 **Un solo email para todos los clientes (18/12/2026)** (no es de Fin de año; la app no tiene que hacer nada)
-- Donde la ficha tiene otro email (o ninguno), queda como principal y verificado el email con el que la persona entra. Lo hace un script del gateway (`scripts/alinear-emails-cuenta-ficha.ts`); además el gateway ya lo hacía solo al entrar. Revisado en producción el 18/12 (unas 6700 fichas para alinear); **falta correrlo para todos**.
+- Se corrió una vez en producción el 18/12/2026: en unas 6250 fichas que tenían otro email (o ninguno) quedó como principal y verificado el email con el que la persona entra. De ahí en más lo mantiene el gateway solo, cada vez que alguien entra.
 - Efecto en la app: en Mi perfil, "Correo electrónico" va a mostrar el mismo email con el que se entra.
 - Cuentas con el email sin confirmar no se tocaron.
 

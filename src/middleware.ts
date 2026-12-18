@@ -9,6 +9,8 @@ const isPublicRoute = (pathname: string) => {
     pathname.startsWith("/portal-pedidos/") ||
     pathname === "/politica-de-privacidad" ||
     pathname === "/eliminar-cuenta" ||
+    // QR de descarga de la app.
+    pathname === "/app" ||
     pathname === "/evento/bases" ||
     // Login y registro nuevos (cada paso con su URL).
     pathname === "/ingresar" ||
