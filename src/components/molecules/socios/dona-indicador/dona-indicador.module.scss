@@ -105,6 +105,20 @@
   --dona-principal: 1.5625rem;
 }
 
+.principal {
+  font-size: var(--dona-principal);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #17343d;
+  overflow-wrap: anywhere;
+}
+
+.secundario {
+  font-size: var(--fs-badge, 0.75rem);
+  line-height: 1.25;
+  color: #5f7c85;
+}
+
 /* En celular todo más chico para que entre sin cortarse. */
 @media (max-width: 639px) {
   .dona {
@@ -121,101 +135,7 @@
     --dona-principal: 1.25rem;
   }
 
-  .detalle {
-    font-size: var(--fs-badge, 0.75rem);
-  }
-
   .secundario {
     font-size: 0.6875rem;
   }
-}
-
-.svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.track,
-.arc {
-  fill: none;
-  stroke-width: 9;
-}
-
-.track {
-  stroke-opacity: 0.15;
-}
-
-.arc {
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 3px currentColor);
-  transition: stroke-dasharray 0.4s ease;
-}
-
-.centro {
-  position: absolute;
-  inset: 18%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-}
-
-.principal {
-  font-size: var(--dona-principal);
-  font-weight: 700;
-  line-height: 1.1;
-  color: #17343d;
-  overflow-wrap: anywhere;
-}
-
-.secundario {
-  font-size: var(--fs-badge, 0.75rem);
-  line-height: 1.25;
-  color: #5f7c85;
-}
-
-.detalle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: var(--fs-sm, 0.875rem);
-  color: #5f7c85;
-}
-
-.calificacion {
-  font-weight: 700;
-}
-
-.linea {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.tramo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  white-space: nowrap;
-
-  @media (max-width: 639px) {
-    white-space: normal;
-  }
-}
-
-.separador {
-  margin-right: 0.15rem;
-  color: #a3b6bb;
-}
-
-.sube {
-  color: #00B33C;
-}
-
-.baja {
-  color: #E60026;
 }

@@ -21,12 +21,7 @@ import {
   BoxIcon,
   PackageCheck,
   BadgeCheck,
-  Building2,
-  CalendarDays,
-  ChartPie,
-  Gauge,
   LayoutDashboard,
-  Store,
   Trophy,
   QrCode,
   PartyPopper,
@@ -75,9 +70,9 @@ type MenuLeaf = {
   icon: React.ComponentType<{ size?: number; className?: string }>;
 };
 
-/** Tercer nivel (ej. sub-secciones de Ventas). Sin `id`, se muestra apagado: todavía no existe. */
+/** Tercer nivel (ej. sub-secciones de Ventas). */
 type MenuSubItem = {
-  id?: SociosView;
+  id: SociosView;
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
 };
@@ -101,11 +96,7 @@ const childIncluye = (child: MenuChild, view: SociosView) =>
 const ventasSubItems: MenuSubItem[] = [
   { id: "colaboradores-ventas", label: "Resumen", icon: LayoutDashboard },
   { id: "colaboradores-ventas-como-te-fue", label: "Cómo te fue", icon: Trophy },
-  { label: "Día a día", icon: CalendarDays },
-  { label: "Ritmo de trabajo", icon: Gauge },
-  { label: "Ranking de la empresa", icon: Building2 },
-  { label: "Ranking de la sucursal", icon: Store },
-  { label: "Mix de venta", icon: ChartPie },
+  // Próximas: Día a día, Ritmo de trabajo, Ranking de la empresa, Ranking de la sucursal y Mix de venta.
 ];
 
 const colaboradoresMenuItem = (
@@ -431,24 +422,17 @@ export function SociosSidebar({
                                     <ul id={subId} className="ml-3 mt-1 space-y-0.5 border-l border-[#d3dee2] pl-2">
                                       {child.children.map((sub) => {
                                         const SubIcon = sub.icon;
-                                        const subView = sub.id;
-                                        const isSubActive = subView === currentView;
+                                        const isSubActive = sub.id === currentView;
                                         return (
                                           <li key={sub.label}>
                                             <button
-                                              onClick={subView ? () => handleNavigate(subView) : undefined}
-                                              disabled={!subView}
-                                              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${isSubActive ? "bg-[#dcebef] font-semibold text-[#007c98]" : subView ? "font-medium text-[#32505a] hover:bg-[#e2ecef]" : "cursor-not-allowed font-medium text-[#9bb3ba]"}`}
+                                              onClick={() => handleNavigate(sub.id)}
+                                              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${isSubActive ? "bg-[#dcebef] font-semibold text-[#007c98]" : "font-medium text-[#32505a] hover:bg-[#e2ecef]"}`}
                                               aria-current={isSubActive ? "page" : undefined}
                                               type="button"
                                             >
                                               <SubIcon size={15} className="shrink-0" />
                                               <span className="flex-1">{sub.label}</span>
-                                              {!subView && (
-                                                <span className="rounded-full bg-[#eef4f5] px-1.5 py-0.5 text-[10px] font-semibold text-[#7d969d]">
-                                                  Pronto
-                                                </span>
-                                              )}
                                             </button>
                                           </li>
                                         );

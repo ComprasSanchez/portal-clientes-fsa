@@ -1,0 +1,127 @@
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: repeat(var(--slides), minmax(0, 1fr));
+  gap: 1rem;
+  outline: none;
+
+  &:focus-visible {
+    border-radius: 1.1rem;
+    box-shadow: 0 0 0 3px var(--tone-focus-ring);
+  }
+
+  /* En celular: carrusel, un slide por pantalla. */
+  @media (max-width: 639px) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+.slide {
+  display: flex;
+  min-width: 0;
+
+  > * {
+    flex: 1;
+  }
+
+  @media (max-width: 639px) {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* Copias para dar la vuelta: solo existen en el carrusel del celular. */
+.copia {
+  @media (min-width: 640px) {
+    display: none !important;
+  }
+}
+
+/* Subgrid: la fila N de cada slide mide lo mismo en todos, así quedan alineados. */
+.alineadas {
+  @media (min-width: 640px) {
+    grid-template-rows: repeat(var(--filas), auto);
+    row-gap: 0;
+
+    > .slide {
+      display: grid;
+      grid-row: span var(--filas);
+      grid-template-rows: subgrid;
+
+      > * {
+        display: grid;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        row-gap: 1.25rem;
+      }
+    }
+  }
+}
+
+/* Flechas y puntitos arriba del carrusel; solo en celular. */
+.controles {
+  display: none;
+
+  @media (max-width: 639px) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.puntos {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.flecha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--tone-border);
+  border-radius: 999px;
+  color: var(--tone-primary);
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--tone-soft);
+  }
+}
+
+.punto {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--tone-border);
+  cursor: pointer;
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.puntoActual {
+  width: 1.25rem;
+  background: var(--tone-primary);
+}

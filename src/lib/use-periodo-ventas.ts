@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   hoyCordoba,
   hrefVentas,
@@ -16,7 +16,6 @@ import type { SociosView } from "@/types/socios";
 export function usePeriodoVentas(view: SociosView) {
   const hoy = useMemo(() => hoyCordoba(), []);
   const meses = useMemo(() => ultimosMeses(hoy), [hoy]);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const periodo = useMemo(() => periodoDeParams(searchParams, hoy), [searchParams, hoy]);
   const clavePeriodo = `${periodo.modo}|${periodo.valor}`;
@@ -27,8 +26,8 @@ export function usePeriodoVentas(view: SociosView) {
     setClavePrevia(clavePeriodo);
     setModo(periodo.modo);
   }
-  const aplicar = (nuevo: PeriodoVentas) =>
-    router.replace(hrefVentas(view, nuevo), { scroll: false });
+  // Cambio solo de la URL, sin ir al servidor: Next sincroniza `useSearchParams` con el history nativo.
+  const aplicar = (nuevo: PeriodoVentas) => window.history.replaceState(null, "", hrefVentas(view, nuevo));
 
   return { hoy, meses, periodo, clavePeriodo, modo, setModo, aplicar };
 }

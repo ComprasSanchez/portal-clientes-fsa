@@ -22,17 +22,6 @@ export type IndicadorPrincipal = IndicadorSecundario & {
   variacion: number | null;
 };
 
-/** Ritmo: solo porcentaje (sin valor), venta por día y variaciones de tickets. */
-export type IndicadorRitmo = {
-  /** Cumplimiento; puede pasar de 100. */
-  porcentaje: number;
-  ventaPorDia: { promedio: number; mediana: number } | null;
-  /** %, con signo. */
-  variacionTicketsPorDia: number | null;
-  /** %, con signo. */
-  variacionTicket: number | null;
-};
-
 /** Tu parte de la sucursal. */
 export type IndicadorParteSucursal = {
   /** Tu participación en la venta de la sucursal, en %; va en el centro. */
@@ -85,7 +74,6 @@ export type PortalResumenColaboradorResponse = {
     venta: IndicadorPrincipal | null;
     tickets: IndicadorPrincipal | null;
     ticketPromedio: IndicadorPrincipal | null;
-    ritmo: IndicadorRitmo | null;
   };
   indicadoresSecundarios: {
     tareas: IndicadorSecundario | null;
@@ -96,3 +84,91 @@ export type PortalResumenColaboradorResponse = {
   };
   metas: MetasResumen | null;
 };
+
+/** Venta, tickets y ticket promedio de alguien (o un promedio) en el período. */
+type TotalesRendimiento = {
+  venta: number;
+  tickets: number;
+  ticketPromedio: number;
+};
+
+export type OperadorLocal = {
+  nombreOperador: string;
+  venta: number;
+  tickets: number;
+  /** % de la venta del local. */
+  parte: number;
+  vos: boolean;
+};
+
+/** GET /mi-rendimiento: "Cómo te fue". Cada bloque en `null` se muestra sin datos. */
+export type PortalMiRendimientoResponse = {
+  periodo: "dia" | "mes";
+  desde: string;
+  hasta: string;
+  vos:
+    | (TotalesRendimiento & {
+        diasTrabajados: number;
+        ventaPorDia: number;
+        ticketsPorDia: number;
+        /** %, con signo. */
+        variacion: { venta: number | null; tickets: number | null; ticketPromedio: number | null } | null;
+      })
+    | null;
+  /** Tu mes anterior completo: contra esto se mide lo esperado. */
+  esperado:
+    | (TotalesRendimiento & {
+        desde: string;
+        hasta: string;
+        diasTrabajados: number;
+        ventaPorDia: number;
+        ticketsPorDia: number;
+      })
+    | null;
+  local: {
+    nombreSucursal: string;
+    operadores: OperadorLocal[];
+    venta: number;
+    tickets: number;
+    /** Por operador. */
+    ventaPromedio: number;
+    ventaPorDia: number;
+    /** Por operador. */
+    ticketsPromedio: number;
+    ticketsPorDia: number;
+    ticketPromedio: number;
+    parte: number;
+    partePareja: number;
+  } | null;
+  empresa: {
+    sucursales: number;
+    filas: number;
+    operadores: number;
+    diasOperador: number;
+    venta: number;
+    tickets: number;
+    /** Por operador. */
+    ventaPromedio: number;
+    ventaPorDia: number;
+    /** Por operador. */
+    ticketsPromedio: number;
+    ticketsPorDia: number;
+    ticketPromedio: number;
+  } | null;
+  top: {
+    primero: TotalesRendimiento & { nombreOperador: string; nombreSucursal: string };
+    vos: RankingResumen | null;
+  } | null;
+  /** Cuánto más (o menos) que cada referencia, en % con signo. */
+  contra: {
+    local: TotalesRendimiento | null;
+    empresa: TotalesRendimiento | null;
+    top: TotalesRendimiento | null;
+  } | null;
+  /** Tu venta de cada día del período (o del mes del día elegido). */
+  dias: { fecha: string; venta: number; tickets: number }[] | null;
+  /** Tus tickets y tu ticket promedio por hora (0-23). */
+  ticketHora: { hora: number; tickets: number; ticketPromedio: number }[] | null;
+  objetivos: Record<string, { valor: number; referencia: number; cumplido: boolean }> | null;
+};
+

@@ -5,6 +5,7 @@ import { PeriodoFilter } from "@/components/molecules/socios/periodo-filter/peri
 import SegmentedControl from "@/components/molecules/segmented-control/segmented-control";
 import { hrefVentas } from "@/lib/portal-ventas-colaborador";
 import type { PeriodoVentasState } from "@/lib/use-periodo-ventas";
+import { SociosVentasBienvenida } from "./SociosVentasBienvenida";
 import styles from "./SociosVentasEncabezado.module.scss";
 
 const MODOS = [
@@ -24,6 +25,7 @@ export function SociosVentasEncabezado({ seccion, estado, disabled = false }: So
   const { hoy, meses, periodo, clavePeriodo, modo, setModo, aplicar } = estado;
   return (
     <>
+      <SociosVentasBienvenida />
       <header className={styles.pageHeader}>
         <Breadcrumb
           items={[
