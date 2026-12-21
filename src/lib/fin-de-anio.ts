@@ -4,6 +4,9 @@
 import type { TextoLegalSeccion } from "@/components/molecules/texto-legal/texto-legal";
 import type { CalendarioCasilla, CalendarioEstadoCasilla, CalendarioPremio } from "@/types/portal-calendario";
 
+/** 40000 → "40.000", igual que el saldo de puntos. */
+const miles = (n: number) => new Intl.NumberFormat("es-AR").format(n);
+
 /** Se prende con NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO=true; apagado, la sección no aparece. */
 export const isFinDeAnioActivo = () => process.env.NEXT_PUBLIC_FIN_DE_ANIO_ACTIVO === "true";
 
@@ -517,11 +520,11 @@ export function textosDeCasilla(
         titulo: `Acertaste ${t.aciertos ?? 1} de ${t.preguntas ?? c.preguntas.length}`,
         detalle: t.sinCuentaPuntos
           ? "Para sumar puntos, adherite al programa de puntos en tu sucursal."
-          : `Sumaste ${t.puntos} puntos.`,
+          : `Sumaste ${miles(t.puntos)} puntos.`,
         recuadro: null,
         lineas: [
           { texto: "Trivia", tamano: "l" },
-          { texto: `+${t.puntos} puntos`, tamano: "s" },
+          { texto: `+${miles(t.puntos)} puntos`, tamano: "s" },
         ],
       };
     }
@@ -531,7 +534,7 @@ export function textosDeCasilla(
             titulo: "¡Respuesta correcta!",
             detalle: t.sinCuentaPuntos
               ? "Para sumar puntos, adherite al programa de puntos en tu sucursal."
-              : `Sumaste ${t.puntos} puntos.`,
+              : `Sumaste ${miles(t.puntos)} puntos.`,
             recuadro: null,
             lineas: [
               { texto: "Trivia", tamano: "l" },
@@ -650,7 +653,7 @@ export function cartaDeRaspadita(
       gano: true,
       imagen: "/fin-de-anio/campana.webp",
       etiqueta,
-      titulo: `¡Ganaste ${premio.puntos} puntos!`,
+      titulo: `¡Ganaste ${miles(premio.puntos ?? 0)} puntos!`,
       detalle: sinCuentaPuntos ? ADHERITE : "Ya están en tu cuenta de puntos",
     };
   }
@@ -700,11 +703,11 @@ export function textosDeRaspadita(
   if (premio?.tipo === "PUNTOS") {
     return {
       ...base,
-      titulo: `¡Ganaste ${premio.puntos} puntos!`,
+      titulo: `¡Ganaste ${miles(premio.puntos ?? 0)} puntos!`,
       detalle: sinCuentaPuntos ? ADHERITE : "Ya los sumamos a tu cuenta de puntos.",
       lineas: [
         { texto: "¡Ganaste!", tamano: "l" },
-        { texto: `${premio.puntos} puntos`, tamano: "s" },
+        { texto: `${miles(premio.puntos ?? 0)} puntos`, tamano: "s" },
       ],
     };
   }
@@ -796,8 +799,8 @@ export function textoRegalo(r: {
 
 /** Cuánto suma la trivia: con varias preguntas, cada una vale su parte (como en eventos-back). */
 export function textoPuntosTrivia(puntos: number | null, preguntas: number): string {
-  if (puntos === null || preguntas <= 1) return `Respondé bien y sumá ${puntos ?? "X"} puntos.`;
-  return `Cada respuesta correcta suma ${Math.floor(puntos / preguntas)} puntos. Si acertás todas, ${puntos}.`;
+  if (puntos === null || preguntas <= 1) return `Respondé bien y sumá ${puntos === null ? "X" : miles(puntos)} puntos.`;
+  return `Cada respuesta correcta suma ${miles(Math.floor(puntos / preguntas))} puntos. Si acertás todas, ${miles(puntos)}.`;
 }
 
 /** Título del descuento de marca: el que escribió el colaborador o "¡50% OFF en Isdin!". */
