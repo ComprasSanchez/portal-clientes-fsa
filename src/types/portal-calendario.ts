@@ -29,7 +29,7 @@ export type CalendarioContenido =
     }
   | { tipo: "SORTEO"; cantidadRegalos: number; queSeGana?: string | null; imagenUrl?: string | null }
   | { tipo: "RASPADITA"; premios: Pick<CalendarioPremio, "tipo" | "puntos" | "queSeGana">[] }
-  | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null };
+  | { tipo: "DESCUENTO_GENERAL"; titulo: string; detalle: string | null; condiciones: string | null; imagenUrl?: string | null };
 
 /** Premio de la raspadita: puntos o un regalo. */
 export type CalendarioPremio = {

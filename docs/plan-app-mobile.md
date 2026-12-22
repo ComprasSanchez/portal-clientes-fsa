@@ -192,6 +192,7 @@ Con cualquiera de las dos, las sesiones mobile tienen que durar **semanas, no mi
 **Decidido (21/12/2026):**
 - CORA es una **sección aparte con su propia barra de abajo**: Inicio · Pedidos · Perfil · SocioSA (estrella, vuelve al Inicio de la app). "Mensual" y "Comprar" aparecen recién cuando sale su etapa; hasta entonces no se muestran, aunque se publique la app.
 - Se entra desde la pestaña **CORA** de la barra principal (Inicio · Pedidos · Puntos · CORA · Más; "Mi perfil" pasó a Más) y desde la fila CORA de Más. Todo lo de CORA (pestaña, fila, avisos) va en morado.
+- Barra de CORA: Inicio · Pedidos · Pedir (abre el pedido nuevo) · SocioSA (estrella, vuelve al Inicio) · Más. Más tiene Mi perfil, Notificaciones (categoría CORA), Chat de atención y Preguntas frecuentes (las del portal). Perfil de CORA: datos para los pedidos (celular confirmado, domicilio, sucursal), obra social y Mis recetas (`GET /portal/me/recetas`, nuevo en bff-cliente-web).
 - Colores del diseño: violeta `#A06ED9`, crema `#F4EBE2`, texto violeta profundo `#3E2559`. Tipografía: se queda Poppins (Filson Pro y BD Supper no, hasta confirmar la licencia).
 - La ven **todos los socios** con la cuenta validada.
 
@@ -213,8 +214,8 @@ Con cualquiera de las dos, las sesiones mobile tienen que durar **semanas, no mi
 **Etapas:**
 1. **Ver** (solo app + seguimiento en el BFF): sección CORA con Inicio, Pedidos y Seguimiento; avisos de CORA que abren la app.
 2. **Pedir**: nuevo pedido en 3 pasos con receta (cámara, galería o PDF); franja horaria en el BFF. Probablemente necesita versión nueva en las tiendas (galería y PDF).
-   - Primera entrega (21/12, en `dev`): **solo cámara** (sale por actualización automática). Mismo alta que el portal (`POST /portal/me/expedientes` + `/recetas`), con `politicaContacto` (MANANA | TARDE | null) nuevo en el BFF. Fuera por ahora: PDF, galería, "pedímela después", "Otro día" y "Lo pediste el…" (no existen en el servidor).
-3. **Mi pedido mensual**: endpoints nuevos en `cronicos-fsa` + BFF; pestaña "Mensual".
+   - Primera entrega (21/12, en `dev`): **solo cámara** (sale por actualización automática). Mismo alta que el portal (`POST /portal/me/expedientes` + `/recetas`), día de contacto con calendario (como el portal) y solo celulares confirmados; sin horario (se los contacta en el transcurso del día). Fuera por ahora: PDF, galería, "pedímela después", "Otro día" y "Lo pediste el…" (no existen en el servidor).
+3. **Mi pedido mensual**: endpoints nuevos en `cronicos-fsa` + BFF; pestaña "Mensual". Hecho en `dev` (22/12) salvo confirmar el pedido (3d): rutas `/portal/me/ciclos/:cicloId/...` en cronicos y BFF; en la app, lista de pedidos con mes abierto y pantalla para editar productos, receta y entrega.
 4. **Pagar con Mercado Pago** el pedido mensual desde la app: endpoint en `/portal/me`, vuelta a la app (`sociosa://` o link universal) y consulta del estado del pago.
 5. **Comprar ahora**: circuito nuevo (pedido puntual en Plex + Mercado Pago); pestaña "Comprar".
 

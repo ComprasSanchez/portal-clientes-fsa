@@ -38,6 +38,7 @@ import styles from "./calendario-contenido-editor.module.scss";
 
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : mensajeErrorCalendario(null));
 const OPCIONES_TIPO = TIPOS_DIA.map((t) => ({ value: t, label: TIPO_DIA_NOMBRE[t] }));
+const TIPOS_CON_FOTO = new Set<CalendarioTipoDia>(["SORTEO", "DESCUENTO_MARCA", "DESCUENTO_GENERAL"]);
 
 const MOTIVO_BLOQUEO = {
   PASADO: "Este día ya pasó y su contenido no se puede cambiar.",
@@ -60,7 +61,7 @@ export default function CalendarioContenidoEditor() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
-  // Foto elegida antes de guardar el sorteo: se sube recién al guardar.
+  // Foto elegida antes de guardar el día: se sube recién al guardar.
   const [fotoPendiente, setFotoPendiente] = useState<{ archivo: File; url: string } | null>(null);
 
   const cambiarPendiente = (archivo: File | null) =>
@@ -108,17 +109,17 @@ export default function CalendarioContenidoEditor() {
       void cargar();
       return;
     }
-    if (contenido.tipo === "SORTEO" && fotoPendiente) {
+    if (TIPOS_CON_FOTO.has(contenido.tipo) && fotoPendiente) {
       setSubiendoFoto(true);
       try {
         guardado = { ...guardado, imagenUrl: await subirFoto(editando.fecha, fotoPendiente.archivo) };
         cambiarPendiente(null);
       } catch (e) {
-        // El sorteo ya quedó guardado: se deja la hoja abierta para reintentar la foto.
+        // El día ya quedó guardado: se deja la hoja abierta para reintentar la foto.
         reemplazar(guardado);
         setEditando(guardado);
         cambiarPendiente(null);
-        setErrorFoto(`El sorteo quedó guardado, pero la foto no se pudo subir. ${mensaje(e)}`);
+        setErrorFoto(`El día quedó guardado, pero la foto no se pudo subir. ${mensaje(e)}`);
         return;
       } finally {
         setSubiendoFoto(false);
@@ -160,16 +161,23 @@ export default function CalendarioContenidoEditor() {
     }
   };
 
-  // Sorteo sin guardar: la foto queda pendiente y se sube con el Guardar.
-  const sorteoGuardado = editando?.contenido?.tipo === "SORTEO";
-  const fotoSorteo = editando && (
+  // Día sin guardar con este tipo: la foto queda pendiente y se sube con el Guardar.
+  const tipoGuardado = editando?.contenido?.tipo ?? null;
+  const tipoFoto = editando?.bloqueo ? tipoGuardado : tipo;
+  const yaGuardado = tipoFoto !== null && tipoGuardado === tipoFoto;
+  // Si cambia el tipo del día, la foto anterior no vale para el nuevo.
+  const fotoUrl = fotoPendiente?.url ?? (yaGuardado ? (editando?.imagenUrl ?? null) : null);
+  const esSorteo = tipoFoto === "SORTEO";
+  const campoFoto = editando && tipoFoto && TIPOS_CON_FOTO.has(tipoFoto) && (
     <SorteoImagen
-      imagenUrl={fotoPendiente?.url ?? editando.imagenUrl ?? null}
+      imagenUrl={fotoUrl}
       subiendo={subiendoFoto}
       error={errorFoto}
+      etiqueta={esSorteo ? undefined : "Foto del descuento (opcional)"}
+      vacio={esSorteo ? undefined : "Todavía no tiene foto. Se muestra arriba del recuadro de la fecha."}
       onElegir={(archivo) => {
         setErrorFoto(null);
-        if (!sorteoGuardado) return cambiarPendiente(archivo);
+        if (!yaGuardado) return cambiarPendiente(archivo);
         void cambiarFoto(() => subirFoto(editando.fecha, archivo));
       }}
       onQuitar={() => {
@@ -186,10 +194,22 @@ export default function CalendarioContenidoEditor() {
   const formulario = editando && tipo && (
     <>
       {tipo === "DESCUENTO_MARCA" && (
-        <DescuentoMarcaForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
+        <DescuentoMarcaForm
+          inicial={delTipo(editando.contenido, tipo)}
+          onGuardar={guardar}
+          error={errorGuardar}
+          foto={campoFoto}
+          fotoUrl={fotoUrl}
+        />
       )}
       {tipo === "DESCUENTO_GENERAL" && (
-        <DescuentoGeneralForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
+        <DescuentoGeneralForm
+          inicial={delTipo(editando.contenido, tipo)}
+          onGuardar={guardar}
+          error={errorGuardar}
+          foto={campoFoto}
+          fotoUrl={fotoUrl}
+        />
       )}
       {tipo === "TRIVIA" && (
         <TriviaForm inicial={delTipo(editando.contenido, tipo)} onGuardar={guardar} error={errorGuardar} />
@@ -199,8 +219,8 @@ export default function CalendarioContenidoEditor() {
           inicial={delTipo(editando.contenido, tipo)}
           onGuardar={guardar}
           error={errorGuardar}
-          foto={fotoSorteo}
-          fotoUrl={fotoPendiente?.url ?? editando.imagenUrl ?? null}
+          foto={campoFoto}
+          fotoUrl={fotoUrl}
         />
       )}
       {tipo === "RASPADITA" && (
@@ -272,9 +292,9 @@ export default function CalendarioContenidoEditor() {
                 ))}
               </ul>
             )}
+            {campoFoto}
             {editando.contenido?.tipo === "SORTEO" && (
               <>
-                {fotoSorteo}
                 <SorteoGanadores key={editando.fecha} fecha={editando.fecha} onConfirmado={() => void cargar()} />
               </>
             )}
@@ -292,6 +312,8 @@ export default function CalendarioContenidoEditor() {
                   value={(tipo ?? "") as CalendarioTipoDia}
                   onChange={(t) => {
                     setErrorGuardar(null);
+                    setErrorFoto(null);
+                    cambiarPendiente(null);
                     setTipo(t);
                   }}
                 />

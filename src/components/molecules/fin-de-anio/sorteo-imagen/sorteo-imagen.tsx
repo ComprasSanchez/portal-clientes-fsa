@@ -13,19 +13,31 @@ type SorteoImagenProps = {
   error?: string | null;
   onElegir: (archivo: File) => void;
   onQuitar: () => void;
+  /** Título del campo (en descuentos, "Foto del descuento"). */
+  etiqueta?: string;
+  /** Texto cuando todavía no hay foto. */
+  vacio?: string;
 };
 
-/** Foto del premio del sorteo en el editor: vista previa, cambiar y quitar. */
-export default function SorteoImagen({ imagenUrl, subiendo, error, onElegir, onQuitar }: SorteoImagenProps) {
+/** Foto del día en el editor (premio del sorteo o descuento): vista previa, cambiar y quitar. */
+export default function SorteoImagen({
+  imagenUrl,
+  subiendo,
+  error,
+  onElegir,
+  onQuitar,
+  etiqueta = "Foto del premio",
+  vacio = "Todavía no tiene foto. Queda mejor un PNG sin fondo.",
+}: SorteoImagenProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className={styles.campo}>
-      <span className={styles.etiqueta}>Foto del premio</span>
+      <span className={styles.etiqueta}>{etiqueta}</span>
       {imagenUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- link firmado del bucket
-        <img src={imagenUrl} alt="Foto del premio del sorteo" className={styles.vista} />
+        <img src={imagenUrl} alt={etiqueta} className={styles.vista} />
       ) : (
-        <p className={styles.vacio}>Todavía no tiene foto. Queda mejor un PNG sin fondo.</p>
+        <p className={styles.vacio}>{vacio}</p>
       )}
       {error && <Alert color="error">{error}</Alert>}
       <div className={styles.botones}>

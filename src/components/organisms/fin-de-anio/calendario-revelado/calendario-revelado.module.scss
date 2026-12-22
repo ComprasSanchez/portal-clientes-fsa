@@ -91,6 +91,24 @@
   }
 }
 
+// "Descuento exclusivo": pastilla con el color de acento de cada casilla.
+.destacado {
+  align-self: center;
+  margin: 4px 0 2px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--cal-pill);
+  color: var(--cal-pill-texto, #3d2f05);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.foto {
+  width: 100%;
+}
+
 .extra {
   width: 100%;
   margin-top: 18px;
@@ -154,6 +172,7 @@
 .animado {
   .kicker,
   .detalle,
+  .foto,
   .recuadro,
   .extra {
     opacity: 0;
@@ -171,6 +190,7 @@
   .detalle {
     animation-delay: 1.35s;
   }
+  .foto,
   .recuadro,
   .extra {
     animation-delay: 1.55s;
@@ -208,6 +228,7 @@
     .kicker,
     .titulo,
     .detalle,
+    .foto,
     .recuadro,
     .extra,
     .acciones {

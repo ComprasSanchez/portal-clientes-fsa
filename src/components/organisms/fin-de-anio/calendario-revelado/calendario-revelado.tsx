@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import PortalButton from "@/components/atoms/button/button";
+import FotoDescuento from "@/components/molecules/fin-de-anio/foto-descuento/foto-descuento";
 import Nieve from "@/components/molecules/fin-de-anio/nieve/nieve";
 import ReveladoFichas from "@/components/molecules/fin-de-anio/revelado-fichas/revelado-fichas";
 import ReveladoPuertas from "@/components/molecules/fin-de-anio/revelado-puertas/revelado-puertas";
@@ -75,9 +76,15 @@ export default function CalendarioRevelado({
           <p className={styles.kicker}>{animado ? sorpresa : `Ya abriste esta casilla · ${sorpresa}`}</p>
           <h2 className={styles.titulo}>{textos.titulo}</h2>
           {textos.detalle && <p className={styles.detalle}>{textos.detalle}</p>}
+          {textos.fotoUrl && (
+            <div className={styles.foto}>
+              <FotoDescuento key={textos.fotoUrl} url={textos.fotoUrl} alt={textos.titulo} />
+            </div>
+          )}
           {textos.recuadro && (
             <div className={styles.recuadro}>
               <span>{textos.recuadro.etiqueta}</span>
+              {textos.recuadro.destacado && <strong className={styles.destacado}>{textos.recuadro.destacado}</strong>}
               <b>{textos.recuadro.valor}</b>
             </div>
           )}
