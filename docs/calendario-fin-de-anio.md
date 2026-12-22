@@ -364,6 +364,8 @@ Errores: `CALENDARIO_IMAGEN_INVALIDA` (tipo o tamaño), `CALENDARIO_IMAGENES_SIN
 
 **App mobile:** mostrar la foto de `contenido.imagenUrl` en la casilla del sorteo en todos los estados; nada más.
 
+**Descuentos con foto (22/12/2026):** los días `DESCUENTO_MARCA` y `DESCUENTO_GENERAL` también pueden llevar una foto, con los mismos endpoints (`PUT/DELETE /dias/{fecha}/imagen`), el mismo bucket (carpeta `calendario/{edicion}/descuentos/`) y el mismo link firmado de 12 h en `contenido.imagenUrl`. En el editor se carga igual que la del sorteo ("Foto del descuento (opcional)"). En la casilla va entre el texto y el recuadro punteado. Guardar el formulario la conserva; si se cambia el tipo del día, la foto se pierde.
+
 
 ## 16. Qué tiene que agregar la app (resumen al 2/12/2026)
 
@@ -494,6 +496,11 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [ ] Imagen: `portal-clientes-fsa/src/assets/sociosa-img/popup-osde.jpeg` (3000×1788; achicarla a ~1200 px para la app). Texto para lectores de pantalla: "¡Llegó OSDE a tu sucursal favorita!".
 - [ ] Una sola vez por persona en ese celular: guardar que ya lo vio (por `perfil.id`) apenas se muestra. Sin fecha de fin: queda hasta que se pida sacarlo.
 - Portal: `lib/popup-osde.ts`, organism `popup-osde` (usa `BottomSheet` con props `centrado` + `sinEncabezado`), montado arriba de todo en el Inicio de Socios (`SociosViews.tsx`) solo si hay sucursal favorita.
+
+**Descuentos: foto y "Descuento exclusivo" (22/12/2026)** (detalle en la sección 15)
+- [ ] `DESCUENTO_MARCA` y `DESCUENTO_GENERAL` pueden traer `contenido.imagenUrl` (link firmado de 12 h; null = sin foto). Mostrarla en la casilla abierta **entre el texto (título + condiciones/detalle) y el recuadro punteado**, centrada, hasta ~300×220 px, sin recortar (`contain`), bordes redondeados. Si el link falla, ocultarla.
+- [ ] En el recuadro punteado de los dos descuentos, entre "Mostrá esta pantalla en caja" y "Válido el {día}", una pastilla **"DESCUENTO EXCLUSIVO"** (mayúsculas, negrita, letras separadas) con el color de acento de la casilla: fondo `--cal-pill` (dorado #f0b91c; en las casillas amarillas, rojo #b3302a) y texto #3d2f05 (en las amarillas, blanco). Portal: `recuadro.destacado` en `textosDeCasilla` (`DESCUENTO_EXCLUSIVO` en `lib/fin-de-anio.ts`).
+- Portal: molecule `fin-de-anio/foto-descuento`, `textos.fotoUrl`, clase `.destacado` en `calendario-revelado`.
 
 **No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 

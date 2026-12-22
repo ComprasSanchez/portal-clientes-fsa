@@ -392,6 +392,8 @@ export function casillaSinDatos(dia: number, hoy: string): CalendarioCasilla {
 export const estadoCerrado = (estado: CalendarioEstadoCasilla): "futuro" | "hoy" | "vencido" =>
   estado === "DISPONIBLE" ? "hoy" : estado === "VENCIDA" ? "vencido" : "futuro";
 
+export const DESCUENTO_EXCLUSIVO = "Descuento exclusivo";
+
 const FRASE_POR_DEFECTO = "Cada día trae su magia. Y mañana puede ser tu día…";
 
 export type CalendarioTextos = {
@@ -399,7 +401,10 @@ export type CalendarioTextos = {
   kicker?: string;
   titulo: string;
   detalle: string | null;
-  recuadro: { etiqueta: string; valor: string } | null;
+  /** `destacado` va resaltado entre la etiqueta y el valor (ej. "Descuento exclusivo"). */
+  recuadro: { etiqueta: string; destacado?: string; valor: string } | null;
+  /** Foto que cargó el personal (descuentos); va entre el texto y el recuadro. */
+  fotoUrl?: string | null;
   /** Lo que se ve en la casilla abierta de la grilla. */
   lineas: CalendarioRegaloLinea[];
 };
@@ -425,7 +430,8 @@ export function textosDeCasilla(
     return {
       titulo: tituloDescuentoMarca(c),
       detalle: c.condiciones ?? "Exclusivo para socios, solo en sucursal.",
-      recuadro: enCaja,
+      recuadro: { ...enCaja, destacado: DESCUENTO_EXCLUSIVO },
+      fotoUrl: c.imagenUrl ?? null,
       // Con título propio va ese texto; si no, "50% off en / Isdin".
       lineas: c.titulo?.trim()
         ? [{ texto: c.titulo.trim(), tamano: "m" }]
@@ -439,7 +445,8 @@ export function textosDeCasilla(
     return {
       titulo: c.titulo,
       detalle: c.detalle ?? c.condiciones ?? "Exclusivo para socios, solo en sucursal.",
-      recuadro: enCaja,
+      recuadro: { ...enCaja, destacado: DESCUENTO_EXCLUSIVO },
+      fotoUrl: c.imagenUrl ?? null,
       lineas: [{ texto: c.titulo, tamano: "m" }],
     };
   }
