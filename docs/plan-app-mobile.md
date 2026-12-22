@@ -186,11 +186,39 @@ Con cualquiera de las dos, las sesiones mobile tienen que durar **semanas, no mi
 - [ ] Beta interna: prueba interna de Play + TestFlight
 
 ### Fase 2 — CORA
-- [ ] Expedientes: listado, alta y edición
-- [ ] Crear pedido
-- [ ] Subir recetas con la cámara
-- [ ] Pago con Mercado Pago
-- [ ] Notificaciones push conectadas a la campanita
+
+**Referencia de diseño:** artifact "CORA – Rediseño de Mis pedidos" (Claude Design; las pantallas de celular son los archivos `M*.dc.html`). En CORA la app sigue ese diseño **aunque el portal todavía no lo tenga**: es la excepción a "lo que hace el portal, la app lo replica".
+
+**Decidido (21/12/2026):**
+- CORA es una **sección aparte con su propia barra de abajo**: Inicio · Pedidos · Perfil · SocioSA (estrella, vuelve al Inicio de la app). "Mensual" y "Comprar" aparecen recién cuando sale su etapa; hasta entonces no se muestran, aunque se publique la app.
+- Se entra desde la pestaña **CORA** de la barra principal (Inicio · Pedidos · Puntos · CORA · Más; "Mi perfil" pasó a Más) y desde la fila CORA de Más. Todo lo de CORA (pestaña, fila, avisos) va en morado.
+- Colores del diseño: violeta `#A06ED9`, crema `#F4EBE2`, texto violeta profundo `#3E2559`. Tipografía: se queda Poppins (Filson Pro y BD Supper no, hasta confirmar la licencia).
+- La ven **todos los socios** con la cuenta validada.
+
+**Qué hay del lado del servidor** (relevado el 21/12/2026 en `bff-cliente-web` y `cronicos-fsa`):
+
+| Función del diseño | Estado |
+|---|---|
+| Pedido en curso, su paso y "te escribo el día X" | Ya existe: `GET /portal/me/expedientes` (`cicloActual`, `nextActionAt`) y `GET /portal/me/expediente-actual` |
+| Seguimiento (línea de tiempo) | Nuevo: `GET /portal/me/ciclos/:cicloId/seguimiento`, que revisa que el pedido sea del cliente |
+| Historial de pedidos | Ya existe: `ciclosPasados` de los expedientes y `GET /portal/me/pedidos?canal=CORA` |
+| Nuevo pedido con receta y productos de siempre | Ya existe: `POST /portal/me/expedientes`, `POST .../expedientes/:id/recetas` (JPG, PNG o PDF hasta 10 MB; HEIC no, la app lo convierte a JPEG), `productos-recurrentes`, `productos` |
+| Franja horaria de contacto | Falta en el BFF: cronicos ya la tiene (`politicaContacto`) |
+| "Pedímela después" (receta pendiente) | No existe |
+| Mi pedido mensual: confirmar, cantidades, quitar o sumar, "solo este mes" | Existe solo en el link público: hacen falta endpoints equivalentes en `/portal/me` |
+| Cambiar día de contacto o sucursal del pedido en curso | Parcial: solo el próximo ciclo |
+| Pagar el pedido mensual con Mercado Pago | Existe solo en el link público, y la vuelta va al portal web |
+| Comprar ahora (compra puntual pagada al momento) | No existe |
+
+**Etapas:**
+1. **Ver** (solo app + seguimiento en el BFF): sección CORA con Inicio, Pedidos y Seguimiento; avisos de CORA que abren la app.
+2. **Pedir**: nuevo pedido en 3 pasos con receta (cámara, galería o PDF); franja horaria en el BFF. Probablemente necesita versión nueva en las tiendas (galería y PDF).
+   - Primera entrega (21/12, en `dev`): **solo cámara** (sale por actualización automática). Mismo alta que el portal (`POST /portal/me/expedientes` + `/recetas`), con `politicaContacto` (MANANA | TARDE | null) nuevo en el BFF. Fuera por ahora: PDF, galería, "pedímela después", "Otro día" y "Lo pediste el…" (no existen en el servidor).
+3. **Mi pedido mensual**: endpoints nuevos en `cronicos-fsa` + BFF; pestaña "Mensual".
+4. **Pagar con Mercado Pago** el pedido mensual desde la app: endpoint en `/portal/me`, vuelta a la app (`sociosa://` o link universal) y consulta del estado del pago.
+5. **Comprar ahora**: circuito nuevo (pedido puntual en Plex + Mercado Pago); pestaña "Comprar".
+
+Los endpoints nuevos van en camelCase, pasan por el control de que el pedido sea del cliente y no llaman a rutas `/agenda/...` de cronicos.
 
 ### Fase 3 — Extras y publicación
 - [ ] Huella / Face ID
@@ -207,7 +235,7 @@ Con cualquiera de las dos, las sesiones mobile tienen que durar **semanas, no mi
 | `clientes-fsa` | Verificación por código cuando el DNI ya existe; baja de cuenta |
 | `notificaciones-fsa` | Canal push y endpoint para registrar el token del dispositivo |
 | `bff-cliente-web` | Revisar que el perfil permita completar sexo y fecha de nacimiento; si no, agregarlo |
-| `cronicos-fsa` | Sin cambios previstos para la fase 1 |
+| `cronicos-fsa` | Sin cambios previstos para la fase 1. Fase 2 (CORA): endpoints del pedido mensual en `/portal/me` (ver Fase 2) |
 
 ## 9. Herramientas para el equipo
 

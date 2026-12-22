@@ -20,6 +20,8 @@ type BottomSheetProps = {
   centrado?: boolean;
   /** No se puede cerrar (ej. mientras guarda). */
   bloqueado?: boolean;
+  /** Sin título ni márgenes: el contenido (ej. una imagen) ocupa toda la ventana y la X flota arriba. */
+  sinEncabezado?: boolean;
 };
 
 /**
@@ -36,6 +38,7 @@ export default function BottomSheet({
   tone = "socios",
   centrado = false,
   bloqueado = false,
+  sinEncabezado = false,
 }: BottomSheetProps) {
   const visible = useVisualViewport(open && centrado);
   const cerrar = () => {
@@ -60,7 +63,7 @@ export default function BottomSheet({
 
   return (
     <div
-      className={`${styles.overlay} ${centrado ? styles.centrado : ""} ${toneClass(tone)}`}
+      className={`${styles.overlay} ${centrado ? styles.centrado : ""} ${sinEncabezado ? styles.sinEncabezado : ""} ${toneClass(tone)}`}
       style={estiloAreaVisible(visible)}
       onClick={cerrar}
     >
@@ -74,7 +77,7 @@ export default function BottomSheet({
         <span className={styles.handle} aria-hidden />
         <div className={styles.header}>
           <div className={styles.headings}>
-            <h2 className={styles.title}>{title}</h2>
+            <h2 className={sinEncabezado ? "sr-only" : styles.title}>{title}</h2>
             {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
           </div>
           <button

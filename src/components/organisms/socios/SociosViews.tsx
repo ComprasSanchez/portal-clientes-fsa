@@ -58,6 +58,7 @@ import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calend
 import FotosPapaNoelAdmin from "@/components/organisms/fin-de-anio/fotos-papa-noel-admin/fotos-papa-noel-admin";
 import MisFotos from "@/components/organisms/fin-de-anio/mis-fotos/mis-fotos";
 import FinDeAnioBanner from "@/components/molecules/fin-de-anio/fin-de-anio-banner/fin-de-anio-banner";
+import PopupOsde from "@/components/organisms/popup-osde/popup-osde";
 import { BASES_CALENDARIO, diaDeHoyCalendario } from "@/lib/fin-de-anio";
 import { isTemaNavidad } from "@/lib/tema-navidad";
 import { SorteoCard } from "@/components/molecules/socios/SorteoCard";
@@ -914,6 +915,10 @@ export function SociosViews({
   return (
     <main className={styles.container}>
       <section className={styles.dashboardSection}>
+        {perfil?.id && perfil.sucursalFavorita ? (
+          <PopupOsde perfilId={perfil.id} sucursalFavorita={perfil.sucursalFavorita} />
+        ) : null}
+
         <InstallAppCard tone="socios" />
 
         <EventoStandsCard tone="breve" onOpen={() => onNavigate("evento")} />

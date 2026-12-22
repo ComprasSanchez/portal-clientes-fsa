@@ -489,6 +489,12 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - Efecto en la app: en Mi perfil, "Correo electrónico" va a mostrar el mismo email con el que se entra.
 - Cuentas con el email sin confirmar no se tocaron.
 
+**Popup "¡Llegó OSDE!" para la sucursal N° 32 (21/12/2026)** (no es de Fin de año, pero lo ve el socio)
+- [ ] Al entrar al Inicio, si la sucursal favorita del perfil (`perfil.sucursalFavorita`, que es el `cod_sucursal`) es la que se **llama** "32" (número sacado del nombre con `/\d+/`, igual que el tour; NO comparar `cod_sucursal === "32"`), mostrar un popup centrado con la imagen sola, a todo el ancho, y una X arriba a la derecha. Sin título visible ni botones; tocar afuera o la X lo cierra. La imagen no lleva a ningún lado.
+- [ ] Imagen: `portal-clientes-fsa/src/assets/sociosa-img/popup-osde.jpeg` (3000×1788; achicarla a ~1200 px para la app). Texto para lectores de pantalla: "¡Llegó OSDE a tu sucursal favorita!".
+- [ ] Una sola vez por persona en ese celular: guardar que ya lo vio (por `perfil.id`) apenas se muestra. Sin fecha de fin: queda hasta que se pida sacarlo.
+- Portal: `lib/popup-osde.ts`, organism `popup-osde` (usa `BottomSheet` con props `centrado` + `sinEncabezado`), montado arriba de todo en el Inicio de Socios (`SociosViews.tsx`) solo si hay sucursal favorita.
+
 **No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 
 ## 17. Mis fotos con Papá Noel (11/12/2026)
