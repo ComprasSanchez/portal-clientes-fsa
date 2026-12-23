@@ -1,0 +1,26 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--tone-soft);
+}
+
+.contenido {
+  display: flex;
+  max-width: 360px;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.titulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto {
+  color: var(--tone-muted);
+}

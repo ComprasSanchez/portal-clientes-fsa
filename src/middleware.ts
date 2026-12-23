@@ -11,6 +11,8 @@ const isPublicRoute = (pathname: string) => {
     pathname === "/eliminar-cuenta" ||
     // QR de descarga de la app.
     pathname === "/app" ||
+    // Vuelta de Mercado Pago a la app.
+    pathname === "/app/pago" ||
     pathname === "/evento/bases" ||
     // Login y registro nuevos (cada paso con su URL).
     pathname === "/ingresar" ||
