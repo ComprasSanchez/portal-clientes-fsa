@@ -140,7 +140,8 @@ const customerIdentityShape = {
   documentNumber: Yup.string()
     .trim()
     .required("Ingresá tu número de documento."),
-  sex: Yup.string().trim().required("Seleccioná tu sexo."),
+  // Opcional al registrarse: se completa después en Mi perfil.
+  sex: Yup.string().trim(),
   birthDate: Yup.string().trim().required("Ingresá tu fecha de nacimiento."),
   phone: Yup.string()
     .trim()
@@ -179,6 +180,7 @@ const googleOnboardingValidationSchema = Yup.object(customerIdentityShape);
 
 const identityLinkValidationSchema = Yup.object({
   ...customerIdentityShape,
+  sex: Yup.string().trim().required("Seleccioná tu sexo."),
   email: Yup.string()
     .trim()
     .email("Ingresa un email valido.")
@@ -349,7 +351,7 @@ const buildCustomerIdentityPayload = (values: GoogleOnboardingFormValues) => ({
   nro_documento: values.documentNumber.trim(),
   nombre: values.firstName.trim(),
   apellido: values.lastName.trim(),
-  sexo: values.sex.trim(),
+  sexo: values.sex.trim() || undefined,
   fecha_nacimiento: values.birthDate,
   telefono: values.phone.trim(),
 });
@@ -2315,7 +2317,7 @@ export function Login({ onLogin }: LoginProps) {
                         className={styles.fieldLabel}
                         htmlFor="register-sex"
                       >
-                        Sexo
+                        Sexo (opcional)
                       </label>
                       <select
                         id="register-sex"
@@ -3162,7 +3164,7 @@ export function Login({ onLogin }: LoginProps) {
                   <div className={styles.fieldRow}>
                     <div className={styles.fieldGroup}>
                       <label className={styles.fieldLabel} htmlFor="google-sex">
-                        Sexo
+                        Sexo (opcional)
                       </label>
                       <select
                         id="google-sex"
