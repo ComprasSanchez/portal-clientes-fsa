@@ -71,6 +71,10 @@ const getMappedErrorMessage = (error: ErrorPayload) => {
     return getIdentityLinkConflictMessage(reason, error.details?.maskedEmail);
   }
 
+  if (code === "AUTH_REGISTER_DOCUMENTO_ALREADY_LINKED") {
+    return getIdentityLinkConflictMessage("DOCUMENTO_ALREADY_LINKED", error.details?.maskedEmail);
+  }
+
   if (
     REMAINING_ATTEMPTS_CODES.has(code) &&
     typeof remainingAttempts === "number"

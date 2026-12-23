@@ -15,6 +15,8 @@ const isPublicRoute = (pathname: string) => {
     // Login y registro nuevos (cada paso con su URL).
     pathname === "/ingresar" ||
     pathname.startsWith("/ingresar/") ||
+    // Salida desde Breve/Farma: tiene que andar aunque ya no haya sesión.
+    pathname === "/salir/externo" ||
     pathname === "/registro" ||
     pathname.startsWith("/registro/")
   );

@@ -9,6 +9,7 @@ export type AuthErrorCode =
   | "AUTH_USERNAME_ALREADY_EXISTS"
   | "AUTH_EMAIL_ALREADY_EXISTS"
   | "AUTH_REGISTER_EMAIL_IN_USE"
+  | "AUTH_REGISTER_DOCUMENTO_ALREADY_LINKED"
   | "AUTH_REGISTER_EMAIL_SEND_FAILED"
   | "AUTH_REGISTER_FAILED"
   | "AUTH_RESET_CHALLENGE_INVALID"
@@ -65,6 +66,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   AUTH_MFA_TICKET_INVALID:
     "El código venció o no es válido. Tocá 'Reenviar código' para recibir uno nuevo.",
   AUTH_REGISTER_EMAIL_IN_USE: "Ese email ya esta registrado.",
+  AUTH_REGISTER_DOCUMENTO_ALREADY_LINKED:
+    "Ya existe una cuenta con ese DNI. Iniciá sesión con tu email.",
   AUTH_MFA_COOLDOWN: "El reenvio del OTP esta en tiempo de espera.",
   AUTH_REGISTER_EMAIL_SEND_FAILED:
     "No pudimos enviar el email de confirmacion.",

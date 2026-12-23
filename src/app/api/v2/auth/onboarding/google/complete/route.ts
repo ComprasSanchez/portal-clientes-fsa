@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
       typeof body.customer_identity?.nro_documento !== "string" ||
       typeof body.customer_identity?.nombre !== "string" ||
       typeof body.customer_identity?.apellido !== "string" ||
-      typeof body.customer_identity?.sexo !== "string" ||
+      // El sexo es opcional.
+      (body.customer_identity?.sexo !== undefined && typeof body.customer_identity.sexo !== "string") ||
       typeof body.customer_identity?.fecha_nacimiento !== "string" ||
       typeof body.customer_identity?.telefono !== "string"
     ) {
