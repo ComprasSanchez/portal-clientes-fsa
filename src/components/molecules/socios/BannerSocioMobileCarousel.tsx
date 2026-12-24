@@ -20,11 +20,6 @@ const SLIDES = [
     externo: true,
   },
   {
-    src: papaNoel,
-    alt: "¿Por dónde anda papá Noel?",
-    href: "/socios?view=fin-de-anio-tour",
-  },
-   {
     src: sorteo10mill,
     alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
     href: "/socios?view=sorteos",
@@ -126,7 +121,9 @@ export function BannerSocioMobileCarousel() {
               <Link
                 href={SLIDES[current].href}
                 className={styles.slideLink}
-                {...(SLIDES[current].externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...(SLIDES[current].externo
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
               >
                 <Image
                   src={SLIDES[current].src}

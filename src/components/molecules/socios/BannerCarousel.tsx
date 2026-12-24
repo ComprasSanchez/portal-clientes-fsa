@@ -24,12 +24,6 @@ const SLIDES = [
     externalSystem: undefined,
   },
   {
-    src: papaNoel,
-    alt: "¿Por dónde anda papá Noel?",
-    href: "/socios?view=fin-de-anio-tour",
-    externalSystem: undefined,
-  },
-  {
     src: sorteo10mill,
     alt: "Sorteo 10 millones — Farmacias Sanchez Antoniolli",
     href: "/socios?view=sorteos",
