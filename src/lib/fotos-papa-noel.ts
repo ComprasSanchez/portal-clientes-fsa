@@ -16,6 +16,9 @@ export type SocioFotos = {
 
 const BASE_ADMIN = "/api/portal/me/colaborador/fotos";
 
+/** Álbum de Drive con todas las fotos del tour (banner del Inicio y de Mis fotos). */
+export const ALBUM_FOTOS_PAPA_NOEL_URL = "https://drive.google.com/drive/folders/16bL_2zQweBfDgOY7B4LNDa3mbkTtx72U";
+
 /** Alta calidad (alcanza para imprimir 10x15); si pasa el tope de 2 MB del servidor, baja la calidad. */
 export const OPCIONES_FOTO_PAPA_NOEL = {
   ladoMaximo: 2400,

@@ -8,9 +8,17 @@ import bannerSocio1 from "@/assets/sociosa-img/banner-socio1.jpeg";
 import sorteo10mill from "@/assets/sociosa-img/sorteo-10-mobile.jpeg";
 import bannerMarket from "@/assets/sociosa-img/banner-market-mobile.jpeg";
 import papaNoel from "@/assets/sociosa-img/papa-noel-mobile.jpeg";
+import fotosPapaNoel from "@/assets/sociosa-img/fotos-papa-noel-mobile.jpeg";
+import { ALBUM_FOTOS_PAPA_NOEL_URL } from "@/lib/fotos-papa-noel";
 import styles from "./BannerCarousel.module.scss";
 
 const SLIDES = [
+  {
+    src: fotosPapaNoel,
+    alt: "¡Ya están las fotos con Papá Noel! Ver las fotos",
+    href: ALBUM_FOTOS_PAPA_NOEL_URL,
+    externo: true,
+  },
   {
     src: papaNoel,
     alt: "¿Por dónde anda papá Noel?",
@@ -115,7 +123,11 @@ export function BannerSocioMobileCarousel() {
             onDragEnd={handleDragEnd}
           >
             {SLIDES[current].href ? (
-              <Link href={SLIDES[current].href} className={styles.slideLink}>
+              <Link
+                href={SLIDES[current].href}
+                className={styles.slideLink}
+                {...(SLIDES[current].externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
                 <Image
                   src={SLIDES[current].src}
                   alt={SLIDES[current].alt}
