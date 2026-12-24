@@ -20,18 +20,3 @@
   font-size: var(--fs-socios-read, var(--fs-description));
   color: #5f7c85;
 }
-
-.cargando {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 0.875rem;
-}
-
-.skeleton {
-  aspect-ratio: 3 / 4;
-  border-radius: 0.875rem;
-}
-
-.reintentar {
-  margin-top: 0.75rem;
-}

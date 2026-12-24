@@ -9,11 +9,20 @@ import remeraPromo from "@/assets/sociosa-img/remera-promo.jpeg";
 import sorteo10mill from "@/assets/sociosa-img/sorteo-10-web.jpeg";
 import breveMarket from "@/assets/sociosa-img/banner-breve.jpeg";
 import papaNoel from "@/assets/sociosa-img/papa-noel-web.jpeg";
+import fotosPapaNoel from "@/assets/sociosa-img/fotos-papa-noel-web.jpeg";
 import { useExternalHandoff } from "./ExternalSystemHandoffButton";
 import type { ExternalHandoffSystem } from "@/lib/external-systems";
+import { ALBUM_FOTOS_PAPA_NOEL_URL } from "@/lib/fotos-papa-noel";
 import styles from "./BannerCarousel.module.scss";
 
 const SLIDES = [
+  {
+    src: fotosPapaNoel,
+    alt: "¡Ya están las fotos con Papá Noel! Ver las fotos",
+    href: ALBUM_FOTOS_PAPA_NOEL_URL,
+    externo: true,
+    externalSystem: undefined,
+  },
   {
     src: papaNoel,
     alt: "¿Por dónde anda papá Noel?",
@@ -150,7 +159,11 @@ export function BannerCarousel() {
             className={styles.slide}
           >
             {SLIDES[current].href ? (
-              <Link href={SLIDES[current].href} className={styles.slideLink}>
+              <Link
+                href={SLIDES[current].href}
+                className={styles.slideLink}
+                {...(SLIDES[current].externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
                 <Image
                   src={SLIDES[current].src}
                   alt={SLIDES[current].alt}

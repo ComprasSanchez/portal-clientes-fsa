@@ -486,7 +486,7 @@ export function SociosViews({
   if (currentView === "fin-de-anio-fotos") {
     return (
       <main className={styles.container}>
-        <MisFotos onVerTour={() => onNavigate("fin-de-anio-tour")} />
+        <MisFotos />
       </main>
     );
   }

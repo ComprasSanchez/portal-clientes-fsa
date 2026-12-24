@@ -458,13 +458,13 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
   - `AUTH_EMAIL_IN_USE`: "Ese email ya está en uso en otra cuenta. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo."
 - Errores (details en camelCase): `AUTH_EMAIL_INVALID` "Revisá el email: parece que no está bien escrito.", `AUTH_EMAIL_SAME` "Ya estás usando ese email.", `AUTH_EMAIL_IN_USE` "Ese email ya tiene otra cuenta en el portal. Si es tuyo, acercate a una sucursal con tu DNI para resolverlo.", `AUTH_EMAIL_NOT_LINKED` "Primero tenés que validar tu identidad.", `AUTH_EMAIL_CODE_INVALID` (con `remainingAttempts`), `AUTH_EMAIL_CODE_EXPIRED`, `AUTH_EMAIL_CODE_LOCKED`, `AUTH_EMAIL_RESEND_COOLDOWN` (`retryAfterSec`), `AUTH_EMAIL_RESEND_LIMIT`, `AUTH_EMAIL_SEND_FAILED`, `AUTH_EMAIL_CHANGE_NOT_STARTED`, `AUTH_EMAIL_CHANGE_FAILED` (mismos textos que el portal, `src/lib/auth-nuevo.ts`).
 
-**Validar identidad con el email de la cuenta (14/12/2026)** (no es de Fin de año, pero lo ve el socio)
+**Validar identidad con el email de la cuenta (14/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 24/12, en `dev`, sin publicar)
 
 > **15/12/2026:** si el email de la cuenta ya está confirmado, `GET /mobile/me/identidad` vincula solo y responde `LINKED` (no muestra la pantalla de validar). La opción "Con el email de tu cuenta" queda para las cuentas con el email sin confirmar. La app no tiene que cambiar nada: ya trata `LINKED` como validado.
 - Para quien no puede validar porque el celular o el email de su ficha están mal o ya no son suyos. Al validar por cualquier camino, el email de la cuenta queda como principal y verificado en la ficha (lo hace el gateway, la app no tiene que hacer nada).
-- [ ] `GET /api/v2/mobile/me/identidad` con `status: "PENDING"` ahora puede traer `accountEmail: { emailMasked }`. Si viene (y no es el mismo que el canal `email` de la lista), sumar debajo de los canales la opción "Con el email de tu cuenta", texto "A {emailMasked}. Queda como tu email para todo.", ícono de email.
-- [ ] Al tocarla: `POST /api/v2/mobile/me/identidad/contacto` `{ channel: "email" }` (ruta nueva en la app, igual que la web) → `{ validation: { destination_masked } }` y la misma pantalla de código de siempre (`POST /api/v2/mobile/me/identidad/validacion/codigo`).
-- [ ] Texto de ayuda con esa opción: "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
+- [x] `GET /api/v2/mobile/me/identidad` con `status: "PENDING"` ahora puede traer `accountEmail: { emailMasked }`. Si viene (y no es el mismo que el canal `email` de la lista), sumar debajo de los canales la opción "Con el email de tu cuenta", texto "A {emailMasked}. Queda como tu email para todo.", ícono de email.
+- [x] Al tocarla: `POST /api/v2/mobile/me/identidad/contacto` `{ channel: "email" }` (ruta nueva en la app, igual que la web) → `{ validation: { destination_masked } }` y la misma pantalla de código de siempre (`POST /api/v2/mobile/me/identidad/validacion/codigo`).
+- [x] Texto de ayuda con esa opción: "¿Ese teléfono o email ya no es tuyo? Usá el email de tu cuenta o acercate a una sucursal con tu DNI."
 
 **Olvidé mi contraseña: límite de códigos (17/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 18/12, en `dev`, sin publicar)
 - [x] `POST /api/v2/mobile/auth/password/forgot` ahora puede responder 429 `AUTH_PASSWORD_RECOVERY_LIMIT` (más de 5 códigos por hora para el mismo email). Texto: "Ya pediste varios códigos. Esperá una hora y probá de nuevo."
@@ -474,16 +474,16 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [x] Con la cámara sale en JPG: la app baja la calidad hasta que la foto en base64 entre en 1,9 millones de caracteres, porque bff-gateway acepta pedidos de hasta 2 MB.
 - [x] Galería: el selector es una página web mínima dentro de la app (sin versión nueva en las tiendas). Achica como el portal (2400 px, WebP o JPG) y, si no entra en el tope, baja el tamaño y no la calidad. Probada en Android; falta probarla en iPhone.
 
-**CORA: sin chat flotante (17/12/2026)** (no es de Fin de año, pero lo ve el socio)
-- [ ] En el portal, la burbuja del chat de atención ya no aparece en CORA (queda solo en el Inicio de Socios). En la app: no mostrar la burbuja (`ChatFab`, prop `showChat` de `AppScreen`) en las pantallas de CORA.
+**CORA: sin chat flotante (17/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 24/12, en `dev`, sin publicar)
+- [x] En el portal, la burbuja del chat de atención ya no aparece en CORA (queda solo en el Inicio de Socios). En la app: no mostrar la burbuja (`ChatFab`, prop `showChat` de `AppScreen`) en las pantallas de CORA.
 
-**Mi perfil: todas las ventanas iguales y arriba del teclado (18/12/2026)** (no es de Fin de año, pero lo ve el socio)
+**Mi perfil: todas las ventanas iguales y arriba del teclado (18/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 24/12, probado por el usuario en el celular)
 - Por qué: en algunos celulares la ventana "Cambiar email" subía desde abajo y el teclado la tapaba (no se veía el campo ni el botón).
 - En el portal, todas las ventanas de Mi perfil se abren igual: popup centrado, con título, texto chico abajo (si tiene), X para cerrar y el mismo fundido al aparecer. Son: Cambiar email, Tu sucursal favorita, Editar datos personales, Editar teléfono / Editar correo electrónico, Elegir domicilio, Añadir nuevo domicilio, Verificar email / Verificar contacto (y Agregar afiliación, hoy oculta).
 - Mientras guarda (o manda el código) no se puede cerrar: la X queda deshabilitada y tocar afuera no hace nada.
 - Cuando se abre el teclado, la ventana se achica al espacio que queda libre y se puede desplazar adentro.
-- [ ] En la app: que ninguna pantalla u hoja de Mi perfil quede tapada por el teclado (campos y botón "Confirmar"/"Guardar" siempre visibles, ej. `KeyboardAvoidingView` + scroll). Si la app usa hojas que suben desde abajo, alcanza con que suban arriba del teclado; no hace falta que sean popups.
-- [ ] En la app: no dejar cerrar la hoja mientras guarda o manda un código.
+- [x] En la app: que ninguna pantalla u hoja de Mi perfil quede tapada por el teclado (campos y botón "Confirmar"/"Guardar" siempre visibles, ej. `KeyboardAvoidingView` + scroll). Si la app usa hojas que suben desde abajo, alcanza con que suban arriba del teclado; no hace falta que sean popups.
+- [x] En la app: no dejar cerrar la hoja mientras guarda o manda un código.
 - Textos de títulos y bajadas: los mismos de siempre (no cambiaron).
 
 **Un solo email para todos los clientes (18/12/2026)** (no es de Fin de año; la app no tiene que hacer nada)
@@ -491,16 +491,22 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - Efecto en la app: en Mi perfil, "Correo electrónico" va a mostrar el mismo email con el que se entra.
 - Cuentas con el email sin confirmar no se tocaron.
 
-**Popup "¡Llegó OSDE!" para la sucursal N° 32 (21/12/2026)** (no es de Fin de año, pero lo ve el socio)
-- [ ] Al entrar al Inicio, si la sucursal favorita del perfil (`perfil.sucursalFavorita`, que es el `cod_sucursal`) es la que se **llama** "32" (número sacado del nombre con `/\d+/`, igual que el tour; NO comparar `cod_sucursal === "32"`), mostrar un popup centrado con la imagen sola, a todo el ancho, y una X arriba a la derecha. Sin título visible ni botones; tocar afuera o la X lo cierra. La imagen no lleva a ningún lado.
-- [ ] Imagen: `portal-clientes-fsa/src/assets/sociosa-img/popup-osde.jpeg` (3000×1788; achicarla a ~1200 px para la app). Texto para lectores de pantalla: "¡Llegó OSDE a tu sucursal favorita!".
-- [ ] Una sola vez por persona en ese celular: guardar que ya lo vio (por `perfil.id`) apenas se muestra. Sin fecha de fin: queda hasta que se pida sacarlo.
+**Popup "¡Llegó OSDE!" para la sucursal N° 32 (21/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 24/12, en `dev`, sin publicar)
+- [x] Al entrar al Inicio, si la sucursal favorita del perfil (`perfil.sucursalFavorita`, que es el `cod_sucursal`) es la que se **llama** "32" (número sacado del nombre con `/\d+/`, igual que el tour; NO comparar `cod_sucursal === "32"`), mostrar un popup centrado con la imagen sola, a todo el ancho, y una X arriba a la derecha. Sin título visible ni botones; tocar afuera o la X lo cierra. La imagen no lleva a ningún lado.
+- [x] Imagen: `portal-clientes-fsa/src/assets/sociosa-img/popup-osde.jpeg` (3000×1788; achicarla a ~1200 px para la app). Texto para lectores de pantalla: "¡Llegó OSDE a tu sucursal favorita!".
+- [x] Una sola vez por persona en ese celular: guardar que ya lo vio (por `perfil.id`) apenas se muestra. Sin fecha de fin: queda hasta que se pida sacarlo.
 - Portal: `lib/popup-osde.ts`, organism `popup-osde` (usa `BottomSheet` con props `centrado` + `sinEncabezado`), montado arriba de todo en el Inicio de Socios (`SociosViews.tsx`) solo si hay sucursal favorita.
 
-**Descuentos: foto y "Descuento exclusivo" (22/12/2026)** (detalle en la sección 15)
-- [ ] `DESCUENTO_MARCA` y `DESCUENTO_GENERAL` pueden traer `contenido.imagenUrl` (link firmado de 12 h; null = sin foto). Mostrarla en la casilla abierta **entre el texto (título + condiciones/detalle) y el recuadro punteado**, centrada, hasta ~300×220 px, sin recortar (`contain`), bordes redondeados. Si el link falla, ocultarla.
-- [ ] En el recuadro punteado de los dos descuentos, entre "Mostrá esta pantalla en caja" y "Válido el {día}", una pastilla **"DESCUENTO EXCLUSIVO"** (mayúsculas, negrita, letras separadas) con el color de acento de la casilla: fondo `--cal-pill` (dorado #f0b91c; en las casillas amarillas, rojo #b3302a) y texto #3d2f05 (en las amarillas, blanco). Portal: `recuadro.destacado` en `textosDeCasilla` (`DESCUENTO_EXCLUSIVO` en `lib/fin-de-anio.ts`).
+**Descuentos: foto y "Descuento exclusivo" (22/12/2026)** (detalle en la sección 15) (hecho en la app el 24/12, en `dev`, sin publicar)
+- [x] `DESCUENTO_MARCA` y `DESCUENTO_GENERAL` pueden traer `contenido.imagenUrl` (link firmado de 12 h; null = sin foto). Mostrarla en la casilla abierta **entre el texto (título + condiciones/detalle) y el recuadro punteado**, centrada, hasta ~300×220 px, sin recortar (`contain`), bordes redondeados. Si el link falla, ocultarla.
+- [x] En el recuadro punteado de los dos descuentos, entre "Mostrá esta pantalla en caja" y "Válido el {día}", una pastilla **"DESCUENTO EXCLUSIVO"** (mayúsculas, negrita, letras separadas) con el color de acento de la casilla: fondo `--cal-pill` (dorado #f0b91c; en las casillas amarillas, rojo #b3302a) y texto #3d2f05 (en las amarillas, blanco). Portal: `recuadro.destacado` en `textosDeCasilla` (`DESCUENTO_EXCLUSIVO` en `lib/fin-de-anio.ts`).
 - Portal: molecule `fin-de-anio/foto-descuento`, `textos.fotoUrl`, clase `.destacado` en `calendario-revelado`.
+
+**Álbum con las fotos del tour de Papá Noel (24/12/2026)**
+- Link (el mismo en los dos lugares): `https://drive.google.com/drive/folders/16bL_2zQweBfDgOY7B4LNDa3mbkTtx72U`. Se abre afuera de la app (navegador o app de Drive).
+- [ ] Banner nuevo en el Inicio, **primero** del carrusel: imagen `portal-clientes-fsa/src/assets/sociosa-img/fotos-papa-noel-mobile.jpeg` (2208×2250; achicarla a ~1100 px). Texto para lectores de pantalla: "¡Ya están las fotos con Papá Noel! Ver las fotos". Al tocarlo, abre el álbum.
+- [ ] "Mis fotos" ya **no muestra las fotos propias del socio** (se sacaron la grilla, la foto ampliada, "Todavía no tenés fotos" y el botón al tour; ya no se llama a `GET /portal/me/fotos`). Queda solo: título "Mis fotos", bajada "Las fotos del tour de Papá Noel, para ver y descargar cuando quieras." y la imagen del álbum, en celular la vertical `fotos-papa-noel-album-mobile.jpeg` (2208×2250, igual al banner del Inicio pero con "Las fotos del tour de Papá Noel" y "VER EL ÁLBUM"; achicarla a ~1100 px, bordes redondeados). La horizontal `fotos-papa-noel-album.jpeg` (1600×800) es solo para pantallas anchas. Texto para lectores de pantalla: "Las fotos del tour de Papá Noel. Ver el álbum". Al tocarla, abre el álbum.
+- Portal: `ALBUM_FOTOS_PAPA_NOEL_URL` en `lib/fotos-papa-noel.ts`, slides en `BannerCarousel` / `BannerSocioMobileCarousel` (`externo: true` abre en otra pestaña), molecule `fin-de-anio/album-fotos-banner`.
 
 **No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 

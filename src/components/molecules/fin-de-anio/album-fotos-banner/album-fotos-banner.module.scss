@@ -1,0 +1,40 @@
+.enlace {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(23, 52, 61, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(23, 52, 61, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--tone-primary);
+    outline-offset: 3px;
+  }
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Mismo corte que los carruseles del Inicio (sm de Tailwind).
+.vertical {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  .ancha {
+    display: none;
+  }
+
+  .vertical {
+    display: block;
+  }
+}
