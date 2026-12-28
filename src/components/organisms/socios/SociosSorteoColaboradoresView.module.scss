@@ -1,0 +1,166 @@
+.marco {
+  container-type: inline-size;
+}
+
+// --u = 1 unidad del diseño de Marketing (1330 de ancho).
+.panel {
+  --u: calc(min(100cqw, 480px) / 1330);
+
+  display: flex;
+  min-height: calc(100dvh - 7rem);
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-top: calc(130 * var(--u));
+  border-radius: 1.25rem;
+  background: #007d98;
+  color: #fff;
+  text-align: center;
+
+  img {
+    display: block;
+    height: auto;
+  }
+}
+
+.logo {
+  width: calc(607 * var(--u));
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(28 * var(--u));
+  margin-top: calc(130 * var(--u));
+}
+
+.sorteo {
+  width: calc(680 * var(--u));
+}
+
+.finDeAnio {
+  width: calc(947 * var(--u));
+}
+
+.manifestaste {
+  width: calc(955 * var(--u));
+  margin-top: calc(130 * var(--u));
+}
+
+.bajada {
+  max-width: 11.5em;
+  margin-top: calc(18 * var(--u));
+  font-size: calc(72 * var(--u));
+  line-height: 1.17;
+}
+
+.zona {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: calc(1120 * var(--u));
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: calc(150 * var(--u));
+}
+
+// Las olas arrancan a media tarjeta, como en el diseño.
+.zona::before {
+  position: absolute;
+  inset: calc(190 * var(--u)) 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='157'%3E%3Cpath d='M-80 66C-42 66-18 22 25 22S87 66 130 66 192 22 235 22 297 66 340 66' fill='none' stroke='%23f3bc00' stroke-width='42'/%3E%3C/svg%3E")
+    0 0 / calc(210 * var(--u)) calc(157 * var(--u));
+  content: "";
+}
+
+.ganaste {
+  width: calc(700 * var(--u));
+  max-width: 92%;
+}
+
+.premio {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(86 * var(--u));
+  font-weight: 900;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mediano {
+  font-size: calc(70 * var(--u));
+}
+
+.chico {
+  font-size: calc(54 * var(--u));
+}
+
+.aviso {
+  position: relative;
+  max-width: 290px;
+  padding: 0.6em 1.4em;
+  border-radius: 1.6em;
+  background: #094b56;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.error {
+  position: relative;
+  width: min(100% - 2rem, 420px);
+  text-align: left;
+}
+
+@container (min-width: 700px) {
+  .panel {
+    --u: calc(min(100cqw, 820px) / 1330);
+
+    padding-top: calc(70 * var(--u));
+  }
+
+  .logo {
+    width: calc(430 * var(--u));
+  }
+
+  .titulo {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: calc(45 * var(--u));
+    margin-top: calc(80 * var(--u));
+  }
+
+  .sorteo {
+    width: calc(510 * var(--u));
+  }
+
+  .finDeAnio {
+    width: calc(710 * var(--u));
+  }
+
+  .manifestaste {
+    width: calc(700 * var(--u));
+    margin-top: calc(70 * var(--u));
+  }
+
+  .bajada {
+    max-width: none;
+    font-size: calc(56 * var(--u));
+  }
+
+  .zona {
+    min-height: calc(620 * var(--u));
+    margin-top: calc(65 * var(--u));
+  }
+
+  .aviso {
+    max-width: none;
+  }
+}

@@ -373,6 +373,13 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 
 **3/12/2026: todo lo de abajo quedó hecho en la app (`dev`, sin publicar), incluidos ganadores, aviso una sola vez, texto nuevo del ganador y obra social.** Sale por actualización automática (`eas update`) cuando 1.4.0 esté en las dos tiendas; no hace falta versión nueva. Antes, confirmar que eventos-back de prod ya tenga la trivia por pregunta.
 
+**Sorteo fin de año de colaboradores (28/12/2026)**
+- [ ] Sección nueva "Sorteo fin de año", aparte del calendario: raspadita con el diseño "Nos mueve encontrarnos" (piezas en `public/sorteo-fin-de-anio/`). La ve solo quien está en el listado de RRHH: `GET …/portal/me/colaborador/raspadita` → `{ estado, desde, hasta, premio: { nombre, raspadaAt, entregado } | null }`. Con `NO_PARTICIPA` o error, no aparece. Puede venir alguien que no figure como colaborador: igual la ve.
+- [ ] Estados: `PROXIMA` (tarjeta tapada fija y "Se habilita el {d/m} a las {h} h", se vuelve a pedir a esa hora), `HABILITADA`, `RASPADA` (tarjeta destapada, sin raspar otra vez), `CERRADA` ("El sorteo ya terminó.").
+- [ ] Al primer toque, `POST …/raspadita/raspada` (sin cuerpo) trae el premio; repetirlo devuelve el mismo. Si falla, se tapa la tarjeta de nuevo y se avisa.
+- [ ] Debajo del premio: "Los premios se entregan en la primera semana de enero"; con `entregado`, "Ya retiraste tu premio. ¡Que lo disfrutes!".
+- [ ] Franja en Inicio hasta que raspa. La entrega de premios es herramienta del personal: no va en la app.
+
 **Descuento de marca con título propio (3/12/2026)**
 - [x] El descuento de marca puede traer `contenido.titulo` (texto libre del colaborador, máx. 80, ej. "Hasta 50% de descuento en Isdin"). Si viene, se muestra tal cual como título y como única línea de la casilla; si es null o no viene, queda como antes: "¡50% OFF en Isdin!" y "50% off en / Isdin". Con título, `porcentaje` puede venir null: no usarlo para nada si hay título. Portal: `tituloDescuentoMarca()` en `lib/fin-de-anio.ts`.
 

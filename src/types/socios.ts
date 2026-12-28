@@ -27,6 +27,10 @@ export type SociosView =
   | "colaboradores-fotos"
   /** Fiesta de fin de año de colaboradores (temporal). */
   | "colaboradores-fiesta"
+  /** "Sorteo fin de año" (raspadita): solo quien está en el listado de RRHH (temporal). */
+  | "sorteo-colaboradores"
+  /** Entrega de premios de ese sorteo (solo personal habilitado, temporal). */
+  | "colaboradores-entregas"
   /** "Dosis de Conexión": fiesta de médicos, farmacéuticos y visitadores (solo invitados, temporal). */
   | "dosis"
   /** Fin de año (temporal): calendario de regalos, tour, bases y fotos. */
@@ -56,6 +60,7 @@ export const COLABORADORES_VIEWS = [
   "colaboradores-calendario",
   "colaboradores-fotos",
   "colaboradores-fiesta",
+  "colaboradores-entregas",
 ] as const satisfies readonly SociosView[];
 
 export const isColaboradoresView = (view: SociosView): boolean =>

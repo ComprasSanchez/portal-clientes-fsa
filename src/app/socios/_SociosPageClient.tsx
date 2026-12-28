@@ -11,11 +11,12 @@ import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalColaborador } from "@/lib/use-portal-colaborador";
 import { usePortalInvitadoEvento } from "@/lib/use-portal-invitado-evento";
 import { usePortalInvitacion } from "@/lib/use-portal-invitacion";
-import { usePermisoCalendario, usePermisoClaves, usePermisoIdentidad } from "@/lib/use-permiso-claves";
+import { usePermisoCalendario, usePermisoClaves, usePermisoEntregas, usePermisoIdentidad } from "@/lib/use-permiso-claves";
 import { isFiestaActiva } from "@/lib/fiesta";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
 import { FOTOS_FIN_DE_ANIO_ACTIVO, isFinDeAnioActivo } from "@/lib/fin-de-anio";
 import { useFinDeAnioAcceso } from "@/lib/use-fin-de-anio-acceso";
+import { useRaspaditaColaboradores } from "@/lib/use-raspadita-colaboradores";
 import { isTemaNavidad } from "@/lib/tema-navidad";
 import DecoracionNavidad from "@/components/organisms/navidad/decoracion-navidad/decoracion-navidad";
 import { useGlobalToast } from "@/components/ui/global-toast";
@@ -29,7 +30,7 @@ import {
 } from "@/types/socios";
 
 const DEFAULT_VIEW: SociosView = "dashboard";
-const VALID_VIEWS: SociosView[] = ["dashboard", "mi-cuenta", "facturas", "puntos", "sorteos", "sucursales", "pedidos", "notificaciones", "evento", "beauty", "dosis", ...COLABORADORES_VIEWS, ...FIN_DE_ANIO_VIEWS];
+const VALID_VIEWS: SociosView[] = ["dashboard", "mi-cuenta", "facturas", "puntos", "sorteos", "sucursales", "pedidos", "notificaciones", "evento", "beauty", "dosis", "sorteo-colaboradores", ...COLABORADORES_VIEWS, ...FIN_DE_ANIO_VIEWS];
 // Links viejos (?view=colaboradores) de antes de separar Ventas / Aplicaciones FSA.
 const VIEW_ALIASES: Record<string, SociosView> = {
   colaboradores: "colaboradores-ventas",
@@ -98,6 +99,12 @@ export function SociosPageClient() {
     esColaborador,
     isColaboradorLoading,
   );
+  const { puedeEntregarPremios, isLoading: isPermisoEntregasLoading } = usePermisoEntregas(
+    esColaborador,
+    isColaboradorLoading,
+  );
+  // "Sorteo fin de año": la ve quien está en el listado, aunque no figure como colaborador.
+  const { raspadita, participa: participaSorteo, isLoading: isSorteoLoading, raspar } = useRaspaditaColaboradores();
   const { verFinDeAnio, isLoading: isFinDeAnioLoading } = useFinDeAnioAcceso();
   // El editor del calendario también exige estar en FIN_DE_ANIO_DNIS.
   const puedeEditarCalendario = puedeCargarCalendario && verFinDeAnio;
@@ -107,6 +114,10 @@ export function SociosPageClient() {
       ? verFinDeAnio
       : view === "dosis"
       ? invitadoDosis
+      : view === "sorteo-colaboradores"
+      ? participaSorteo
+      : view === "colaboradores-entregas"
+      ? esColaborador && puedeEntregarPremios
       : view === "colaboradores-claves"
       ? esColaborador && puedeCambiarClaves
       : view === "colaboradores-identidad"
@@ -126,13 +137,15 @@ export function SociosPageClient() {
       isPermisoCalendarioLoading ||
       isFinDeAnioLoading ||
       isDosisLoading ||
+      isPermisoEntregasLoading ||
+      isSorteoLoading ||
       puedeVerVista(currentView)
     )
       return;
     setCurrentView(DEFAULT_VIEW);
     router.replace("/socios", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- puedeVerVista depende de estos mismos valores
-  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeEditarCalendario, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, router]);
+  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeEditarCalendario, puedeEntregarPremios, participaSorteo, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, isPermisoEntregasLoading, isSorteoLoading, router]);
 
   const principalPhone =
     perfil?.contactos?.find((c) => c.tipo === "TELEFONO" && c.principal) ??
@@ -264,6 +277,8 @@ export function SociosPageClient() {
         verFinDeAnio={verFinDeAnio}
         invitadoEvento={invitadoEvento}
         invitadoDosis={invitadoDosis}
+        participaSorteo={participaSorteo}
+        puedeEntregarPremios={puedeEntregarPremios}
       />
 
       <div className="flex min-h-dvh flex-col pt-16 transition-all duration-300 lg:ml-64 lg:pt-0">
@@ -280,6 +295,8 @@ export function SociosPageClient() {
           convenio={convenio}
           convenioLocked={convenioLocked}
           verFinDeAnio={verFinDeAnio}
+          raspadita={participaSorteo ? raspadita : null}
+          onRaspar={raspar}
         />
       </div>
     </div>
