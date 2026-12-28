@@ -52,6 +52,11 @@ import { SociosColaboradorVentasView } from "./SociosColaboradorVentasView";
 import { SociosColaboradorAplicacionesView } from "./SociosColaboradorAplicacionesView";
 import { SociosColaboradorFiestaView } from "./SociosColaboradorFiestaView";
 import { SociosDosisConexionView } from "./SociosDosisConexionView";
+import { SociosSorteoColaboradoresView } from "./SociosSorteoColaboradoresView";
+import { SociosColaboradorEntregasView } from "./SociosColaboradorEntregasView";
+import SorteoBanner from "@/components/molecules/socios/sorteo-banner/sorteo-banner";
+import { SORTEO_COLABORADORES, textoSeHabilita } from "@/lib/raspadita-colaboradores";
+import type { MiRaspadita } from "@/types/portal-raspadita";
 import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
 import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calendario-contenido-editor/calendario-contenido-editor";
@@ -97,6 +102,9 @@ interface SociosViewsProps {
   convenioLocked?: boolean;
   /** Ve "Fin de año": muestra la invitación en Inicio. */
   verFinDeAnio?: boolean;
+  /** "Sorteo fin de año" de colaboradores; null = no participa. */
+  raspadita?: MiRaspadita | null;
+  onRaspar?: () => Promise<MiRaspadita>;
 }
 
 const viewContent: Record<
@@ -179,6 +187,14 @@ const viewContent: Record<
     title: "Evento de Fin de Año",
     description: "Jugá, sumá puntos y canjealos por premios.",
   },
+  "sorteo-colaboradores": {
+    title: "Sorteo fin de año",
+    description: "Raspá y descubrí tu premio.",
+  },
+  "colaboradores-entregas": {
+    title: "Entrega de premios",
+    description: "Qué ganó cada colaborador y si ya se le entregó.",
+  },
   dosis: {
     title: "Dosis de Conexión",
     description: "Tu invitación a una noche para vos.",
@@ -218,6 +234,8 @@ export function SociosViews({
   convenio,
   convenioLocked,
   verFinDeAnio = false,
+  raspadita = null,
+  onRaspar,
 }: SociosViewsProps) {
   const FACTURAS_PAGE_SIZE = 5;
   const router = useRouter();
@@ -234,6 +252,19 @@ export function SociosViews({
       onTour={() => onNavigate("fin-de-anio-tour")}
     />
   ) : null;
+  // Franja en Inicio: hasta que raspa. Después queda en el menú.
+  const bannerSorteo =
+    raspadita?.estado === "PROXIMA" || raspadita?.estado === "HABILITADA" ? (
+      <SorteoBanner
+        texto={
+          raspadita.estado === "PROXIMA"
+            ? `${SORTEO_COLABORADORES.proximamente}. ${textoSeHabilita(raspadita.desde)}`
+            : "Ya podés raspar tu tarjeta. ¡Ganan todos!"
+        }
+        boton={raspadita.estado === "PROXIMA" ? "Ver el sorteo" : "Raspar"}
+        onAbrir={() => onNavigate("sorteo-colaboradores")}
+      />
+    ) : null;
   const {
     summary: puntosSummary,
     isLoading: isPointsLoading,
@@ -402,6 +433,7 @@ export function SociosViews({
             </p>
           </div>
           {gate}
+          {bannerSorteo}
           {bannerFinDeAnio}
           <div className="hidden sm:block">
             <BannerCarousel />
@@ -562,6 +594,22 @@ export function SociosViews({
     return (
       <main className={styles.container}>
         <FotosPapaNoelAdmin />
+      </main>
+    );
+  }
+
+  if (currentView === "sorteo-colaboradores" && raspadita && onRaspar) {
+    return (
+      <main className={styles.container}>
+        <SociosSorteoColaboradoresView raspadita={raspadita} onRaspar={onRaspar} />
+      </main>
+    );
+  }
+
+  if (currentView === "colaboradores-entregas") {
+    return (
+      <main className={styles.container}>
+        <SociosColaboradorEntregasView />
       </main>
     );
   }
@@ -939,6 +987,7 @@ export function SociosViews({
           </p>
         </div>
 
+        {bannerSorteo}
         {bannerFinDeAnio}
 
         {/* Desktop */}

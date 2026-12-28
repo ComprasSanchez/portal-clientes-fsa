@@ -63,6 +63,10 @@ interface SociosSidebarProps {
   invitadoEvento?: boolean;
   /** Invitado/a a "Dosis de Conexión" (médicos, farmacéuticos y visitadores). */
   invitadoDosis?: boolean;
+  /** Está en el listado del "Sorteo fin de año" de colaboradores. */
+  participaSorteo?: boolean;
+  /** Puede entregar los premios de ese sorteo. */
+  puedeEntregarPremios?: boolean;
 }
 
 type MenuLeaf = {
@@ -105,11 +109,19 @@ const colaboradoresMenuItem = (
   puedeCambiarClaves: boolean,
   puedeValidarIdentidades: boolean,
   puedeCargarCalendario: boolean,
+  participaSorteo: boolean,
+  puedeEntregarPremios: boolean,
 ): MenuGroup => ({
   id: "colaboradores",
   label: "Colaboradores",
   icon: BadgeCheck,
   children: [
+    ...(participaSorteo
+      ? [{ id: "sorteo-colaboradores" as const, label: "Sorteo fin de año" }]
+      : []),
+    ...(puedeEntregarPremios
+      ? [{ id: "colaboradores-entregas" as const, label: "Entrega de premios" }]
+      : []),
     { id: "colaboradores-ventas", label: "Ventas", children: ventasSubItems },
     { id: "colaboradores-aplicaciones", label: "Aplicaciones FSA" },
     ...(puedeCambiarClaves
@@ -171,6 +183,8 @@ export function SociosSidebar({
   verFinDeAnio = false,
   invitadoEvento = false,
   invitadoDosis = false,
+  participaSorteo = false,
+  puedeEntregarPremios = false,
 }: SociosSidebarProps) {
   const router = useRouter();
   // En temporada navideña: logo con gorro y guirnalda de luces.
@@ -184,7 +198,13 @@ export function SociosSidebar({
   const menuBase = esColaborador
     ? [
         ...items.filter((item) => item.id !== "cora"),
-        colaboradoresMenuItem(puedeCambiarClaves, puedeValidarIdentidades, puedeCargarCalendario),
+        colaboradoresMenuItem(
+          puedeCambiarClaves,
+          puedeValidarIdentidades,
+          puedeCargarCalendario,
+          participaSorteo,
+          puedeEntregarPremios,
+        ),
         ...items.filter((item) => item.id === "cora"),
       ]
     : invitadoEvento && isFiestaActiva()
@@ -195,10 +215,17 @@ export function SociosSidebar({
         ]
       : items;
   // "Dosis de Conexión" va justo antes de CORA (o al final), solo para invitados.
-  const visibleMenuItems: MenuItem[] = invitadoDosis
+  // El sorteo va suelto para quien está en el listado y no figura como colaborador.
+  const extras: MenuItem[] = [
+    ...(participaSorteo && !esColaborador
+      ? [{ id: "sorteo-colaboradores" as const, label: "Sorteo fin de año", icon: PartyPopper }]
+      : []),
+    ...(invitadoDosis ? [{ id: "dosis" as const, label: "Dosis de Conexión", icon: Wine }] : []),
+  ];
+  const visibleMenuItems: MenuItem[] = extras.length
     ? [
         ...menuBase.filter((item) => item.id !== "cora"),
-        { id: "dosis" as const, label: "Dosis de Conexión", icon: Wine },
+        ...extras,
         ...menuBase.filter((item) => item.id === "cora"),
       ]
     : menuBase;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { consultarPermisoClaves, consultarPermisoIdentidad } from "@/lib/auth-nuevo";
 import { consultarPermisoCalendario } from "@/lib/calendario-admin";
+import { consultarPermisoEntregas } from "@/lib/raspadita-colaboradores";
 
 // Permiso de una herramienta de Colaboradores. Ante un error, no.
 const usePermiso = (
@@ -46,4 +47,10 @@ export const usePermisoIdentidad = (esColaborador: boolean, isColaboradorLoading
 export const usePermisoCalendario = (esColaborador: boolean, isColaboradorLoading: boolean) => {
   const { habilitado, isLoading } = usePermiso(consultarPermisoCalendario, esColaborador, isColaboradorLoading);
   return { puedeCargarCalendario: habilitado, isLoading };
+};
+
+// Si el colaborador puede entregar los premios del sorteo de fin de año.
+export const usePermisoEntregas = (esColaborador: boolean, isColaboradorLoading: boolean) => {
+  const { habilitado, isLoading } = usePermiso(consultarPermisoEntregas, esColaborador, isColaboradorLoading);
+  return { puedeEntregarPremios: habilitado, isLoading };
 };
