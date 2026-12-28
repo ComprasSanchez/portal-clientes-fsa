@@ -89,6 +89,9 @@ export function SociosSorteoColaboradoresView({ raspadita, onRaspar }: SociosSor
               <>
                 <img className={styles.ganaste} src="/sorteo-fin-de-anio/ganaste.webp" width={900} height={141} alt="¡Ganaste!" />
                 <p className={`${styles.premio} ${tamanoPremio(premio.nombre)} ${figtree.className}`}>{premio.nombre}</p>
+                {premio.numero != null && (
+                  <p className={`${styles.numero} ${figtree.className}`}>Premio N° {premio.numero}</p>
+                )}
               </>
             ) : (
               <Loader2 className="animate-spin" size={36} aria-label="Buscando tu premio" />

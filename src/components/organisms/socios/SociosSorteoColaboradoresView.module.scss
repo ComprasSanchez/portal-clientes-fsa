@@ -93,6 +93,16 @@
   -webkit-line-clamp: 3;
 }
 
+.numero {
+  padding: 0.15em 0.9em;
+  border-radius: 999px;
+  background: #fdca40;
+  color: #094b56;
+  font-size: max(13px, calc(46 * var(--u)));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 .mediano {
   font-size: calc(70 * var(--u));
 }

@@ -80,6 +80,10 @@ export const fechaHoraCorta = (iso: string) =>
 export const lugarLegible = (lugar: string | null) =>
   lugar && /^\d+$/.test(lugar) ? `Sucursal ${lugar}` : (lugar ?? "");
 
+/** "N° 258", o "RSM N° 3" (RSM numera sus premios aparte). */
+export const numeroLegible = (r: { numero?: number | null; grupo?: string | null }) =>
+  r.numero == null ? null : `${r.grupo === "RSM" ? "RSM " : ""}N° ${r.numero}`;
+
 export type FiltroEntregas = "PENDIENTES" | "ENTREGADOS" | "SIN_RASPAR" | "TODOS";
 
 const sinAcentos = (t: string) =>

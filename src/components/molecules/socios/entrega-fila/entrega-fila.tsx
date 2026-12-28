@@ -1,6 +1,6 @@
 import Badge from "@/components/atoms/badge/badge";
 import PortalButton from "@/components/atoms/button/button";
-import { fechaHoraCorta, lugarLegible } from "@/lib/raspadita-colaboradores";
+import { fechaHoraCorta, lugarLegible, numeroLegible } from "@/lib/raspadita-colaboradores";
 import type { PersonaRaspadita } from "@/types/portal-raspadita";
 import styles from "./entrega-fila.module.scss";
 
@@ -24,7 +24,7 @@ export default function EntregaFila({ persona, entregadoPor, onMarcar }: Entrega
       <div className={styles.premio}>
         {resultado ? (
           <>
-            {resultado.numero != null && <span className={styles.numero}>N° {resultado.numero}</span>}
+            {resultado.numero != null && <span className={styles.numero}>{numeroLegible(resultado)}</span>}
             <span>{resultado.premio}</span>
           </>
         ) : (

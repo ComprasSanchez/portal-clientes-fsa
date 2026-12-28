@@ -6,7 +6,7 @@ export type MiRaspadita = {
   /** Desde y hasta cuándo se puede raspar (ISO); hasta null = sin cierre. */
   desde: string;
   hasta: string | null;
-  premio: { nombre: string; raspadaAt: string; entregado: boolean } | null;
+  premio: { nombre: string; numero?: number | null; raspadaAt: string; entregado: boolean } | null;
 };
 
 export type ResultadoRaspadita = {
@@ -14,6 +14,8 @@ export type ResultadoRaspadita = {
   premio: string;
   /** Número con el que RRHH identifica el premio. */
   numero?: number | null;
+  /** Stock del premio: RSM numera los suyos aparte. */
+  grupo?: string | null;
   raspadaAt: string;
   entregadoAt: string | null;
   /** DNI de quien marcó la entrega. */

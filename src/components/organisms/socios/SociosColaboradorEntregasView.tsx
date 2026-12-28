@@ -18,6 +18,7 @@ import {
   filtrarEntregas,
   marcarEntrega,
   mensajeErrorRaspadita,
+  numeroLegible,
   obtenerPanelEntregas,
   type FiltroEntregas,
 } from "@/lib/raspadita-colaboradores";
@@ -207,7 +208,7 @@ export function SociosColaboradorEntregasView() {
               { label: "DNI", value: elegida.dni },
               { label: "Premio", value: elegida.resultado.premio },
               ...(elegida.resultado.numero != null
-                ? [{ label: "N° de premio", value: String(elegida.resultado.numero) }]
+                ? [{ label: "N° de premio", value: numeroLegible(elegida.resultado) ?? "" }]
                 : []),
             ]}
           />
