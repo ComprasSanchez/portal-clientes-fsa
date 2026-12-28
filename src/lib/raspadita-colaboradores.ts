@@ -6,6 +6,7 @@ const BASE = "/api/portal/me/colaborador/raspadita";
 export const SORTEO_COLABORADORES = {
   titulo: "Sorteo fin de año",
   bajada: "Ahora raspá y fijate qué te mandó el universo",
+  proximamente: "Próximamente",
   entrega: "Los premios se entregan en la primera semana de enero",
   entregado: "Ya retiraste tu premio. ¡Que lo disfrutes!",
   cerrado: "El sorteo ya terminó.",
@@ -51,19 +52,15 @@ export const marcarEntrega = (id: string, entregado: boolean) =>
 
 const ZONA = "America/Argentina/Cordoba";
 
-/** "29/12 a las 17 h" (o "17:30 h"). */
-export function cuandoSeHabilita(iso: string): string {
+/** "Se habilita el 29/12". Sin horario: la apertura es sorpresa. */
+export function textoSeHabilita(iso: string): string {
   const partes = new Intl.DateTimeFormat("es-AR", {
     timeZone: ZONA,
     day: "numeric",
     month: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
   }).formatToParts(new Date(iso));
   const v = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
-  const minutos = v("minute") === "00" ? "" : `:${v("minute")}`;
-  return `${v("day")}/${v("month")} a las ${Number(v("hour"))}${minutos} h`;
+  return `Se habilita el ${v("day")}/${v("month")}`;
 }
 
 export const fechaHoraCorta = (iso: string) =>

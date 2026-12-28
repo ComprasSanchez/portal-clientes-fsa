@@ -10,6 +10,8 @@ type RaspaditaSorteoProps = {
   destapada: boolean;
   /** Todavía no se puede raspar: la capa queda fija. */
   bloqueada: boolean;
+  /** Cartel fijo sobre la capa (ej. "Próximamente"). */
+  tapa?: ReactNode;
   /** Primer toque: se pide el premio. */
   onEmpezar: () => void;
   /** Terminó de raspar. */
@@ -63,6 +65,7 @@ export default function RaspaditaSorteo({
   children,
   destapada,
   bloqueada,
+  tapa,
   onEmpezar,
   onTerminar,
 }: RaspaditaSorteoProps) {
@@ -148,7 +151,7 @@ export default function RaspaditaSorteo({
         className={`${styles.capa} ${bloqueada ? styles.bloqueada : ""}`}
         role="button"
         tabIndex={sinCapa || bloqueada ? -1 : 0}
-        aria-hidden={sinCapa}
+        aria-hidden={sinCapa || Boolean(tapa)}
         aria-disabled={bloqueada}
         aria-label="Tarjeta para raspar. Con teclado, apretá Enter para destaparla."
         onPointerDown={onDown}
@@ -162,6 +165,7 @@ export default function RaspaditaSorteo({
           terminar();
         }}
       />
+      {tapa && <div className={styles.tapa}>{tapa}</div>}
     </div>
   );
 }

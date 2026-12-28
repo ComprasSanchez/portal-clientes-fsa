@@ -55,7 +55,7 @@ import { SociosDosisConexionView } from "./SociosDosisConexionView";
 import { SociosSorteoColaboradoresView } from "./SociosSorteoColaboradoresView";
 import { SociosColaboradorEntregasView } from "./SociosColaboradorEntregasView";
 import SorteoBanner from "@/components/molecules/socios/sorteo-banner/sorteo-banner";
-import { cuandoSeHabilita } from "@/lib/raspadita-colaboradores";
+import { SORTEO_COLABORADORES, textoSeHabilita } from "@/lib/raspadita-colaboradores";
 import type { MiRaspadita } from "@/types/portal-raspadita";
 import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
@@ -258,7 +258,7 @@ export function SociosViews({
       <SorteoBanner
         texto={
           raspadita.estado === "PROXIMA"
-            ? `Se habilita el ${cuandoSeHabilita(raspadita.desde)}`
+            ? `${SORTEO_COLABORADORES.proximamente}. ${textoSeHabilita(raspadita.desde)}`
             : "Ya podés raspar tu tarjeta. ¡Ganan todos!"
         }
         boton={raspadita.estado === "PROXIMA" ? "Ver el sorteo" : "Raspar"}

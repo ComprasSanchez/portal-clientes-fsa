@@ -23,7 +23,8 @@
   }
 }
 
-.fondo {
+.fondo,
+.tapa {
   position: absolute;
   inset: 0;
   display: flex;
@@ -32,6 +33,10 @@
   justify-content: center;
   gap: calc(20 * var(--u));
   padding: 0 calc(50 * var(--u));
+}
+
+.tapa {
+  background: #d3673c;
 }
 
 .capa {

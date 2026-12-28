@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { obtenerRaspadita, rasparTarjeta } from "@/lib/raspadita-colaboradores";
 import type { MiRaspadita } from "@/types/portal-raspadita";
 
-// setTimeout no acepta esperas más largas que esto.
-const ESPERA_MAXIMA_MS = 2 ** 31 - 1;
+// Se puede habilitar antes de lo previsto: con la página abierta, se consulta cada tanto.
+const ESPERA_MAXIMA_MS = 5 * 60_000;
 
 export type UseRaspaditaColaboradores = {
   raspadita: MiRaspadita | null;

@@ -103,6 +103,12 @@
   line-height: 1.25;
 }
 
+.proximamente {
+  font-size: calc(108 * var(--u));
+  font-weight: 900;
+  line-height: 1.08;
+}
+
 .mediano {
   font-size: calc(70 * var(--u));
 }

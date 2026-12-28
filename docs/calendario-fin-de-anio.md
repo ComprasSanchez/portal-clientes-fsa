@@ -375,7 +375,7 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 
 **Sorteo fin de año de colaboradores (28/12/2026)**
 - [ ] Sección nueva "Sorteo fin de año", aparte del calendario: raspadita con el diseño "Nos mueve encontrarnos" (piezas en `public/sorteo-fin-de-anio/`). La ve solo quien está en el listado de RRHH: `GET …/portal/me/colaborador/raspadita` → `{ estado, desde, hasta, premio: { nombre, numero, raspadaAt, entregado } | null }`. Con `NO_PARTICIPA` o error, no aparece. Puede venir alguien que no figure como colaborador: igual la ve.
-- [ ] Estados: `PROXIMA` (tarjeta tapada fija y "Se habilita el {d/m} a las {h} h", se vuelve a pedir a esa hora), `HABILITADA`, `RASPADA` (tarjeta destapada, sin raspar otra vez), `CERRADA` ("El sorteo ya terminó.").
+- [ ] Estados: `PROXIMA` (tarjeta tapada con "Próximamente" y "Se habilita el {d/m}", sin horario porque la apertura es sorpresa; se vuelve a pedir cada 5 minutos), `HABILITADA`, `RASPADA` (tarjeta destapada, sin raspar otra vez), `CERRADA` ("El sorteo ya terminó.").
 - [ ] Al primer toque, `POST …/raspadita/raspada` (sin cuerpo) trae el premio; repetirlo devuelve el mismo. Si falla, se tapa la tarjeta de nuevo y se avisa.
 - [ ] Dentro de la tarjeta, debajo del nombre: "Premio N° {numero}" (si viene `numero`).
 - [ ] Debajo del premio: "Los premios se entregan en la primera semana de enero"; con `entregado`, "Ya retiraste tu premio. ¡Que lo disfrutes!".

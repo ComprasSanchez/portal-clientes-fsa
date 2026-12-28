@@ -6,7 +6,7 @@ import Alert from "@/components/atoms/alert/alert";
 import RaspaditaSorteo from "@/components/molecules/socios/raspadita-sorteo/raspadita-sorteo";
 import { jost } from "@/lib/fuentes-navidad";
 import { figtree } from "@/lib/fuentes-sorteo";
-import { cuandoSeHabilita, mensajeErrorRaspadita, SORTEO_COLABORADORES } from "@/lib/raspadita-colaboradores";
+import { mensajeErrorRaspadita, SORTEO_COLABORADORES, textoSeHabilita } from "@/lib/raspadita-colaboradores";
 import type { MiRaspadita } from "@/types/portal-raspadita";
 import styles from "./SociosSorteoColaboradoresView.module.scss";
 
@@ -43,15 +43,13 @@ export function SociosSorteoColaboradoresView({ raspadita, onRaspar }: SociosSor
   };
 
   const aviso =
-    estado === "PROXIMA"
-      ? `Se habilita el ${cuandoSeHabilita(raspadita.desde)}`
-      : cerrada
-        ? SORTEO_COLABORADORES.cerrado
-        : destapada && premio
-          ? premio.entregado
-            ? SORTEO_COLABORADORES.entregado
-            : SORTEO_COLABORADORES.entrega
-          : null;
+    cerrada
+      ? SORTEO_COLABORADORES.cerrado
+      : destapada && premio
+        ? premio.entregado
+          ? SORTEO_COLABORADORES.entregado
+          : SORTEO_COLABORADORES.entrega
+        : null;
 
   return (
     <div className={styles.marco}>
@@ -82,6 +80,14 @@ export function SociosSorteoColaboradoresView({ raspadita, onRaspar }: SociosSor
             key={intento}
             destapada={yaRaspada}
             bloqueada={estado === "PROXIMA" || cerrada}
+            tapa={
+              estado === "PROXIMA" && (
+                <>
+                  <p className={`${styles.proximamente} ${figtree.className}`}>{SORTEO_COLABORADORES.proximamente}</p>
+                  <p className={`${styles.numero} ${figtree.className}`}>{textoSeHabilita(raspadita.desde)}</p>
+                </>
+              )
+            }
             onEmpezar={() => void empezar()}
             onTerminar={() => setTerminada(true)}
           >
