@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { consultarPermisoClaves, consultarPermisoIdentidad } from "@/lib/auth-nuevo";
 import { consultarPermisoCalendario } from "@/lib/calendario-admin";
 import { consultarPermisoEntregas } from "@/lib/raspadita-colaboradores";
+import { consultarPermisoMarketing } from "@/lib/marketing-qr";
 
 // Permiso de una herramienta de Colaboradores. Ante un error, no.
 const usePermiso = (
@@ -53,4 +54,10 @@ export const usePermisoCalendario = (esColaborador: boolean, isColaboradorLoadin
 export const usePermisoEntregas = (esColaborador: boolean, isColaboradorLoading: boolean) => {
   const { habilitado, isLoading } = usePermiso(consultarPermisoEntregas, esColaborador, isColaboradorLoading);
   return { puedeEntregarPremios: habilitado, isLoading };
+};
+
+// Si el colaborador puede ver el apartado Marketing.
+export const usePermisoMarketing = (esColaborador: boolean, isColaboradorLoading: boolean) => {
+  const { habilitado, isLoading } = usePermiso(consultarPermisoMarketing, esColaborador, isColaboradorLoading);
+  return { puedeVerMarketing: habilitado, isLoading };
 };

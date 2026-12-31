@@ -57,6 +57,7 @@ interface SociosSidebarProps {
   puedeValidarIdentidades?: boolean;
   /** Puede cargar el contenido del calendario de fin de año. */
   puedeCargarCalendario?: boolean;
+  puedeVerMarketing?: boolean;
   /** Ve la sección "Fin de año" (puede estar limitada a algunos DNIs). */
   verFinDeAnio?: boolean;
   /** Invitado al Evento de Fin de Año sin ser colaborador (ej. PPP). */
@@ -105,12 +106,17 @@ const ventasSubItems: MenuSubItem[] = [
   // Próximas: Día a día, Ritmo de trabajo, Ranking de la sucursal y Mix de venta.
 ];
 
+const marketingSubItems: MenuSubItem[] = [
+  { id: "colaboradores-marketing-qr", label: "QR por sucursal", icon: QrCode },
+];
+
 const colaboradoresMenuItem = (
   puedeCambiarClaves: boolean,
   puedeValidarIdentidades: boolean,
   puedeCargarCalendario: boolean,
   participaSorteo: boolean,
   puedeEntregarPremios: boolean,
+  puedeVerMarketing: boolean,
 ): MenuGroup => ({
   id: "colaboradores",
   label: "Colaboradores",
@@ -123,6 +129,9 @@ const colaboradoresMenuItem = (
       ? [{ id: "colaboradores-entregas" as const, label: "Entrega de premios" }]
       : []),
     { id: "colaboradores-ventas", label: "Ventas", children: ventasSubItems },
+    ...(puedeVerMarketing
+      ? [{ id: "colaboradores-marketing-qr" as const, label: "Marketing", children: marketingSubItems }]
+      : []),
     { id: "colaboradores-aplicaciones", label: "Aplicaciones FSA" },
     ...(puedeCambiarClaves
       ? [{ id: "colaboradores-claves" as const, label: "Cambiar contraseñas" }]
@@ -180,6 +189,7 @@ export function SociosSidebar({
   puedeCambiarClaves = false,
   puedeValidarIdentidades = false,
   puedeCargarCalendario = false,
+  puedeVerMarketing = false,
   verFinDeAnio = false,
   invitadoEvento = false,
   invitadoDosis = false,
@@ -204,6 +214,7 @@ export function SociosSidebar({
           puedeCargarCalendario,
           participaSorteo,
           puedeEntregarPremios,
+          puedeVerMarketing,
         ),
         ...items.filter((item) => item.id === "cora"),
       ]

@@ -230,7 +230,7 @@ export function ProductSearchField({
   );
 
   return (
-    <div className="text-sm text-[#5f6074] sm:rounded-2xl sm:border sm:border-dashed sm:border-[#ddd6eb] sm:bg-[#faf8fd] sm:p-4 md:col-span-2">
+    <div className="text-sm text-(--tone-muted) sm:rounded-2xl sm:border sm:border-dashed sm:border-(--tone-border) sm:bg-[#faf8fd] sm:p-4 md:col-span-2">
       <div className="flex flex-col gap-4">
         <p>Buscador de productos</p>
         <SearchInput
@@ -247,24 +247,24 @@ export function ProductSearchField({
 
         {selectedProducts.length > 0 ? (
           <div className="grid gap-3">
-            <p className="cora-card-subtitle mb-2 text-[#8f63d9]">
+            <p className="cora-card-subtitle mb-2 text-(--tone-primary)">
               Productos seleccionados ({selectedProducts.length})
             </p>
             {selectedProducts.map((product) => (
               <div
                 key={product.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border-l-4 border-l-[#8f63d9] border-y border-r border-[#e2daf3] bg-white p-4"
+                className="flex items-center justify-between gap-2 rounded-2xl border-l-4 border-l-(--tone-primary) border-y border-r border-[#e2daf3] bg-white p-4"
               >
                 <div className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f0e9fb] text-[#8f63d9]">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--tone-soft) text-(--tone-primary)">
                     <Check size={12} strokeWidth={3} />
                   </span>
                   <div>
-                    <p className="font-semibold text-[#2f3042]">
+                    <p className="font-semibold text-(--tone-text)">
                       {product.nombre}
                     </p>
                     {product.laboratorio ? (
-                      <p className="text-xs text-[#6f7085]">
+                      <p className="text-xs text-(--tone-muted)">
                         Laboratorio: {product.laboratorio}
                       </p>
                     ) : null}
@@ -277,23 +277,23 @@ export function ProductSearchField({
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex items-center gap-1 rounded-xl border border-[#ddd6eb]">
+                  <div className="flex items-center gap-1 rounded-xl border border-(--tone-border)">
                     <button
                       type="button"
                       onClick={() => onChangeQuantity(product.id, -1)}
                       aria-label="Quitar una unidad"
-                      className="flex h-8 w-8 items-center justify-center text-[#8f63d9] transition hover:bg-[#f7f2ff]"
+                      className="flex h-8 w-8 items-center justify-center text-(--tone-primary) transition hover:bg-(--tone-soft)"
                     >
                       <Minus size={14} />
                     </button>
-                    <span className="min-w-6 text-center text-sm font-semibold text-[#2f3042]">
+                    <span className="min-w-6 text-center text-sm font-semibold text-(--tone-text)">
                       {product.cantidadEnvasesPorCiclo}
                     </span>
                     <button
                       type="button"
                       onClick={() => onChangeQuantity(product.id, 1)}
                       aria-label="Agregar una unidad"
-                      className="flex h-8 w-8 items-center justify-center text-[#8f63d9] transition hover:bg-[#f7f2ff]"
+                      className="flex h-8 w-8 items-center justify-center text-(--tone-primary) transition hover:bg-(--tone-soft)"
                     >
                       <Plus size={14} />
                     </button>
@@ -312,11 +312,11 @@ export function ProductSearchField({
             {selectedProducts.some(
               (product) => typeof product.precio === "number",
             ) && (
-              <div className="flex items-center justify-between rounded-2xl border border-[#e2daf3] bg-[#faf7ff] px-4 py-3">
-                <span className="text-sm font-semibold text-[#2f3042]">
+              <div className="flex items-center justify-between rounded-2xl border border-[#e2daf3] bg-(--tone-soft) px-4 py-3">
+                <span className="text-sm font-semibold text-(--tone-text)">
                   Total
                 </span>
-                <span className="text-base font-bold text-[#8f63d9]">
+                <span className="text-base font-bold text-(--tone-primary)">
                   {formatPortalCurrency(
                     selectedProducts.reduce(
                       (sum, product) =>
@@ -344,13 +344,13 @@ export function ProductSearchField({
                 Buscando productos...
               </div>
             ) : productResults.length === 0 ? (
-              <p className="text-sm text-[#5f6074]">
+              <p className="text-sm text-(--tone-muted)">
                 No encontramos productos para esa búsqueda.
               </p>
             ) : (
               <>
                 {addableResults.length === 0 ? (
-                  <p className="text-sm text-[#5f6074]">
+                  <p className="text-sm text-(--tone-muted)">
                     Ya agregaste todos los productos de esta página.
                   </p>
                 ) : (
@@ -361,10 +361,10 @@ export function ProductSearchField({
                         className="flex items-center justify-between gap-3 rounded-2xl border border-[#e9e1f6] bg-white p-4"
                       >
                         <div>
-                          <p className="font-semibold text-[#2f3042]">
+                          <p className="font-semibold text-(--tone-text)">
                             {product.nombre}
                           </p>
-                          <p className="text-xs text-[#6f7085]">
+                          <p className="text-xs text-(--tone-muted)">
                             {product.laboratorio}
                             {product.presentacion
                               ? ` · ${product.presentacion}`
@@ -379,7 +379,7 @@ export function ProductSearchField({
                         <button
                           type="button"
                           onClick={() => onAdd(product)}
-                          className="rounded-xl bg-[#8f63d9] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#7f56c7]"
+                          className="rounded-xl bg-(--tone-primary) px-3 py-2 text-xs font-semibold text-white transition hover:bg-(--tone-primary-hover)"
                         >
                           Agregar
                         </button>

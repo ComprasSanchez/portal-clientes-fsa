@@ -66,7 +66,7 @@
   justify-content: center;
   border-radius: 9999px;
   background: #f0e9fb;
-  color: #8f63d9;
+  color: var(--cora-primary,#8f63d9);
 }
 
 .quickAccessIconWrapSocios {
@@ -78,7 +78,7 @@
   width: auto;
   height: auto;
   background: transparent;
-  color: #8f63d9;
+  color: var(--cora-primary,#8f63d9);
 }
 
 .quickAccessLabel {
@@ -89,7 +89,7 @@
 }
 
 .quickAccessLabelPlain {
-  color: #8f63d9;
+  color: var(--cora-primary,#8f63d9);
 }
 
 .detailButton {
@@ -99,7 +99,7 @@
   gap: 0.25rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #8f63d9;
+  color: var(--cora-primary,#8f63d9);
   transition: opacity 0.2s ease;
   cursor: pointer;
 

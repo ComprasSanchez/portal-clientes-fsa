@@ -113,6 +113,10 @@ const PedidosStep3 = ({
     };
   }, [cicloId, orderConfirmed, token]);
 
+  // Los que no tienen precio no se pagan online: quedan en el pedido y los coordina CORA.
+  const aCoordinar = productos.filter((p) => !p.precio);
+  const hayParaPagar = aCoordinar.length < productos.length;
+
   const resolvedOrderNumber = useMemo(
     () => parentOrders[0]?.code ?? orderNumber,
     [orderNumber, parentOrders],
@@ -331,13 +335,27 @@ const PedidosStep3 = ({
               </>
             ) : showPaymentChoice ? (
               <>
-                <PortalButton
-                  variant="mercadopago"
-                  onClick={() => onConfirm("pagar_ahora")}
-                  disabled={isSubmitting || !entrega}
-                >
-                  {isSubmitting ? "Confirmando pedido..." : "Pagar con Mercado Pago"}
-                </PortalButton>
+                {aCoordinar.length > 0 && (
+                  <div className="rounded-3xl border border-[#8C6FAF]/15 bg-[#8C6FAF]/6 p-5 text-[#8C6FAF]">
+                    <p className="font-bold">Los coordinamos con vos</p>
+                    <p>{aCoordinar.map((p) => p.nombre).join(", ")}</p>
+                    <p className="mt-2 text-sm">
+                      {hayParaPagar
+                        ? "Te escribimos por estos productos. El resto podés pagarlo ahora."
+                        : "Te escribimos por estos productos."}
+                    </p>
+                  </div>
+                )}
+
+                {hayParaPagar && (
+                  <PortalButton
+                    variant="mercadopago"
+                    onClick={() => onConfirm("pagar_ahora")}
+                    disabled={isSubmitting || !entrega}
+                  >
+                    {isSubmitting ? "Confirmando pedido..." : "Pagar con Mercado Pago"}
+                  </PortalButton>
+                )}
 
                 <PortalButton
                   variant="secondary"

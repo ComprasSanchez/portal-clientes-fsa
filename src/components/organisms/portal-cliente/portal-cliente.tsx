@@ -52,7 +52,17 @@ type ApiProductsResponse = {
 type PagoPreferenciaResponse = {
   initPoint?: string;
   pagoId?: string;
+  total?: number;
+  /** Quedan en el pedido, pero no se pagan online. */
+  productosACoordinar?: {
+    producto: string;
+    cantidad: number;
+    motivo: "SIN_PRECIO" | "SIN_STOCK";
+  }[];
 };
+
+const productosSinStock = (pago: PagoPreferenciaResponse) =>
+  (pago.productosACoordinar ?? []).filter((p) => p.motivo === "SIN_STOCK");
 
 type ParentOrderDraftResponse = {
   parentOrderId?: string;
@@ -228,6 +238,20 @@ const getFriendlyPortalError = (
     };
   }
 
+  if (details.includes("no se pueden pagar online")) {
+    return {
+      title: "Estos productos los coordinamos con vos",
+      message: "Por ahora no se pueden pagar online. Hablá con CORA y lo resolvemos juntos.",
+    };
+  }
+
+  if (details.includes("disponible. sacalo") || details.includes("del pedido para continuar")) {
+    return {
+      title: "Hay un producto que ya no está disponible",
+      message: extractErrorDetails(rawError).join(" "),
+    };
+  }
+
   if (details.includes("sin stock suficiente")) {
     const rawMessage = extractErrorDetails(rawError).join(" ");
     const match = rawMessage.match(/sin stock suficiente para:\s*(.+)/i);
@@ -309,6 +333,8 @@ export default function PortalCliente({
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("idle");
+  // Pago armado que deja afuera productos sin stock: se avisa antes de ir a pagar.
+  const [pagoConFaltantes, setPagoConFaltantes] = useState<PagoPreferenciaResponse | null>(null);
   const { pedidoVigente, refetchPedidoVigente } = usePedidoVigente(token);
 
   const router = useRouter();
@@ -1119,9 +1145,12 @@ export default function PortalCliente({
         throw new Error("No se pudo generar el link de pago");
       }
 
-      setPaymentStatus("redirecting");
-      trackEvent("pago_iniciado", { canal: "magic_link", reintento: false });
-      window.location.assign(pago.initPoint);
+      if (productosSinStock(pago).length > 0) {
+        setPagoConFaltantes(pago);
+        return;
+      }
+
+      irAPagar(pago.initPoint, false);
     } catch (requestError) {
       if (esCicloCerrado(requestError)) {
         await refetchPedidoVigente();
@@ -1136,6 +1165,12 @@ export default function PortalCliente({
       setSubmittingOrder(false);
     }
   };
+
+  function irAPagar(initPoint: string, reintento: boolean) {
+    setPaymentStatus("redirecting");
+    trackEvent("pago_iniciado", { canal: "magic_link", reintento });
+    window.location.assign(initPoint);
+  }
 
   // Reintento inmediato tras un rechazo: el cliente sigue en el portal, así
   // que alcanza con una preferencia de pago nueva — no hace falta un link
@@ -1153,8 +1188,13 @@ export default function PortalCliente({
         throw new Error("No se pudo generar el link de pago");
       }
 
-      trackEvent("pago_iniciado", { canal: "magic_link", reintento: true });
-      window.location.assign(pago.initPoint);
+      if (productosSinStock(pago).length > 0) {
+        setPaymentStatus("idle");
+        setPagoConFaltantes(pago);
+        return;
+      }
+
+      irAPagar(pago.initPoint, true);
     } catch (requestError) {
       setPaymentStatus("rejected");
       setError(
@@ -1303,6 +1343,26 @@ export default function PortalCliente({
                 <p className={styles.statusText}>
                   {confirmErrorContent?.message ?? "No pudimos completar esta acción."}
                 </p>
+              </div>
+            )}
+
+            {pagoConFaltantes?.initPoint && (
+              <div className={styles.statusCard}>
+                <p className={styles.statusTitle}>Algunos productos no tienen stock</p>
+                <p className={styles.statusText}>
+                  {`${productosSinStock(pagoConFaltantes)
+                    .map((p) => p.producto)
+                    .join(", ")}: te escribimos para coordinarlos. El resto podés pagarlo ahora.`}
+                </p>
+                <button
+                  type="button"
+                  className={styles.statusAction}
+                  onClick={() => irAPagar(pagoConFaltantes.initPoint!, false)}
+                >
+                  {typeof pagoConFaltantes.total === "number"
+                    ? `Pagar ${pagoConFaltantes.total.toLocaleString("es-AR", { style: "currency", currency: "ARS" })}`
+                    : "Pagar el resto"}
+                </button>
               </div>
             )}
 

@@ -35,7 +35,7 @@ export function RecetaDropzone({ file, onSelect, onRemove, error }: Props) {
 
   if (file) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[#e2daf3] bg-[#faf7ff] p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#e2daf3] bg-(--tone-soft) p-4">
         {previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -44,10 +44,10 @@ export function RecetaDropzone({ file, onSelect, onRemove, error }: Props) {
             className="h-14 w-14 rounded-xl object-cover"
           />
         ) : (
-          <FileText className="h-9 w-9 shrink-0 text-[#8f63d9]" />
+          <FileText className="h-9 w-9 shrink-0 text-(--tone-primary)" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[#2f3042]">
+          <p className="truncate text-sm font-semibold text-(--tone-text)">
             {file.name}
           </p>
           <button
@@ -77,12 +77,12 @@ export function RecetaDropzone({ file, onSelect, onRemove, error }: Props) {
         }}
         className={`flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${
           isDragging
-            ? "border-[#8f63d9] bg-[#faf7ff]"
-            : "border-[#ddd6eb] bg-white"
+            ? "border-(--tone-primary) bg-(--tone-soft)"
+            : "border-(--tone-border) bg-white"
         }`}
       >
-        <FileText className="h-8 w-8 text-[#8f63d9]" />
-        <p className="text-sm font-semibold text-[#2f3042]">
+        <FileText className="h-8 w-8 text-(--tone-primary)" />
+        <p className="text-sm font-semibold text-(--tone-text)">
           Subí una foto o PDF de tu receta
         </p>
         <input
@@ -95,7 +95,7 @@ export function RecetaDropzone({ file, onSelect, onRemove, error }: Props) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center justify-center rounded-2xl bg-[#8f63d9] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#7f56c7]"
+          className="inline-flex items-center justify-center rounded-2xl bg-(--tone-primary) px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover)"
         >
           Elegir archivo
         </button>

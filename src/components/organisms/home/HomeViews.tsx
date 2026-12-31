@@ -53,7 +53,8 @@ import {
   TIME_CONTACT_LABELS,
 } from "@/lib/domain-labels";
 import type { PortalPerfilResponse } from "@/types/portal-profile";
-import { HomeView } from "@/types/home";
+import SegmentedControl, { type SegmentedOption } from "@/components/molecules/segmented-control/segmented-control";
+import { isMisPedidosView, type HomeView, type MisPedidosView } from "@/types/home";
 import styles from "./HomeViews.module.scss";
 import { ExpedientesManagementView } from "@/components/organisms/expedientes-management/ExpedientesManagementView";
 import { CrearPedidoView } from "@/components/organisms/expedientes-management/crear-pedido/CrearPedidoView";
@@ -169,6 +170,12 @@ const formatDeliveryLocation = ({
 
   return "No informado";
 };
+
+const MIS_PEDIDOS_OPCIONES: SegmentedOption<MisPedidosView>[] = [
+  { value: "pedido-actual", label: "Pedido actual" },
+  { value: "pedidos", label: "Seguimiento" },
+  { value: "mi-historial", label: "Historial" },
+];
 
 interface HomeViewsProps {
   currentView: HomeView;
@@ -287,7 +294,7 @@ export function HomeViews({
     },
     {
       label: "Preguntas frecuentes",
-      view: "pedidos",
+      view: "preguntas-frecuentes",
       icon: interrogationCoraIcon,
       tone: "plain",
     },
@@ -444,9 +451,27 @@ export function HomeViews({
     );
   }
 
+  const misPedidosEncabezado = (
+    <header className={styles.misPedidosHeader}>
+      <h1 className={styles.activeViewTitle}>Mis pedidos</h1>
+      <p className={styles.activeViewDescription}>
+        Encontrá acá tus pedidos y seguí cada uno de ellos
+      </p>
+      <SegmentedControl
+        tone="cora"
+        ariaLabel="Mis pedidos"
+        options={MIS_PEDIDOS_OPCIONES}
+        value={isMisPedidosView(currentView) ? currentView : "pedido-actual"}
+        onChange={onNavigate}
+        className={styles.misPedidosTabs}
+      />
+    </header>
+  );
+
   if (currentView === "mi-historial") {
     return (
       <main className={styles.container}>
+        {misPedidosEncabezado}
         <ExpedientesManagementView
           perfil={perfil}
           expedientes={expedienteItems}
@@ -496,8 +521,7 @@ export function HomeViews({
     return (
       <main className={styles.container}>
         <section>
-          <h1 className={styles.activeViewTitle}>{active.title}</h1>
-          <p className={styles.activeViewDescription}>{active.description}</p>
+          {misPedidosEncabezado}
 
           {shouldShowTrackingLoading ? (
             <TrackingViewSkeleton variant="cora" />
@@ -597,8 +621,7 @@ export function HomeViews({
     return (
       <main className={styles.container}>
         <section>
-          <h1 className={styles.activeViewTitle}>{active.title}</h1>
-          <p className={styles.activeViewDescription}>{active.description}</p>
+          {misPedidosEncabezado}
 
           {isExpedienteActualLoading ? (
             <ExpedienteViewSkeleton variant="cora" />

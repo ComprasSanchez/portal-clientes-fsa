@@ -11,7 +11,13 @@ import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { usePortalColaborador } from "@/lib/use-portal-colaborador";
 import { usePortalInvitadoEvento } from "@/lib/use-portal-invitado-evento";
 import { usePortalInvitacion } from "@/lib/use-portal-invitacion";
-import { usePermisoCalendario, usePermisoClaves, usePermisoEntregas, usePermisoIdentidad } from "@/lib/use-permiso-claves";
+import {
+  usePermisoCalendario,
+  usePermisoClaves,
+  usePermisoEntregas,
+  usePermisoIdentidad,
+  usePermisoMarketing,
+} from "@/lib/use-permiso-claves";
 import { isFiestaActiva } from "@/lib/fiesta";
 import { isBeautyActivo } from "@/lib/beauty-catalogo";
 import { FOTOS_FIN_DE_ANIO_ACTIVO, isFinDeAnioActivo } from "@/lib/fin-de-anio";
@@ -108,6 +114,10 @@ export function SociosPageClient() {
   const { verFinDeAnio, isLoading: isFinDeAnioLoading } = useFinDeAnioAcceso();
   // El editor del calendario también exige estar en FIN_DE_ANIO_DNIS.
   const puedeEditarCalendario = puedeCargarCalendario && verFinDeAnio;
+  const { puedeVerMarketing, isLoading: isPermisoMarketingLoading } = usePermisoMarketing(
+    esColaborador,
+    isColaboradorLoading,
+  );
   // Los invitados al evento (ej. PPP) ven solo la vista del evento, no el resto de Colaboradores.
   const puedeVerVista = (view: SociosView) =>
     isFinDeAnioView(view)
@@ -122,6 +132,8 @@ export function SociosPageClient() {
       ? esColaborador && puedeCambiarClaves
       : view === "colaboradores-identidad"
       ? esColaborador && puedeValidarIdentidades
+      : view === "colaboradores-marketing-qr"
+      ? esColaborador && puedeVerMarketing
       : view === "colaboradores-calendario" || view === "colaboradores-fotos"
       ? esColaborador && puedeEditarCalendario
       : !isColaboradoresView(view) || esColaborador || (view === "colaboradores-fiesta" && invitadoEvento);
@@ -135,6 +147,7 @@ export function SociosPageClient() {
       isPermisoClavesLoading ||
       isPermisoIdentidadLoading ||
       isPermisoCalendarioLoading ||
+      isPermisoMarketingLoading ||
       isFinDeAnioLoading ||
       isDosisLoading ||
       isPermisoEntregasLoading ||
@@ -145,7 +158,7 @@ export function SociosPageClient() {
     setCurrentView(DEFAULT_VIEW);
     router.replace("/socios", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- puedeVerVista depende de estos mismos valores
-  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeEditarCalendario, puedeEntregarPremios, participaSorteo, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, isPermisoEntregasLoading, isSorteoLoading, router]);
+  }, [currentView, esColaborador, invitadoEvento, invitadoDosis, puedeCambiarClaves, puedeValidarIdentidades, puedeEditarCalendario, puedeEntregarPremios, participaSorteo, verFinDeAnio, isColaboradorLoading, isInvitadoLoading, isPermisoClavesLoading, isPermisoIdentidadLoading, isPermisoCalendarioLoading, isFinDeAnioLoading, isDosisLoading, isPermisoEntregasLoading, isSorteoLoading, puedeVerMarketing, isPermisoMarketingLoading, router]);
 
   const principalPhone =
     perfil?.contactos?.find((c) => c.tipo === "TELEFONO" && c.principal) ??
@@ -274,6 +287,7 @@ export function SociosPageClient() {
         puedeCambiarClaves={puedeCambiarClaves}
         puedeValidarIdentidades={puedeValidarIdentidades}
         puedeCargarCalendario={puedeEditarCalendario}
+        puedeVerMarketing={puedeVerMarketing}
         verFinDeAnio={verFinDeAnio}
         invitadoEvento={invitadoEvento}
         invitadoDosis={invitadoDosis}

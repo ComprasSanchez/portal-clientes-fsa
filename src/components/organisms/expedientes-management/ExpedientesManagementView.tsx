@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { ultimaRecetaPorPedido } from "@/lib/cora-recetas";
+import { RECETA_UPLOAD_ENABLED } from "@/lib/feature-flags";
 import { usePortalExpedienteActual } from "@/lib/use-portal-expediente-actual";
+import { subirRecetaPedido, usePortalRecetas } from "@/lib/use-portal-recetas";
 import { usePreferredPortalProfile } from "@/lib/use-preferred-portal-profile";
 import type {
   PortalExpedienteItem,
@@ -50,6 +53,17 @@ export function ExpedientesManagementView({
     preferredDomicilioId,
   } = usePreferredPortalProfile(perfil);
 
+  const recetas = usePortalRecetas({ enabled: RECETA_UPLOAD_ENABLED });
+  const recetasPorPedido = useMemo(
+    () => (recetas.data ? ultimaRecetaPorPedido(recetas.data) : null),
+    [recetas.data],
+  );
+
+  const handleUploadReceta = async (expedienteId: string, file: File) => {
+    await subirRecetaPedido(expedienteId, file);
+    await recetas.refresh();
+  };
+
   const [editExpedienteId, setEditExpedienteId] = useState<string | null>(
     activeExpedienteId,
   );
@@ -65,13 +79,6 @@ export function ExpedientesManagementView({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h3 className="cora-title-page text-[#8f63d9]">Mi historial</h3>
-          <p className="cora-read text-[#2f3042]">Acá podés ver tus últimos pedidos</p>
-        </div>
-      </div>
-
       {/* <EditExpedienteForm
         editingItem={editingItem}
         hasManualSelection={hasManualSelection}
@@ -100,6 +107,8 @@ export function ExpedientesManagementView({
         onSelect={handleSelectExpedienteForEdit}
         isLoading={isExpedientesLoading}
         error={expedientesError}
+        recetasPorPedido={recetasPorPedido}
+        onUploadReceta={handleUploadReceta}
       />
     </section>
   );

@@ -31,6 +31,8 @@ export type SociosView =
   | "sorteo-colaboradores"
   /** Entrega de premios de ese sorteo (solo personal habilitado, temporal). */
   | "colaboradores-entregas"
+  /** Marketing → QR por sucursal: escaneos y cuentas nuevas (solo personal habilitado). */
+  | "colaboradores-marketing-qr"
   /** "Dosis de Conexión": fiesta de médicos, farmacéuticos y visitadores (solo invitados, temporal). */
   | "dosis"
   /** Fin de año (temporal): calendario de regalos, tour, bases y fotos. */
@@ -61,6 +63,7 @@ export const COLABORADORES_VIEWS = [
   "colaboradores-fotos",
   "colaboradores-fiesta",
   "colaboradores-entregas",
+  "colaboradores-marketing-qr",
 ] as const satisfies readonly SociosView[];
 
 export const isColaboradoresView = (view: SociosView): boolean =>

@@ -164,6 +164,14 @@
   font-family: "Baloo 2", "BD Supper", "Filson Pro", Arial, Helvetica, sans-serif;
   --fw-sidebar: 700;
 
+  /* Marca CORA */
+  --cora-primary: #a06ed9;
+  --cora-primary-hover: #8b57c9;
+  --cora-cream: #f4ebe2;
+  --cora-surface: #fbf7f3;
+  --cora-active-bg: #e7dcf5;
+  --cora-active-text: #5b3783;
+
   /* ── Sistema tipográfico CORA ─────────────────────────────────────────
      Baloo 2 para títulos, Inter para el resto. Tamaños fijos por rol
      (no la escala --fs-* general, que es compartida con Socios).
@@ -306,18 +314,19 @@
   --tone-shadow: rgba(0, 68, 84, 0.06);
 }
 
+/* Mismos valores que el tono cora de la app. */
 .tone-cora {
-  --tone-primary: #8f63d9;
-  --tone-primary-hover: #7f56c7;
-  --tone-soft: #f1eafd;
-  --tone-soft-hover: #f7f2ff;
-  --tone-border: #e5dbf4;
-  --tone-border-hover: #c4b5e0;
-  --tone-text: #2f3042;
-  --tone-muted: #6f7085;
-  --tone-placeholder: #a99cc0;
-  --tone-focus-ring: rgba(143, 99, 217, 0.14);
-  --tone-shadow: rgba(48, 26, 95, 0.05);
+  --tone-primary: #a06ed9;
+  --tone-primary-hover: #8b57c9;
+  --tone-soft: #f3edfa;
+  --tone-soft-hover: #e7dcf5;
+  --tone-border: #e9dcd1;
+  --tone-border-hover: #d3c0ec;
+  --tone-text: #3e2559;
+  --tone-muted: #7c726b;
+  --tone-placeholder: #a99c93;
+  --tone-focus-ring: rgba(160, 110, 217, 0.16);
+  --tone-shadow: rgba(62, 37, 89, 0.06);
 }
 
 /* Formulario público de CORA (pedido mensual): violeta más suave. */

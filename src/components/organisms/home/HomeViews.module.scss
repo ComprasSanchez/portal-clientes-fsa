@@ -15,7 +15,7 @@
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-page, var(--fs-page-title));
   font-weight: var(--fw-cora-title-page, 700);
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .welcomeSubtitle {
@@ -23,7 +23,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, var(--fs-md));
   font-weight: var(--fw-cora-read, 400);
-  color: #767790;
+  color: var(--tone-muted);
 }
 
 .quickAccessGrid {
@@ -41,7 +41,7 @@
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-section, var(--fs-panel-title));
   font-weight: var(--fw-cora-title-section, 700);
-  color: #2e3042;
+  color: var(--tone-text);
 }
 
 .panelBellLayout {
@@ -61,13 +61,13 @@
 
 .panelContactSentence {
   margin-top: 0.75rem;
-  color: #8f63d9;
+  color: var(--tone-primary);
   font-weight: 700;
   font-size: var(--fs-value);
 }
 
 .panelTitleAccent {
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .panelSubtitle {
@@ -75,13 +75,13 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, inherit);
   font-weight: var(--fw-cora-read, 400);
-  color: #7a7c95;
+  color: var(--tone-muted);
 }
 
 .panelWhatsappLink {
   display: inline-block;
   margin-top: 1rem;
-  color: #8f63d9;
+  color: var(--tone-primary);
   font-weight: 600;
   font-size: var(--fs-sm);
   text-decoration: underline;
@@ -91,7 +91,7 @@
 .credentialGradient {
   margin-top: 1rem;
   border-radius: 0.75rem;
-  background: linear-gradient(to right, #8f63d9, #a177e7);
+  background: linear-gradient(to right, var(--tone-primary), var(--tone-primary));
   padding: 1.25rem;
   color: #ffffff;
 }
@@ -139,7 +139,7 @@
 .totalAmount {
   font-size: var(--fs-value-lg);
   font-weight: 700;
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .promoBanner {
@@ -182,14 +182,14 @@
   font-weight: var(--fw-cora-data-label, 600);
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .activeViewTitle {
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-page, var(--fs-page-title));
   font-weight: var(--fw-cora-title-page, 700);
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .activeViewDescription {
@@ -197,7 +197,15 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, var(--fs-sm));
   font-weight: var(--fw-cora-read, 400);
-  color: #6f7088;
+  color: var(--tone-muted);
+}
+
+.misPedidosHeader {
+  margin-bottom: 1.5rem;
+}
+
+.misPedidosTabs {
+  margin-top: 1rem;
 }
 
 .trackingPanelWrap {
@@ -212,7 +220,7 @@
 
 .trackingMessageCard {
   margin-top: 1.5rem;
-  border: 1px solid #ece5f7;
+  border: 1px solid var(--tone-border);
   border-radius: 1.25rem;
   background: linear-gradient(180deg, #fcf9ff 0%, #ffffff 100%);
   padding: 1.25rem;
@@ -227,7 +235,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-card-subtitle, var(--fs-md));
   font-weight: var(--fw-cora-card-subtitle, 700);
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .trackingMessageText {
@@ -237,12 +245,12 @@
   font-size: var(--fs-cora-read, var(--fs-sm));
   font-weight: var(--fw-cora-read, 400);
   line-height: 1.55;
-  color: #6e7088;
+  color: var(--tone-muted);
 }
 
 .cycleSummaryCard {
   margin-top: 1rem;
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1.25rem;
   background: #ffffff;
   padding: 1.25rem;
@@ -254,7 +262,7 @@
   font-weight: var(--fw-cora-data-label, 700);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .cycleSummaryGrid {
@@ -267,14 +275,14 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .cycleSummaryValue {
   margin-top: 0.2rem;
   font-size: var(--fs-body);
   font-weight: 600;
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .cycleSummaryCode {
@@ -290,7 +298,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-aux, var(--fs-body));
   font-weight: var(--fw-cora-aux, 500);
-  color: #7a7c95;
+  color: var(--tone-muted);
 }
 
 .warningList {
@@ -326,9 +334,9 @@
 }
 
 .itemCard {
-  border: 1px solid #eee6fa;
+  border: 1px solid var(--tone-border);
   border-radius: 1rem;
-  background: #fbf8ff;
+  background: var(--tone-soft);
   padding: 0.9rem 1rem;
 }
 
@@ -336,7 +344,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-card-subtitle, var(--fs-body));
   font-weight: var(--fw-cora-card-subtitle, 700);
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .itemMetaRow {
@@ -349,7 +357,7 @@
 .itemMetaText {
   font-size: var(--fs-meta);
   font-weight: 600;
-  color: #6a6d89;
+  color: var(--tone-muted);
 }
 
 .primaryButton {
@@ -358,7 +366,7 @@
   align-items: center;
   gap: 0.5rem;
   border-radius: 0.75rem;
-  background: linear-gradient(to right, #8f63d9, #9f74e5);
+  background: linear-gradient(to right, var(--tone-primary), var(--tone-primary));
   padding: 0.625rem 1.25rem;
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -383,7 +391,7 @@
   display: flex;
   flex-direction: column;
   padding: 1rem 1.25rem;
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1.25rem;
   background: #ffffff;
 }
@@ -398,13 +406,13 @@
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 9999px;
-  background: #f0eafa;
+  background: var(--tone-soft);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #8f63d9;
+  color: var(--tone-primary);
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -413,7 +421,7 @@
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-section, var(--fs-value));
   font-weight: var(--fw-cora-title-section, 700);
-  color: #2a2b3f;
+  color: var(--tone-text);
   line-height: 1.2;
 }
 
@@ -421,7 +429,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-aux, var(--fs-sm));
   font-weight: var(--fw-cora-aux, 400);
-  color: #6f7088;
+  color: var(--tone-muted);
   margin-top: 0.15rem;
 }
 
@@ -430,20 +438,20 @@
   grid-template-columns: repeat(2, 1fr);
   margin-top: 0.85rem;
   padding-top: 0.85rem;
-  border-top: 1px solid #f0eafa;
+  border-top: 1px solid var(--tone-soft);
 }
 
 .expedienteMetaLabel {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .expedienteMetaValue {
   font-size: var(--fs-body);
   font-weight: 600;
-  color: #2d2f42;
+  color: var(--tone-text);
   margin-top: 0.1rem;
 }
 
@@ -473,7 +481,7 @@
   font-weight: var(--fw-cora-data-label, 700);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8f63d9;
+  color: var(--tone-primary);
   margin-bottom: 0.65rem;
 }
 
@@ -481,9 +489,9 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  border: 1px solid #eee6fa;
+  border: 1px solid var(--tone-border);
   border-radius: 1rem;
-  background: #fbf8ff;
+  background: var(--tone-soft);
   padding: 0.85rem 1rem;
   margin-bottom: 0.5rem;
 }
@@ -500,11 +508,11 @@
   background: none;
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: #8f63d9;
+  color: var(--tone-primary);
   cursor: pointer;
 
   &:hover {
-    color: #7f56c7;
+    color: var(--tone-primary-hover);
   }
 }
 
@@ -515,8 +523,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background: #f0eafa;
-  color: #8f63d9;
+  background: var(--tone-soft);
+  color: var(--tone-primary);
   flex-shrink: 0;
 }
 
@@ -529,14 +537,14 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-card-subtitle, var(--fs-body));
   font-weight: var(--fw-cora-card-subtitle, 700);
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .medicamentMarca {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-aux, var(--fs-meta));
   font-weight: var(--fw-cora-aux, 400);
-  color: #6a6d89;
+  color: var(--tone-muted);
   margin-top: 0.1rem;
 }
 
@@ -551,19 +559,19 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .medicamentQtyValue {
   font-size: var(--fs-value);
   font-weight: 700;
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .cicloCard {
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1.25rem;
-  background: #fbf8ff;
+  background: var(--tone-soft);
   padding: 1rem 1.25rem;
   display: flex;
   align-items: center;
@@ -580,14 +588,14 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-sm));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
   display: block;
 }
 
 .cicloDate {
   font-size: var(--fs-page-title);
   font-weight: 700;
-  color: #2d2f42;
+  color: var(--tone-text);
   margin-top: 0.15rem;
 }
 
@@ -595,7 +603,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-aux, var(--fs-meta));
   font-weight: var(--fw-cora-aux, 400);
-  color: #8b8ca4;
+  color: var(--tone-muted);
   margin-top: 0.15rem;
 }
 
@@ -614,21 +622,21 @@
   display: block;
   font-size: var(--fs-value-lg);
   font-weight: 700;
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .cicloStatLabel {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .entregaCard {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1rem;
   background: #ffffff;
   padding: 0.85rem 1rem;
@@ -641,7 +649,7 @@
 }
 
 .entregaIcon {
-  color: #8f63d9;
+  color: var(--tone-primary);
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -655,14 +663,14 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-card-subtitle, var(--fs-body));
   font-weight: var(--fw-cora-card-subtitle, 700);
-  color: #2d2f42;
+  color: var(--tone-text);
 }
 
 .entregaAddress {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-aux, var(--fs-sm));
   font-weight: var(--fw-cora-aux, 400);
-  color: #6a6d89;
+  color: var(--tone-muted);
   margin-top: 0.1rem;
 }
 
@@ -671,11 +679,11 @@
   align-items: flex-start;
   gap: 0.85rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #f0eafa;
+  border-top: 1px solid var(--tone-soft);
 }
 
 .entregaPagoIcon {
-  color: #8f63d9;
+  color: var(--tone-primary);
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -684,19 +692,19 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .entregaPagoValue {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-body);
   font-weight: 600;
-  color: #2d2f42;
+  color: var(--tone-text);
   margin-top: 0.1rem;
 }
 
 .infoCard {
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1.25rem;
   background: #ffffff;
   padding: 1rem 1.25rem;
@@ -712,7 +720,7 @@
 }
 
 .infoIcon {
-  color: #8f63d9;
+  color: var(--tone-primary);
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -721,14 +729,14 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-data-label, var(--fs-meta));
   font-weight: var(--fw-cora-data-label, 600);
-  color: #8b8ca4;
+  color: var(--tone-muted);
 }
 
 .infoValue {
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-body);
   font-weight: 600;
-  color: #2d2f42;
+  color: var(--tone-text);
   margin-top: 0.1rem;
 }
 

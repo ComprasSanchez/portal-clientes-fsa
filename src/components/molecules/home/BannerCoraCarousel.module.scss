@@ -105,6 +105,6 @@
 }
 
 .dotActive {
-  background: #8f63d9;
-  border-color: #8f63d9;
+  background: var(--cora-primary,#8f63d9);
+  border-color: var(--cora-primary,#8f63d9);
 }

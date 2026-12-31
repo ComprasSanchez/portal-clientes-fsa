@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Files, Home, Menu, Plus, User } from "lucide-react";
-import { type HomeView } from "@/types/home";
+import { useRouter } from "next/navigation";
+import { Home, Menu, PackageCheck, Plus, Star } from "lucide-react";
+import { isMisPedidosView, type HomeView } from "@/types/home";
 
 // En iOS Safari los elementos `position: fixed` no se corren cuando aparece
 // el teclado virtual (quedan anclados al layout viewport, no al visual
@@ -41,14 +42,8 @@ const sideItems: Array<{
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }> = [
   { id: "dashboard", label: "Inicio", icon: Home },
-  { id: "mi-historial", label: "Historial", icon: Files },
+  { id: "pedido-actual", label: "Pedidos", icon: PackageCheck },
 ];
-
-const trailingItems: Array<{
-  id: HomeView;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-}> = [{ id: "mi-cuenta", label: "Perfil", icon: User }];
 
 export function BottomNavBar({
   currentView,
@@ -57,17 +52,19 @@ export function BottomNavBar({
 }: BottomNavBarProps) {
   const isCreatingOrder = currentView === "crear-pedido";
   const keyboardOpen = useKeyboardOpen();
+  const router = useRouter();
 
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 z-40 flex h-16 items-stretch border-t border-[#e6e1ef] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden ${
+      className={`fixed bottom-0 left-0 right-0 z-40 flex h-16 items-stretch border-t border-(--tone-border) bg-(--cora-surface) pb-[env(safe-area-inset-bottom)] lg:hidden ${
         keyboardOpen ? "hidden" : ""
       }`}
       aria-label="Navegacion principal"
     >
       {sideItems.map((item) => {
         const Icon = item.icon;
-        const isActive = currentView === item.id;
+        const isActive =
+          item.id === "pedido-actual" ? isMisPedidosView(currentView) : currentView === item.id;
 
         return (
           <div
@@ -78,7 +75,7 @@ export function BottomNavBar({
               type="button"
               onClick={() => onNavigate(item.id)}
               className={`flex min-w-0 flex-col items-center gap-1 px-1 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
-                isActive ? "text-[#8f63d9]" : "text-[#7d7e96]"
+                isActive ? "text-(--tone-primary)" : "text-(--tone-muted)"
               }`}
             >
               <Icon size={20} />
@@ -88,47 +85,38 @@ export function BottomNavBar({
         );
       })}
 
-      <div className="flex min-w-0 flex-1 items-center justify-center">
+      <div className="relative flex min-w-0 flex-1 items-end justify-center">
         <button
           type="button"
           onClick={() => onNavigate("crear-pedido")}
           aria-label="Crear nuevo pedido"
-          className={`relative -top-5 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full text-white shadow-[0_6px_16px_rgba(143,99,217,0.45)] ring-4 ring-white transition ${
-            isCreatingOrder ? "bg-[#7f56c7]" : "bg-[#8f63d9]"
+          className={`absolute -top-6 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full text-white shadow-[0_6px_16px_rgba(143,99,217,0.45)] ring-4 ring-white transition ${
+            isCreatingOrder ? "bg-(--tone-primary-hover)" : "bg-(--tone-primary)"
           }`}
         >
           <Plus size={26} />
         </button>
+        <span aria-hidden="true" className="pb-2 text-xs font-semibold text-(--tone-primary)">
+          Pedir
+        </span>
       </div>
 
-      {trailingItems.map((item) => {
-        const Icon = item.icon;
-        const isActive = currentView === item.id;
-
-        return (
-          <div
-            key={item.id}
-            className="flex min-w-0 flex-1 items-center justify-center"
-          >
-            <button
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              className={`flex min-w-0 flex-col items-center gap-1 px-1 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
-                isActive ? "text-[#8f63d9]" : "text-[#7d7e96]"
-              }`}
-            >
-              <Icon size={20} />
-              {item.label}
-            </button>
-          </div>
-        );
-      })}
+      <div className="flex min-w-0 flex-1 items-center justify-center">
+        <button
+          type="button"
+          onClick={() => router.push("/socios")}
+          className="flex min-w-0 flex-col items-center gap-1 px-1 py-1 text-xs font-semibold whitespace-nowrap text-(--tone-muted) transition-colors"
+        >
+          <Star size={20} />
+          SocioSA
+        </button>
+      </div>
 
       <div className="flex min-w-0 flex-1 items-center justify-center">
         <button
           type="button"
           onClick={onMoreClick}
-          className="flex min-w-0 flex-col items-center gap-1 px-1 py-1 text-xs font-semibold whitespace-nowrap text-[#7d7e96] transition-colors"
+          className="flex min-w-0 flex-col items-center gap-1 px-1 py-1 text-xs font-semibold whitespace-nowrap text-(--tone-muted) transition-colors"
         >
           <Menu size={20} />
           Más

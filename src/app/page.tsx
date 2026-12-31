@@ -1,9 +1,12 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { MainLayout } from "../components/templates/MainLayout";
 import { Login } from "@/components/organisms/login/login";
 import { recoverConvenioFromCanal } from "@/lib/convenio-link-recovery";
 import { isLoginNuevoActivo } from "@/lib/auth-nuevo";
+import { sistemaDelCelular, sucursalDelQr } from "@/lib/descarga-app";
+import { registrarEscaneoQr } from "@/lib/qr-escaneos";
 
 type HomePageProps = {
   searchParams: Promise<{
@@ -29,6 +32,12 @@ const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : 
 export default async function Home({ searchParams }: HomePageProps) {
   const cookieStore = await cookies();
   const query = await searchParams;
+  // QR de alta de la sucursal: se cuenta para el apartado Marketing.
+  const sucursalAlta = sucursalDelQr(first(query.sucursalCodigo) ?? first(query.sucursal) ?? null);
+  if (sucursalAlta) {
+    const sistema = sistemaDelCelular((await headers()).get("user-agent"));
+    after(() => registrarEscaneoQr({ tipo: "ALTA_SUCURSAL", sucursal: sucursalAlta, sistema }));
+  }
   const identityLink = Array.isArray(query.identityLink)
     ? query.identityLink[0]
     : query.identityLink;

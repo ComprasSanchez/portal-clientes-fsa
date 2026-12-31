@@ -141,11 +141,11 @@ export function CrearPedidoStep1Productos({
   if (subpaso === "frecuencia") {
     return (
       <div className="space-y-6">
-        <div className="sm:rounded-2xl sm:border sm:border-[#e2daf3] sm:bg-[#faf7ff] sm:p-4">
-          <p className="text-sm font-medium text-[#2f3042]">
+        <div className="sm:rounded-2xl sm:border sm:border-[#e2daf3] sm:bg-(--tone-soft) sm:p-4">
+          <p className="text-sm font-medium text-(--tone-text)">
             Frecuencia por producto
           </p>
-          <p className="mt-1 text-xs text-[#6f7085]">
+          <p className="mt-1 text-xs text-(--tone-muted)">
             Elegí cada cuántos días necesitás cada producto. Podés aplicar el
             mismo valor al resto con &quot;Aplicar a todos&quot;.
           </p>
@@ -155,11 +155,11 @@ export function CrearPedidoStep1Productos({
                 key={item.id}
                 className="rounded-xl border border-[#e9e1f6] bg-white p-3"
               >
-                <p className="text-sm font-semibold text-[#2f3042]">
+                <p className="text-sm font-semibold text-(--tone-text)">
                   {item.nombre}
                 </p>
                 <div className="mt-2">
-                  <span className="text-xs font-medium text-[#2f3042]">
+                  <span className="text-xs font-medium text-(--tone-text)">
                     Cada
                   </span>
 
@@ -172,7 +172,7 @@ export function CrearPedidoStep1Productos({
                     onChange={(event) =>
                       handlePeriodChange(item.id, event.target.value)
                     }
-                    className="mt-1 block w-full rounded-xl border border-[#ddd6eb] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#8f63d9] sm:hidden"
+                    className="mt-1 block w-full rounded-xl border border-(--tone-border) bg-white px-3 py-2 text-sm outline-none transition focus:border-(--tone-primary) sm:hidden"
                   >
                     <option value="" disabled>
                       Elegí una frecuencia
@@ -197,8 +197,8 @@ export function CrearPedidoStep1Productos({
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 border-t border-[#f0e9fb] pt-3">
-                  <span className="text-xs text-[#6f7085]">
+                <div className="mt-3 flex items-center gap-2 border-t border-(--tone-soft) pt-3">
+                  <span className="text-xs text-(--tone-muted)">
                     O un valor personalizado:
                   </span>
                   <input
@@ -208,9 +208,9 @@ export function CrearPedidoStep1Productos({
                     onChange={(event) =>
                       handlePeriodChange(item.id, event.target.value)
                     }
-                    className="w-16 rounded-xl border border-[#ddd6eb] px-2 py-1.5 text-xs outline-none transition focus:border-[#8f63d9]"
+                    className="w-16 rounded-xl border border-(--tone-border) px-2 py-1.5 text-xs outline-none transition focus:border-(--tone-primary)"
                   />
-                  <span className="text-xs font-medium text-[#2f3042]">
+                  <span className="text-xs font-medium text-(--tone-text)">
                     días
                   </span>
                 </div>
@@ -219,7 +219,7 @@ export function CrearPedidoStep1Productos({
                   <button
                     type="button"
                     onClick={() => handleApplyToAll(item.periodoDias)}
-                    className="mt-3 w-full rounded-xl border border-[#d8ccef] px-3 py-2 text-xs font-semibold text-[#6c48b4] transition hover:bg-[#f7f2ff] sm:w-auto"
+                    className="mt-3 w-full rounded-xl border border-[#d8ccef] px-3 py-2 text-xs font-semibold text-[#6c48b4] transition hover:bg-(--tone-soft) sm:w-auto"
                   >
                     Aplicar a todos
                   </button>
@@ -237,14 +237,14 @@ export function CrearPedidoStep1Productos({
           <button
             type="button"
             onClick={handleBackToProductos}
-            className="inline-flex items-center justify-center rounded-2xl border border-[#ddd6eb] px-5 py-3 text-sm font-semibold text-[#2f3042] transition hover:border-[#c4b5e0]"
+            className="inline-flex items-center justify-center rounded-2xl border border-(--tone-border) px-5 py-3 text-sm font-semibold text-(--tone-text) transition hover:border-(--tone-border-hover)"
           >
             Atrás
           </button>
           <button
             type="button"
             onClick={() => void handleContinueFrecuencia()}
-            className="inline-flex items-center justify-center rounded-2xl bg-[#8f63d9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#7f56c7]"
+            className="inline-flex items-center justify-center rounded-2xl bg-(--tone-primary) px-5 py-3 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover)"
           >
             Continuar
           </button>
@@ -256,12 +256,12 @@ export function CrearPedidoStep1Productos({
   return (
     <div className="space-y-6">
       {habituales.length > 0 ? (
-        <div className="sm:rounded-2xl sm:border sm:border-[#e2daf3] sm:bg-[#faf7ff] sm:p-4">
+        <div className="sm:rounded-2xl sm:border sm:border-[#e2daf3] sm:bg-(--tone-soft) sm:p-4">
           <div className="mb-3">
-            <p className="cora-title-section inline-flex items-center gap-1.5 text-[#8f63d9]">
+            <p className="cora-title-section inline-flex items-center gap-1.5 text-(--tone-primary)">
               ¡Hola{perfil?.nombre ? ` ${perfil.nombre}` : ""}!
             </p>
-            <p className="cora-card-subtitle mt-1 text-[#8f63d9]">
+            <p className="cora-card-subtitle mt-1 text-(--tone-primary)">
               Estos son los productos que usás habitualmente:
             </p>
           </div>
@@ -271,13 +271,13 @@ export function CrearPedidoStep1Productos({
                 key={producto.id}
                 className="flex items-center justify-between gap-3 rounded-2xl border border-[#e9e1f6] bg-white p-4"
               >
-                <p className="font-semibold text-[#2f3042]">
+                <p className="font-semibold text-(--tone-text)">
                   {producto.nombre}
                 </p>
                 <button
                   type="button"
                   onClick={() => handleAddHabitual(producto)}
-                  className="rounded-xl bg-[#8f63d9] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#7f56c7]"
+                  className="rounded-xl bg-(--tone-primary) px-3 py-2 text-xs font-semibold text-white transition hover:bg-(--tone-primary-hover)"
                 >
                   Agregar
                 </button>
@@ -318,14 +318,14 @@ export function CrearPedidoStep1Productos({
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center justify-center rounded-2xl border border-[#ddd6eb] px-5 py-3 text-sm font-semibold text-[#2f3042] transition hover:border-[#c4b5e0]"
+          className="inline-flex items-center justify-center rounded-2xl border border-(--tone-border) px-5 py-3 text-sm font-semibold text-(--tone-text) transition hover:border-(--tone-border-hover)"
         >
           Volver
         </button>
         <button
           type="button"
           onClick={() => void handleContinueProductos()}
-          className="inline-flex items-center justify-center rounded-2xl bg-[#8f63d9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#7f56c7]"
+          className="inline-flex items-center justify-center rounded-2xl bg-(--tone-primary) px-5 py-3 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover)"
         >
           Continuar
         </button>

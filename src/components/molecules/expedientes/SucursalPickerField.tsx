@@ -132,8 +132,8 @@ export function SucursalPickerField({
     return (
       <div className="flex items-center justify-between rounded-2xl border border-[#d9caef] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-semibold text-[#2f3042]">{selectedSucursal.nombre}</p>
-          <p className="text-xs text-[#6f7085]">{selectedSucursal.direccion}</p>
+          <p className="text-sm font-semibold text-(--tone-text)">{selectedSucursal.nombre}</p>
+          <p className="text-xs text-(--tone-muted)">{selectedSucursal.direccion}</p>
         </div>
         <button
           type="button"
@@ -154,7 +154,7 @@ export function SucursalPickerField({
       {/* text-base en mobile: con menos de 16px iOS hace zoom al enfocar y desacomoda la pantalla. */}
       <input
         id={inputId}
-        className="w-full rounded-2xl border border-[#ddd6eb] px-4 py-3 text-base outline-none transition focus:border-[#8f63d9] sm:text-sm"
+        className="w-full rounded-2xl border border-(--tone-border) px-4 py-3 text-base outline-none transition focus:border-(--tone-primary) sm:text-sm"
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -171,7 +171,7 @@ export function SucursalPickerField({
       />
       {showDropdown && filteredSucursales.length > 0 ? (
         <div
-          className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-2xl border border-[#ddd6eb] bg-white shadow-lg"
+          className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-2xl border border-(--tone-border) bg-white shadow-lg"
           // Evita que el input pierda el foco al tocar una opción (no bloquea el scroll táctil).
           onMouseDown={(event) => event.preventDefault()}
         >
@@ -187,15 +187,15 @@ export function SucursalPickerField({
                 }}
                 className="w-full px-4 py-3 text-left transition hover:bg-[#f6f2ff]"
               >
-                <p className="font-semibold text-[#2f3042]">{sucursal.nombre}</p>
-                <p className="text-xs text-[#6f7085]">{sucursal.direccion}</p>
+                <p className="font-semibold text-(--tone-text)">{sucursal.nombre}</p>
+                <p className="text-xs text-(--tone-muted)">{sucursal.direccion}</p>
               </button>
             ))}
           </div>
         </div>
       ) : showDropdown && !isLoading && query.trim().length > 0 ? (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-2xl border border-[#ddd6eb] bg-white shadow-lg">
-          <p className="px-4 py-3 text-sm text-[#5f6074]">No encontramos sucursales para esa búsqueda.</p>
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-2xl border border-(--tone-border) bg-white shadow-lg">
+          <p className="px-4 py-3 text-sm text-(--tone-muted)">No encontramos sucursales para esa búsqueda.</p>
         </div>
       ) : null}
     </div>

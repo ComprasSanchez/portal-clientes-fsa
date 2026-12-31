@@ -61,6 +61,7 @@ import { SociosColaboradorClavesView } from "./SociosColaboradorClavesView";
 import { SociosColaboradorIdentidadView } from "./SociosColaboradorIdentidadView";
 import CalendarioContenidoEditor from "@/components/organisms/fin-de-anio/calendario-contenido-editor/calendario-contenido-editor";
 import FotosPapaNoelAdmin from "@/components/organisms/fin-de-anio/fotos-papa-noel-admin/fotos-papa-noel-admin";
+import MarketingQr from "@/components/organisms/marketing/marketing-qr/marketing-qr";
 import MisFotos from "@/components/organisms/fin-de-anio/mis-fotos/mis-fotos";
 import FinDeAnioBanner from "@/components/molecules/fin-de-anio/fin-de-anio-banner/fin-de-anio-banner";
 import PopupOsde from "@/components/organisms/popup-osde/popup-osde";
@@ -182,6 +183,10 @@ const viewContent: Record<
   "colaboradores-fotos": {
     title: "Fotos con Papá Noel",
     description: "Subí las fotos con Papá Noel a la cuenta de cada socio.",
+  },
+  "colaboradores-marketing-qr": {
+    title: "QR por sucursal",
+    description: "Cuánta gente escanea los QR de cada sucursal y cuántas cuentas nuevas trae.",
   },
   "colaboradores-fiesta": {
     title: "Evento de Fin de Año",
@@ -586,6 +591,14 @@ export function SociosViews({
     return (
       <main className={styles.container}>
         <CalendarioContenidoEditor />
+      </main>
+    );
+  }
+
+  if (currentView === "colaboradores-marketing-qr") {
+    return (
+      <main className={styles.container}>
+        <MarketingQr />
       </main>
     );
   }

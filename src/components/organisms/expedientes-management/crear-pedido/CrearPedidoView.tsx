@@ -114,12 +114,12 @@ function Section({ number, title, description, children }: SectionProps) {
   return (
     <div className="rounded-3xl border border-[#e2daf3] bg-white p-5">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#8f63d9] text-sm font-bold text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-(--tone-primary) text-sm font-bold text-white">
           {number}
         </span>
         <div>
-          <p className="cora-card-subtitle text-[#2f3042]">{title}</p>
-          <p className="cora-read text-[#6f7085]">{description}</p>
+          <p className="cora-card-subtitle text-(--tone-text)">{title}</p>
+          <p className="cora-read text-(--tone-muted)">{description}</p>
         </div>
       </div>
       {children}
@@ -154,9 +154,8 @@ export function CrearPedidoView({
     useState<CreatedExpedienteSummary | null>(null);
 
   const [recetaFile, setRecetaFile] = useState<File | null>(null);
-  const [recetaOmitida, setRecetaOmitida] = useState(false);
-  const [recetaPanelOpen, setRecetaPanelOpen] = useState(true);
-  const [showProductPicker, setShowProductPicker] = useState(false);
+  const [recetaPanelOpen, setRecetaPanelOpen] = useState(false);
+  const [showProductPicker, setShowProductPicker] = useState(true);
   const [productosConfirmados, setProductosConfirmados] = useState(false);
   const seccionContactoRef = useRef<HTMLDivElement>(null);
   const [submitBlockedMessage, setSubmitBlockedMessage] = useState<
@@ -186,7 +185,7 @@ export function CrearPedidoView({
       if (!recetaFile && values.items.length === 0) {
         setSubmitBlockedMessage(
           RECETA_UPLOAD_ENABLED
-            ? "Subí tu receta o elegí al menos un producto para poder confirmar el pedido."
+            ? "Elegí al menos un producto o subí tu receta para confirmar el pedido."
             : "Elegí al menos un producto para poder confirmar el pedido.",
         );
         return;
@@ -318,9 +317,8 @@ export function CrearPedidoView({
         setProductosSubpaso("productos");
         setProductosConfirmados(false);
         setRecetaFile(null);
-        setRecetaOmitida(false);
-        setRecetaPanelOpen(true);
-        setShowProductPicker(false);
+        setRecetaPanelOpen(false);
+        setShowProductPicker(true);
       } catch (error) {
         pushToast({
           title: "No pudimos crear el pedido",
@@ -406,8 +404,8 @@ export function CrearPedidoView({
 
           {createdSummary.recetaUploadFailed && (
             <div className="cora-read rounded-2xl border border-[#f3e2bd] bg-[#fdf6e6] px-4 py-3 text-[#a15a10]">
-              No pudimos subir tu receta. Podés reintentar más adelante desde
-              &quot;Mi historial&quot; o mandarla por WhatsApp.
+              No pudimos subir tu receta, pero tu pedido quedó hecho. Podés
+              subirla desde &quot;Mi historial&quot;.
             </div>
           )}
 
@@ -440,10 +438,10 @@ export function CrearPedidoView({
     ? showProductPicker
     : !productosConfirmados || !hayProductos;
   const mostrarResumenProductos = productosConfirmados && hayProductos;
-  const separadorProductos =
-    RECETA_UPLOAD_ENABLED && recetaPanelOpen
-      ? "mt-4 border-t border-[#f0e9fb] pt-4"
-      : "";
+  const separadorReceta =
+    mostrarSelectorProductos || mostrarResumenProductos
+      ? "mt-4 space-y-2 border-t border-(--tone-soft) pt-4"
+      : "space-y-2";
 
   const handleConfirmarProductos = () => {
     setShowProductPicker(false);
@@ -464,24 +462,20 @@ export function CrearPedidoView({
   return (
     <section className="space-y-4">
       <div className="text-center sm:text-left">
-        <h2 className="cora-title-page uppercase text-[#8f63d9]">
+        <h2 className="cora-title-page uppercase text-(--tone-primary)">
           Armemos tu pedido
         </h2>
-        <p className="cora-read text-[#6f7085]">
+        <p className="cora-read text-(--tone-muted)">
           Contame qué necesitás y yo me ocupo del resto.
         </p>
       </div>
 
       <Section
         number={1}
-        title={
-          RECETA_UPLOAD_ENABLED
-            ? "Cargá tu receta o agregá productos"
-            : "Agregá productos"
-        }
+        title="Agregá productos"
         description={
           RECETA_UPLOAD_ENABLED
-            ? "Subí una foto o PDF de tu receta, elegí los productos manualmente, o ambos."
+            ? "Elegí los productos que necesitás. Si tu medicación lleva receta, también podés subirla."
             : "Elegí los productos que necesitás."
         }
       >
@@ -489,27 +483,11 @@ export function CrearPedidoView({
           <div className="mb-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setRecetaPanelOpen((open) => !open)}
-              className={`inline-flex items-center gap-1.5 rounded-2xl border px-4 py-2 text-sm font-semibold transition ${
-                recetaPanelOpen
-                  ? "border-[#8f63d9] bg-[#8f63d9] text-white"
-                  : "border-[#ddd6eb] bg-white text-[#2f3042] hover:border-[#c4b5e0]"
-              }`}
-            >
-              <FileText size={16} />
-              {recetaFile
-                ? "Receta adjuntada"
-                : recetaOmitida
-                  ? "Receta pendiente"
-                  : "Subir receta"}
-            </button>
-            <button
-              type="button"
               onClick={() => setShowProductPicker((open) => !open)}
               className={`inline-flex items-center gap-1.5 rounded-2xl border px-4 py-2 text-sm font-semibold transition ${
                 showProductPicker
-                  ? "border-[#8f63d9] bg-[#8f63d9] text-white"
-                  : "border-[#ddd6eb] bg-white text-[#2f3042] hover:border-[#c4b5e0]"
+                  ? "border-(--tone-primary) bg-(--tone-primary) text-white"
+                  : "border-(--tone-border) bg-white text-(--tone-text) hover:border-(--tone-border-hover)"
               }`}
             >
               <Pill size={16} />
@@ -517,56 +495,23 @@ export function CrearPedidoView({
                 ? `Productos (${formik.values.items.length})`
                 : "Agregar productos"}
             </button>
-          </div>
-        )}
-
-        {RECETA_UPLOAD_ENABLED && recetaPanelOpen && (
-          <div className="space-y-2">
-            {!recetaFile && !recetaOmitida && (
-              <>
-                <RecetaDropzone
-                  file={recetaFile}
-                  onSelect={setRecetaFile}
-                  onRemove={() => setRecetaFile(null)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setRecetaOmitida(true)}
-                  className="text-sm font-semibold text-[#8f63d9] hover:underline"
-                >
-                  No la tengo a mano ahora
-                </button>
-              </>
-            )}
-
-            {recetaFile && (
-              <RecetaDropzone
-                file={recetaFile}
-                onSelect={setRecetaFile}
-                onRemove={() => setRecetaFile(null)}
-              />
-            )}
-
-            {recetaOmitida && !recetaFile && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRecetaOmitida(false)}
-                  className="text-sm font-semibold text-[#8f63d9] hover:underline"
-                >
-                  Adjuntar receta
-                </button>
-                <Badge color="warning" wrap>
-                  Pendiente — te la pedimos por WhatsApp antes de coordinar la
-                  entrega
-                </Badge>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => setRecetaPanelOpen((open) => !open)}
+              className={`inline-flex items-center gap-1.5 rounded-2xl border px-4 py-2 text-sm font-semibold transition ${
+                recetaPanelOpen
+                  ? "border-(--tone-primary) bg-(--tone-primary) text-white"
+                  : "border-(--tone-border) bg-white text-(--tone-text) hover:border-(--tone-border-hover)"
+              }`}
+            >
+              <FileText size={16} />
+              {recetaFile ? "Receta adjuntada" : "Subir receta (opcional)"}
+            </button>
           </div>
         )}
 
         {mostrarSelectorProductos ? (
-          <div className={separadorProductos}>
+          <div>
             <CrearPedidoStep1Productos
               formik={formik}
               productSearchResetKey={productSearchResetKey}
@@ -578,7 +523,7 @@ export function CrearPedidoView({
             />
           </div>
         ) : mostrarResumenProductos ? (
-          <div className={separadorProductos}>
+          <div>
             <ProductosResumen
               items={formik.values.items.map((item) => ({
                 id: item.id,
@@ -590,6 +535,16 @@ export function CrearPedidoView({
             />
           </div>
         ) : null}
+
+        {RECETA_UPLOAD_ENABLED && recetaPanelOpen && (
+          <div className={separadorReceta}>
+            <RecetaDropzone
+              file={recetaFile}
+              onSelect={setRecetaFile}
+              onRemove={() => setRecetaFile(null)}
+            />
+          </div>
+        )}
       </Section>
 
       <div ref={seccionContactoRef} className="scroll-mt-4">
@@ -604,13 +559,13 @@ export function CrearPedidoView({
           </Badge>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm text-[#6f7085]">
+            <p className="text-sm text-(--tone-muted)">
               Todavía no tenés un contacto verificado.
             </p>
             <button
               type="button"
               onClick={() => onNavigate("mi-cuenta")}
-              className="rounded-2xl bg-[#8f63d9] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7f56c7]"
+              className="rounded-2xl bg-(--tone-primary) px-4 py-2 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover)"
             >
               Verificar en Mi cuenta
             </button>
@@ -639,19 +594,18 @@ export function CrearPedidoView({
         title="¿Qué pasa después?"
         description="Cuando confirmes, te contactamos para coordinar la entrega."
       >
-        <p className="text-sm text-[#6f7085]">
-          {RECETA_UPLOAD_ENABLED
-            ? "Un asesor va a revisar tu receta y tus productos, y te va a contactar para coordinar todo antes de la entrega."
-            : "Un asesor va a revisar tu pedido y te va a contactar para coordinar todo antes de la entrega."}
+        <p className="text-sm text-(--tone-muted)">
+          Un asesor va a revisar tu pedido y te va a contactar para coordinar
+          todo antes de la entrega.
         </p>
       </Section>
 
       {formik.values.medioEntrega && (
-        <div className="rounded-2xl border border-[#ebe6f4] px-4 py-3 text-sm">
+        <div className="rounded-2xl border border-(--tone-border) px-4 py-3 text-sm">
           <p className="cora-data-label uppercase tracking-[0.14em] text-[#8f7fa0]">
             Resumen de entrega
           </p>
-          <p className="mt-1 font-semibold text-[#2f3042]">
+          <p className="mt-1 font-semibold text-(--tone-text)">
             {formik.values.medioEntrega === "ENVIO_DOMICILIO"
               ? `Envío a domicilio${
                   domicilioElegido ? ` — ${getDomicilioLabel(domicilioElegido)}` : ""
@@ -674,7 +628,7 @@ export function CrearPedidoView({
           type="button"
           onClick={() => void formik.handleSubmit()}
           disabled={formik.isSubmitting || !canSubmit}
-          className="w-full rounded-2xl bg-[#8f63d9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#7f56c7] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-2xl bg-(--tone-primary) px-5 py-3 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
         >
           {formik.isSubmitting ? "Creando pedido..." : "Confirmar pedido"}
         </button>
@@ -684,7 +638,7 @@ export function CrearPedidoView({
             href={`https://wa.me/${process.env.NEXT_PUBLIC_FSA_PHONE_PORTAL}?text=${encodeURIComponent(
               "Hola, estoy armando mi pedido y necesito ayuda.",
             )}`}
-            className="block text-center text-sm font-semibold text-[#8f63d9] hover:underline"
+            className="block text-center text-sm font-semibold text-(--tone-primary) hover:underline"
           >
             ¿Preferís que te ayude un asesor con este pedido?
           </a>

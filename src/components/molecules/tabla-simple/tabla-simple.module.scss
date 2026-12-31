@@ -1,0 +1,44 @@
+.contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--tone-border);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  color: var(--tone-text);
+
+  th,
+  td {
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    white-space: normal;
+    min-width: 5.5rem;
+    background: var(--tone-soft);
+    color: var(--tone-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  tbody tr + tr td {
+    border-top: 1px solid var(--tone-border);
+  }
+
+  tfoot td {
+    border-top: 2px solid var(--tone-border);
+    font-weight: 700;
+  }
+}
+
+.tabla .derecha {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

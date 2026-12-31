@@ -26,11 +26,11 @@ interface InfoTooltipProps {
 
 const InfoTooltip = ({ label }: InfoTooltipProps) => (
   <PopoverRoot>
-    <PopoverTrigger className="inline-flex items-center rounded-full p-0 align-middle text-[#8f7fa0] hover:text-[#8f63d9]">
+    <PopoverTrigger className="inline-flex items-center rounded-full p-0 align-middle text-[#8f7fa0] hover:text-(--tone-primary)">
       <Info size={14} />
     </PopoverTrigger>
     <PopoverContent placement="top" className="max-w-[290px]">
-      <PopoverDialog className="text-[15px] leading-snug text-[#2f3042] outline-none">
+      <PopoverDialog className="text-[15px] leading-snug text-(--tone-text) outline-none">
         {label}
       </PopoverDialog>
     </PopoverContent>
@@ -100,14 +100,14 @@ export function CrearPedidoStep2Entrega({
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-[#5f6074]">
+      <p className="text-sm text-(--tone-muted)">
         Decinos cuándo lo necesitás y cómo preferís recibirlo.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
         {!hideInicioCiclo && (
           <div className="flex flex-col gap-2">
-            <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2f3042]">
+            <div className="inline-flex items-center gap-1.5 text-sm font-medium text-(--tone-text)">
               Inicio del ciclo
               <InfoTooltip label="Es la fecha en la que arranca el seguimiento de este pedido. A partir de acá calculamos cuándo te vamos a contactar y cuándo debería llegarte la próxima entrega." />
             </div>
@@ -119,7 +119,7 @@ export function CrearPedidoStep2Entrega({
         )}
 
         <div className="flex flex-col gap-2">
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2f3042]">
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-(--tone-text)">
             ¿Qué día querés que te contactemos?
             <InfoTooltip label="Te vamos a llamar este día para confirmar tus datos y coordinar cuándo y cómo te llega el pedido." />
           </div>
@@ -133,7 +133,7 @@ export function CrearPedidoStep2Entrega({
         </div>
 
         <div className="md:col-span-2">
-          <span className="text-sm font-medium text-[#2f3042]">
+          <span className="text-sm font-medium text-(--tone-text)">
             ¿Cómo querés recibir tu pedido?
           </span>
           <div className="mt-2">
@@ -152,7 +152,7 @@ export function CrearPedidoStep2Entrega({
           <div className="flex flex-col gap-2 md:col-span-2">
             <label
               htmlFor="crear-pedido-domicilio"
-              className="text-sm font-medium text-[#2f3042]"
+              className="text-sm font-medium text-(--tone-text)"
             >
               Domicilio de entrega
             </label>
@@ -160,7 +160,7 @@ export function CrearPedidoStep2Entrega({
               <select
                 id="crear-pedido-domicilio"
                 name="domicilioEntregaId"
-                className="rounded-2xl border border-[#ddd6eb] px-4 py-3 text-sm outline-none transition focus:border-[#8f63d9]"
+                className="rounded-2xl border border-(--tone-border) px-4 py-3 text-sm outline-none transition focus:border-(--tone-primary)"
                 value={formik.values.domicilioEntregaId}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -173,7 +173,7 @@ export function CrearPedidoStep2Entrega({
                 ))}
               </select>
             ) : (
-              <p className="text-sm text-[#6f7085]">
+              <p className="text-sm text-(--tone-muted)">
                 Todavía no tenés domicilios cargados.
               </p>
             )}
@@ -182,7 +182,7 @@ export function CrearPedidoStep2Entrega({
               <button
                 type="button"
                 onClick={onAddDomicilio}
-                className="inline-flex items-center gap-1.5 self-start rounded-2xl border border-[#ddd6eb] px-4 py-2 text-sm font-semibold text-[#8f63d9] transition hover:border-[#c4b5e0] hover:bg-[#f7f1fd]"
+                className="inline-flex items-center gap-1.5 self-start rounded-2xl border border-(--tone-border) px-4 py-2 text-sm font-semibold text-(--tone-primary) transition hover:border-(--tone-border-hover) hover:bg-[#f7f1fd]"
               >
                 <Plus size={16} />
                 Añadir un domicilio nuevo
@@ -195,7 +195,7 @@ export function CrearPedidoStep2Entrega({
           <div className="flex flex-col gap-2 md:col-span-2">
             <label
               htmlFor="crear-pedido-sucursal"
-              className="text-sm font-medium text-[#2f3042]"
+              className="text-sm font-medium text-(--tone-text)"
             >
               Sucursal de retiro
             </label>
@@ -219,7 +219,7 @@ export function CrearPedidoStep2Entrega({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center justify-center rounded-2xl border border-[#ddd6eb] px-5 py-3 text-sm font-semibold text-[#2f3042] transition hover:border-[#c4b5e0]"
+              className="inline-flex items-center justify-center rounded-2xl border border-(--tone-border) px-5 py-3 text-sm font-semibold text-(--tone-text) transition hover:border-(--tone-border-hover)"
             >
               Atrás
             </button>
@@ -230,7 +230,7 @@ export function CrearPedidoStep2Entrega({
             <button
               type="button"
               onClick={() => void handleContinue()}
-              className="inline-flex items-center justify-center rounded-2xl bg-[#8f63d9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#7f56c7]"
+              className="inline-flex items-center justify-center rounded-2xl bg-(--tone-primary) px-5 py-3 text-sm font-semibold text-white transition hover:bg-(--tone-primary-hover)"
             >
               Continuar
             </button>

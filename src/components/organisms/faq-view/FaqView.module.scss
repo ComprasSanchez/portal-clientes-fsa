@@ -8,7 +8,7 @@
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-page, var(--fs-page-title));
   font-weight: var(--fw-cora-title-page, 700);
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 .subtitle {
@@ -16,11 +16,11 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, var(--fs-sm));
   font-weight: var(--fw-cora-read, 400);
-  color: #6f7088;
+  color: var(--tone-muted);
 }
 
 .faqCard {
-  border: 1px solid #e7e2f0;
+  border: 1px solid var(--tone-border);
   border-radius: 1.5rem;
   background: #ffffff;
   padding: 1.75rem;
@@ -32,7 +32,7 @@
   font-family: var(--font-cora-title, inherit);
   font-size: var(--fs-cora-title-section, 1.05rem);
   font-weight: var(--fw-cora-title-section, 700);
-  color: #2b2d3f;
+  color: var(--tone-text);
 }
 
 .accordion {
@@ -41,7 +41,7 @@
 
 .item {
   border: none;
-  border-bottom: 1px solid #ece7f6;
+  border-bottom: 1px solid var(--tone-soft);
   border-radius: 0;
   padding: 0;
 
@@ -57,7 +57,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-card-subtitle, inherit);
   font-weight: var(--fw-cora-card-subtitle, 700);
-  color: #8f63d9;
+  color: var(--tone-primary);
   transition: background-color 0.15s ease;
 
   &:hover {
@@ -73,7 +73,7 @@
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, inherit);
   font-weight: var(--fw-cora-read, 400);
-  color: #2f3042;
+  color: var(--tone-text);
   line-height: 1.55;
 }
 
@@ -92,7 +92,7 @@
 .bulletIcon {
   flex-shrink: 0;
   margin-top: 0.15rem;
-  color: #8f63d9;
+  color: var(--tone-primary);
 }
 
 @media (max-width: 640px) {

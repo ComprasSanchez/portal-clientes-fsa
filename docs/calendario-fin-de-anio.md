@@ -516,6 +516,13 @@ Lista para el equipo de la app con todo lo que se sumó en el portal y todavía 
 - [x] "Mis fotos" ya **no muestra las fotos propias del socio** (se sacaron la grilla, la foto ampliada, "Todavía no tenés fotos" y el botón al tour; ya no se llama a `GET /portal/me/fotos`). Queda solo: título "Mis fotos", bajada "Las fotos del tour de Papá Noel, para ver y descargar cuando quieras." y la imagen del álbum, en celular la vertical `fotos-papa-noel-album-mobile.jpeg` (2208×2250, igual al banner del Inicio pero con "Las fotos del tour de Papá Noel" y "VER EL ÁLBUM"; achicarla a ~1100 px, bordes redondeados). La horizontal `fotos-papa-noel-album.jpeg` (1600×800) es solo para pantallas anchas. Texto para lectores de pantalla: "Las fotos del tour de Papá Noel. Ver el álbum". Al tocarla, abre el álbum.
 - Portal: `ALBUM_FOTOS_PAPA_NOEL_URL` en `lib/fotos-papa-noel.ts`, slides en `BannerCarousel` / `BannerSocioMobileCarousel` (`externo: true` abre en otra pestaña), molecule `fin-de-anio/album-fotos-banner`.
 
+**CORA: receta opcional y estado de la receta en el historial (28/12/2026)** (no es de Fin de año, pero lo ve el socio) (hecho en la app el 30/12, en `dev`, sin publicar)
+- La receta es opcional: nunca pedirla ni marcarla como "pendiente" si el socio no la subió. Solo se le pide hacer algo cuando el equipo la rechazó.
+- [x] Estado de la última receta de cada pedido (`GET /portal/me/recetas`, `items[]` con `expedienteId`, `estado`, `motivoRechazo`, `createdAt`, `url`): "Receta del {fecha}" + etiqueta. `APROBADA` → "Aprobada"; `RECHAZADA` → "No la pude usar" con el `motivoRechazo` debajo y el link "Subir otra receta"; `PENDIENTE` → "La estoy revisando" si el `cicloActual.estado` del pedido es `EN_GESTION`, y si no, "Recibida". Link "Ver receta" si viene `url`. (Antes la app mostraba `PENDIENTE` como "En revisión" y `RECHAZADA` como "No la pudimos aceptar".)
+- [x] Pedido sin receta (y que no esté `CERRADO`): solo un link discreto "¿Tenés receta? Subila acá" (`POST /portal/me/expedientes/{expedienteId}/recetas`, multipart `file`).
+- [x] Armado del pedido: primero los productos; la receta es "Subir receta (opcional)". Sin "No la tengo a mano" ni avisos de "pendiente". Texto: "Elegí los productos que necesitás. Si tu medicación lleva receta, también podés subirla."
+- [x] Si falla la subida al crear el pedido: "No pudimos subir tu receta, pero tu pedido quedó hecho. Podés subirla desde Mi historial." En la app, "desde Mis pedidos". (la app decía antes "Tenela a mano: te la pido cuando te escriba").
+
 **No va en la app:** elegir ganadores ni subir la foto del premio (lo hace el personal desde el portal).
 
 ## 17. Mis fotos con Papá Noel (11/12/2026)

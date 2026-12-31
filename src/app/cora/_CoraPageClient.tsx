@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { HomeViews } from "@/components/organisms/home/HomeViews";
 import { CoraDashboardSkeleton } from "@/components/organisms/loading/ViewSkeletons";
@@ -114,19 +113,10 @@ export function CoraPageClient() {
   };
 
   return (
-    <div className="cora-app bg-linear-to-br from-muted/30 to-white">
+    <div className="cora-app tone-cora bg-(--cora-cream)">
       {currentView !== "crear-pedido" && currentView !== "revision-pendiente" ? (
         <div className="fixed right-6 top-6 z-40 hidden items-center gap-3 lg:flex">
           <NotificationBell />
-
-          <button
-            type="button"
-            onClick={() => handleNavigate("crear-pedido")}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#8f63d9] px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#7f56c7]"
-          >
-            <Plus size={18} />
-            Nuevo pedido
-          </button>
         </div>
       ) : null}
 
@@ -140,7 +130,7 @@ export function CoraPageClient() {
       />
 
       <div
-        className={`flex flex-col transition-all duration-300 lg:ml-64 lg:min-h-[var(--app-vh,100dvh)] lg:pb-0 lg:pt-0 pb-[calc(4rem+env(safe-area-inset-bottom))] ${
+        className={`flex flex-col transition-all duration-300 lg:ml-64 lg:min-h-[var(--app-vh,100dvh)] lg:pb-0 ${currentView === "dashboard" ? "lg:pt-8" : "lg:pt-0"} pb-[calc(4rem+env(safe-area-inset-bottom))] ${
           currentView === "revision-pendiente"
             ? "min-h-[var(--app-vh,100dvh)]"
             : "min-h-[calc(var(--app-vh,100dvh)_-_4rem)] pt-16"
