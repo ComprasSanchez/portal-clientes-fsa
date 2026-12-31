@@ -1,0 +1,38 @@
+.fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-family: var(--font-cora-body, inherit);
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--tone-border);
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.titulo {
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+}
+
+.valor {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--tone-text);
+}
+
+.editar {
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--tone-primary);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

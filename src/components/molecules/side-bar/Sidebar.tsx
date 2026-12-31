@@ -38,7 +38,7 @@ const menuItems: Array<{
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }> = [
   { id: "dashboard", label: "Inicio", icon: Home },
-  { id: "pedido-actual", label: "Mis pedidos", icon: Package },
+  { id: "mi-historial", label: "Mis pedidos", icon: Package },
   { id: "mi-cuenta", label: "Mi perfil", icon: User },
   { id: "preguntas-frecuentes", label: "Ayuda", icon: HelpCircle },
   { id: "socios", label: "SocioSA", icon: Users },
@@ -197,7 +197,7 @@ export function Sidebar({
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const isActive =
-                  item.id === "pedido-actual"
+                  item.id === "mi-historial"
                     ? isMisPedidosView(currentView)
                     : currentView === item.id;
                 const isSociosShortcut = item.id === "socios";

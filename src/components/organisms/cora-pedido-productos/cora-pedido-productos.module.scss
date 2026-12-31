@@ -1,0 +1,46 @@
+.subtitulo {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto {
+  margin-top: 0.5rem;
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-muted);
+}
+
+.sumar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tone-border);
+}
+
+.sugeridos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.sugerido {
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--tone-border-hover);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-cora-body, inherit);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--tone-text);
+
+  &:hover {
+    background: var(--tone-soft);
+  }
+}

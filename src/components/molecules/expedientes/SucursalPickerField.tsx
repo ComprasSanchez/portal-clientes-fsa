@@ -7,7 +7,6 @@ interface SucursalPickerFieldProps {
   /** id del input, para asociarlo a un `<label htmlFor>` externo. */
   inputId?: string;
   value: string;
-  initialSucursal?: PortalSucursalOption | null;
   onChange: (sucursalId: string, sucursal: PortalSucursalOption | null) => void;
 }
 
@@ -50,7 +49,8 @@ const normalizeSucursalesData = (data: unknown): PortalSucursalOption[] => {
     .filter((item) => Number.isInteger(item.id) && item.id > 0);
 };
 
-function fetchAllSucursales(): Promise<PortalSucursalOption[]> {
+/** Listado para retirar; se pide una sola vez por visita. */
+export function fetchAllSucursales(): Promise<PortalSucursalOption[]> {
   if (allSucursalesCache) return Promise.resolve(allSucursalesCache);
   if (allSucursalesPromise) return allSucursalesPromise;
 
@@ -69,14 +69,9 @@ function fetchAllSucursales(): Promise<PortalSucursalOption[]> {
   return allSucursalesPromise;
 }
 
-export function prefetchSucursales(): void {
-  void fetchAllSucursales();
-}
-
 export function SucursalPickerField({
   inputId,
   value,
-  initialSucursal,
   onChange,
 }: SucursalPickerFieldProps) {
   const [query, setQuery] = useState("");
@@ -123,10 +118,8 @@ export function SucursalPickerField({
 
   const selectedSucursal = useMemo(() => {
     if (!value) return null;
-    const fromList = allSucursales.find((sucursal) => String(sucursal.id) === value);
-    if (fromList) return fromList;
-    return initialSucursal && String(initialSucursal.id) === value ? initialSucursal : null;
-  }, [allSucursales, initialSucursal, value]);
+    return allSucursales.find((sucursal) => String(sucursal.id) === value) ?? null;
+  }, [allSucursales, value]);
 
   if (selectedSucursal) {
     return (

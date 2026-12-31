@@ -1,0 +1,88 @@
+.vista,
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.titulo {
+  font-family: var(--font-cora-title, inherit);
+  font-size: var(--fs-cora-title-page, 1.875rem);
+  font-weight: var(--fw-cora-title-page, 600);
+  color: var(--tone-primary);
+}
+
+.subtitulo {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-muted);
+}
+
+.destacado {
+  font-family: var(--font-cora-body, inherit);
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.productos {
+  display: grid;
+  gap: 0.6rem;
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-text);
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+.cantidad {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  align-self: flex-start;
+  font-family: var(--font-cora-body, inherit);
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--tone-primary-hover);
+}
+
+@media (min-width: 1024px) {
+  .columnas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .columnas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}

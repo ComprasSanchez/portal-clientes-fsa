@@ -6,14 +6,23 @@ export type HomeView =
   | "pedidos"
   | "facturas"
   | "pedido-actual"
+  | "pedido-mensual"
   | "pedido-completo"
   | "preguntas-frecuentes"
   | "crear-pedido"
   | "revision-pendiente"
   | "notificaciones";
 
+/** Cambia de vista; los parámetros van al link (ej. `cicloId`, `repetir`). */
+export type NavigateHome = (view: HomeView, params?: Record<string, string>) => void;
+
 /** Vistas que se agrupan en "Mis pedidos". */
-export const MIS_PEDIDOS_VIEWS = ["pedido-actual", "pedidos", "mi-historial"] as const satisfies readonly HomeView[];
+export const MIS_PEDIDOS_VIEWS = [
+  "pedido-actual",
+  "pedido-mensual",
+  "pedidos",
+  "mi-historial",
+] as const satisfies readonly HomeView[];
 
 export type MisPedidosView = (typeof MIS_PEDIDOS_VIEWS)[number];
 

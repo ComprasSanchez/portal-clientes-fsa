@@ -132,61 +132,6 @@ export function TrackingViewSkeleton({
   );
 }
 
-export function ExpedienteViewSkeleton({
-  variant = "cora",
-}: {
-  variant?: ThemeVariant;
-}) {
-  return (
-    <section className="space-y-6" aria-hidden="true">
-      <div className="space-y-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-10 w-64 max-w-full" />
-        <Skeleton className="h-5 w-96 max-w-full" />
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <SkeletonCard variant={variant}>
-          <Skeleton className="h-4 w-28" />
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-          </div>
-        </SkeletonCard>
-
-        <SkeletonCard variant={variant}>
-          <Skeleton className="h-4 w-32" />
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-          </div>
-        </SkeletonCard>
-
-        <SkeletonCard variant={variant}>
-          <Skeleton className="h-4 w-36" />
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-          </div>
-
-          <div className="mt-5 grid gap-3">
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
-          </div>
-        </SkeletonCard>
-      </div>
-
-      <Skeleton className="h-11 w-40 rounded-xl" />
-    </section>
-  );
-}
-
 export function FacturasViewSkeleton({
   variant = "socios",
 }: {

@@ -42,7 +42,7 @@ const sideItems: Array<{
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }> = [
   { id: "dashboard", label: "Inicio", icon: Home },
-  { id: "pedido-actual", label: "Pedidos", icon: PackageCheck },
+  { id: "mi-historial", label: "Pedidos", icon: PackageCheck },
 ];
 
 export function BottomNavBar({
@@ -64,7 +64,7 @@ export function BottomNavBar({
       {sideItems.map((item) => {
         const Icon = item.icon;
         const isActive =
-          item.id === "pedido-actual" ? isMisPedidosView(currentView) : currentView === item.id;
+          item.id === "mi-historial" ? isMisPedidosView(currentView) : currentView === item.id;
 
         return (
           <div

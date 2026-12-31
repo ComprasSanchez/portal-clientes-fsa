@@ -30,11 +30,6 @@ export type PortalProductoOption = {
   descuentoPct?: number;
 };
 
-export type SelectedProductState = PortalProductoOption & {
-  periodoDias: string;
-  cantidadEnvasesPorCiclo: number;
-};
-
 export type PortalProductoRecurrente = {
   id: string;
   nombre: string;

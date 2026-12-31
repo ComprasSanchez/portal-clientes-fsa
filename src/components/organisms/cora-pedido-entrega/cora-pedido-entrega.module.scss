@@ -1,0 +1,35 @@
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.subtitulo {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-muted);
+}
+
+/* 16px: con menos, iOS hace zoom al tocar el campo. */
+.select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tone-border);
+  border-radius: 1rem;
+  background: #ffffff;
+  font-size: 1rem;
+  color: var(--tone-text);
+
+  &:focus {
+    border-color: var(--tone-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--tone-focus-ring);
+  }
+}

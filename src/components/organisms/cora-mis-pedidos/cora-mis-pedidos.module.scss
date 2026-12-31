@@ -1,0 +1,49 @@
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.titulo {
+  font-family: var(--font-cora-title, inherit);
+  font-size: var(--fs-cora-title-page, 1.875rem);
+  font-weight: var(--fw-cora-title-page, 600);
+  color: var(--tone-primary);
+}
+
+.bajada {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-muted);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mes {
+  margin-left: 0.25rem;
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-data-label, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tone-primary);
+}
+
+/* La campanita de avisos queda fija arriba a la derecha. */
+@media (min-width: 1024px) {
+  .encabezado {
+    padding-right: 4rem;
+  }
+}

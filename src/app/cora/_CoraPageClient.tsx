@@ -8,7 +8,7 @@ import { Sidebar } from "@/components/molecules/side-bar/Sidebar";
 import { BottomNavBar } from "@/components/molecules/side-bar/BottomNavBar";
 import { NotificationBell } from "@/components/molecules/side-bar/NotificationBell";
 import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
-import { HomeView } from "@/types/home";
+import type { HomeView, NavigateHome } from "@/types/home";
 
 const DEFAULT_VIEW: HomeView = "dashboard";
 const VALID_VIEWS: HomeView[] = [
@@ -19,6 +19,7 @@ const VALID_VIEWS: HomeView[] = [
   "pedidos",
   "facturas",
   "pedido-actual",
+  "pedido-mensual",
   "pedido-completo",
   "preguntas-frecuentes",
   "crear-pedido",
@@ -90,11 +91,12 @@ export function CoraPageClient() {
     };
   }, []);
 
-  const handleNavigate = (view: HomeView) => {
+  const handleNavigate: NavigateHome = (view, params) => {
     previousViewRef.current = currentView;
     setCurrentView(view);
     setIsMobileMenuOpen(false);
-    const url = view === DEFAULT_VIEW ? "/cora" : `/cora?view=${view}`;
+    const url =
+      view === DEFAULT_VIEW ? "/cora" : `/cora?${new URLSearchParams({ view, ...params })}`;
     router.push(url, { scroll: false });
     window.scrollTo(0, 0);
   };
@@ -141,11 +143,6 @@ export function CoraPageClient() {
             currentView={currentView}
             previousView={previousViewRef.current}
             onNavigate={handleNavigate}
-            userName={summary.displayName}
-            affiliateNumber={summary.affiliateNumber}
-            documentNumber={summary.documentNumber}
-            email={summary.email}
-            phone={summary.phone}
             perfil={perfil}
             isProfileLoading={isLoading}
             portalToken={portalToken}

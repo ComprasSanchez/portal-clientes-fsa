@@ -1,0 +1,26 @@
+.aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--cora-yellow) 30%, transparent);
+  font-family: var(--font-cora-body, inherit);
+  color: var(--tone-text);
+}
+
+.etiqueta {
+  font-size: var(--fs-cora-data-label, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+}
+
+.detalle {
+  font-size: var(--fs-cora-read, 0.95rem);
+}

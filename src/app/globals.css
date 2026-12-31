@@ -171,6 +171,8 @@
   --cora-surface: #fbf7f3;
   --cora-active-bg: #e7dcf5;
   --cora-active-text: #5b3783;
+  --cora-yellow: #f4c048;
+  --cora-step-pending: #e9dcd1;
 
   /* ── Sistema tipográfico CORA ─────────────────────────────────────────
      Baloo 2 para títulos, Inter para el resto. Tamaños fijos por rol

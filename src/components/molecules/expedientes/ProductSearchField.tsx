@@ -1,23 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  Loader2,
-  Minus,
-  Plus,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useGlobalToast } from "@/components/ui/global-toast";
 import type {
   PortalProductoOption,
   PortalProductosResponse,
-  SelectedProductState,
 } from "@/types/portal-productos";
-import { Label } from "@heroui/react";
 import PriceTag from "@/components/atoms/price-tag/price-tag";
 import Pagination from "@/components/molecules/pagination/pagination";
 import SearchInput from "@/components/molecules/search-input/search-input";
-import { formatPortalCurrency } from "@/lib/portal-compras";
 import { MERCADOPAGO_PAGO_ENABLED } from "@/lib/feature-flags";
 
 const PAGE_SIZE = 5;
@@ -47,19 +39,14 @@ const normalizeProductResult = (
 });
 
 interface ProductSearchFieldProps {
-  selectedProducts: SelectedProductState[];
   onAdd: (product: PortalProductoOption) => void;
-  onRemove: (productId: string) => void;
-  onChangeQuantity: (productId: string, delta: number) => void;
-  error?: string;
+  /** Productos que ya están en el pedido y no se ofrecen al buscar. */
+  excluidos?: string[];
 }
 
 export function ProductSearchField({
-  selectedProducts,
   onAdd,
-  onRemove,
-  onChangeQuantity,
-  error,
+  excluidos = [],
 }: ProductSearchFieldProps) {
   const { pushToast } = useGlobalToast();
   const [productQuery, setProductQuery] = useState("");
@@ -226,7 +213,7 @@ export function ProductSearchField({
     totalPages ?? page + (productResults.length === PAGE_SIZE ? 1 : 0);
 
   const addableResults = productResults.filter(
-    (product) => !selectedProducts.some((item) => item.id === product.id),
+    (product) => !excluidos.includes(product.id),
   );
 
   return (
@@ -244,97 +231,6 @@ export function ProductSearchField({
           loading={isSearching}
           placeholder="Buscá productos para sumar al pedido"
         />
-
-        {selectedProducts.length > 0 ? (
-          <div className="grid gap-3">
-            <p className="cora-card-subtitle mb-2 text-(--tone-primary)">
-              Productos seleccionados ({selectedProducts.length})
-            </p>
-            {selectedProducts.map((product) => (
-              <div
-                key={product.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border-l-4 border-l-(--tone-primary) border-y border-r border-[#e2daf3] bg-white p-4"
-              >
-                <div className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--tone-soft) text-(--tone-primary)">
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-(--tone-text)">
-                      {product.nombre}
-                    </p>
-                    {product.laboratorio ? (
-                      <p className="text-xs text-(--tone-muted)">
-                        Laboratorio: {product.laboratorio}
-                      </p>
-                    ) : null}
-                    <PriceTag
-                      precio={product.precio}
-                      precioBase={product.precioBase}
-                      descuentoPct={product.descuentoPct}
-                      cantidad={product.cantidadEnvasesPorCiclo}
-                    />
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex items-center gap-1 rounded-xl border border-(--tone-border)">
-                    <button
-                      type="button"
-                      onClick={() => onChangeQuantity(product.id, -1)}
-                      aria-label="Quitar una unidad"
-                      className="flex h-8 w-8 items-center justify-center text-(--tone-primary) transition hover:bg-(--tone-soft)"
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span className="min-w-6 text-center text-sm font-semibold text-(--tone-text)">
-                      {product.cantidadEnvasesPorCiclo}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onChangeQuantity(product.id, 1)}
-                      aria-label="Agregar una unidad"
-                      className="flex h-8 w-8 items-center justify-center text-(--tone-primary) transition hover:bg-(--tone-soft)"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onRemove(product.id)}
-                    className="shrink-0 rounded-xl border border-[#f0dde2] px-3 py-2 text-xs font-semibold text-[#b03c55] transition hover:bg-[#fff4f6]"
-                  >
-                    Quitar
-                  </button>
-                </div>
-              </div>
-            ))}
-
-            {selectedProducts.some(
-              (product) => typeof product.precio === "number",
-            ) && (
-              <div className="flex items-center justify-between rounded-2xl border border-[#e2daf3] bg-(--tone-soft) px-4 py-3">
-                <span className="text-sm font-semibold text-(--tone-text)">
-                  Total
-                </span>
-                <span className="text-base font-bold text-(--tone-primary)">
-                  {formatPortalCurrency(
-                    selectedProducts.reduce(
-                      (sum, product) =>
-                        sum +
-                        (product.precio ?? 0) *
-                          (product.cantidadEnvasesPorCiclo ?? 1),
-                      0,
-                    ),
-                  )}
-                </span>
-              </div>
-            )}
-          </div>
-        ) : null}
-
-        {error ? (
-          <p className="text-sm font-medium text-[#b03c55]">{error}</p>
-        ) : null}
 
         {hasSearched ? (
           <div>

@@ -9,8 +9,8 @@ import styles from "./button.module.scss";
 type PortalButtonProps = {
   children: React.ReactNode;
   type?: "button" | "submit" | "reset";
-  /** `google`: blanco con el logo de Google (botón "Continuar con Google"). `claro`: blanco, para fondos de color. */
-  variant?: "primary" | "secondary" | "mercadopago" | "google" | "claro";
+  /** `google`: blanco con el logo de Google (botón "Continuar con Google"). `claro`: blanco, para fondos de color. `accent`: amarillo de CORA (ej. "Repetir"). */
+  variant?: "primary" | "secondary" | "accent" | "mercadopago" | "google" | "claro";
   onClick?: () => void;
   disabled?: boolean;
   withChatIcon?: boolean;
@@ -27,6 +27,7 @@ type PortalButtonProps = {
 const VARIANT_STYLES = {
   primary: styles.primary,
   secondary: styles.secondary,
+  accent: styles.accent,
   mercadopago: styles.mercadopago,
   google: styles.google,
   claro: styles.claro,

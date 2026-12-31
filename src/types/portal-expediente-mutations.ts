@@ -53,10 +53,3 @@ export type PortalCreateExpedienteResponse = {
   cicloId?: string;
   eventoInicialId?: string;
 };
-
-export type CreatedExpedienteSummary = {
-  expedienteId: string;
-  clienteId: string;
-  fechaContacto: string | null;
-  recetaUploadFailed?: boolean;
-};

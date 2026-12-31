@@ -48,6 +48,12 @@ $shadow: rgba(0, 0, 0, 0.08);
   border: 1px solid #8c6faf;
 }
 
+.accent {
+  background: var(--cora-yellow, #f4c048);
+  color: var(--tone-text, #1f2937);
+  font-weight: 700;
+}
+
 .mercadopago {
   background: #fee600;
   color: #0a0080;
@@ -104,5 +110,11 @@ $shadow: rgba(0, 0, 0, 0.08);
   .button {
     min-height: 60px;
     font-size: 1.05rem;
+  }
+
+  // En CORA los botones chicos siguen chicos en escritorio.
+  :global(.cora-app) .sm {
+    min-height: 40px;
+    font-size: 0.9rem;
   }
 }

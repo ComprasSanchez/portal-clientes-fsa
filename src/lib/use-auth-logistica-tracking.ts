@@ -56,7 +56,7 @@ export const useAuthLogisticaTracking = ({ cicloId }: UseAuthLogisticaTrackingOp
   const [error, setError] = useState<string | null>(cachedEntry?.error ?? null);
   const [parentOrders, setParentOrders] = useState<ParentOrder[]>(cachedEntry?.data ?? []);
 
-  const refresh = useCallback(async (force = false) => {
+  const refresh = useCallback(async (force = false, silent = false) => {
     if (!cicloId) {
       setParentOrders([]);
       setError(null);
@@ -73,11 +73,13 @@ export const useAuthLogisticaTracking = ({ cicloId }: UseAuthLogisticaTrackingOp
       return;
     }
 
-    setIsLoading(true);
-    setError(null);
+    if (!silent) {
+      setIsLoading(true);
+      setError(null);
+    }
 
     try {
-      if (!cacheEntry.promise || force) {
+      if (!cacheEntry.promise || (force && !silent)) {
         cacheEntry.promise = fetch(`/api/logistica/${cicloId}/parent-orders`, {
           cache: "no-store",
         }).then(async (response) => {
@@ -94,7 +96,10 @@ export const useAuthLogisticaTracking = ({ cicloId }: UseAuthLogisticaTrackingOp
       cacheEntry.data = data;
       cacheEntry.error = null;
       setParentOrders(data);
+      setError(null);
     } catch (requestError) {
+      // En segundo plano, si falla queda lo que ya se veía.
+      if (silent) return;
       const nextError =
         requestError instanceof Error
           ? requestError.message
@@ -183,6 +188,8 @@ export const useAuthLogisticaTracking = ({ cicloId }: UseAuthLogisticaTrackingOp
     };
   }, [cicloId]);
 
+  const refreshSilently = useCallback(() => refresh(true, true), [refresh]);
+
   const latestParentOrder = parentOrders[0] ?? null;
   const trackingStatus = useMemo<TrackingOrderStatus>(
     () => (latestParentOrder ? getTrackingStatus(latestParentOrder) : "pendiente"),
@@ -202,5 +209,7 @@ export const useAuthLogisticaTracking = ({ cicloId }: UseAuthLogisticaTrackingOp
     resolvedOrderNumber,
     hasCicloId: Boolean(cicloId),
     refresh: () => refresh(true),
+    /** Actualiza sin mostrar la carga ni tapar lo que ya se ve. */
+    refreshSilently,
   };
 };

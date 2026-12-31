@@ -1,0 +1,20 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.1rem;
+  background: var(--tone-soft);
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-text);
+}
+
+.titulo {
+  font-weight: 700;
+}
+
+.pie {
+  font-weight: 600;
+  color: var(--tone-muted);
+}

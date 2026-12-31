@@ -1,0 +1,48 @@
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+
+  & + & {
+    border-top: 1px solid var(--tone-border);
+  }
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.productos {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.detalle {
+  margin-top: 0.25rem;
+  font-family: var(--font-cora-body, inherit);
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+}
+
+.completado {
+  font-weight: 600;
+  color: var(--tone-primary);
+}
+
+.acciones {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .fila {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.25rem;
+  }
+}

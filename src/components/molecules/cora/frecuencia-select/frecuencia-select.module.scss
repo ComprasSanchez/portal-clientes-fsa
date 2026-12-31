@@ -1,0 +1,31 @@
+.frecuencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--tone-muted);
+
+  /* 16px: con menos, iOS hace zoom al tocar el campo. */
+  select,
+  input {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--tone-border);
+    border-radius: 0.9rem;
+    background: #ffffff;
+    font-size: 1rem;
+    color: var(--tone-text);
+
+    &:focus {
+      border-color: var(--tone-primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tone-focus-ring);
+    }
+  }
+
+  input {
+    width: 5rem;
+  }
+}

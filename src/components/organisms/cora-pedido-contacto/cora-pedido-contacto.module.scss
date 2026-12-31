@@ -1,0 +1,18 @@
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.subtitulo {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-text);
+}

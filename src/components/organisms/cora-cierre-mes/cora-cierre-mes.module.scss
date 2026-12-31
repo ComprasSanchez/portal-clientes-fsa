@@ -1,0 +1,12 @@
+.cierre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.nota {
+  font-family: var(--font-cora-body, inherit);
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--tone-muted);
+}

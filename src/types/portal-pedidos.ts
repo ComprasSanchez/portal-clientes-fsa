@@ -59,26 +59,3 @@ export const PLEX_ESTADO_LABELS: Record<number, string> = {
   8: "Pendiente de pago",
   9: "Pagado",
 };
-
-export const PLEX_TRACKING_STEPS: Array<{ label: string; threshold: number }> =
-  [
-    { label: "Pedido registrado", threshold: 1 },
-    { label: "En preparación", threshold: 3 },
-    { label: "Listo para entrega o retiro", threshold: 4 },
-    { label: "En camino", threshold: 6 },
-    { label: "Entregado", threshold: 7 },
-  ];
-
-// Estados 8 y 9 (pago) se muestran como entregado en el stepper
-export const getDisplayEstado = (idEstado: number): number => {
-  if (idEstado >= 8) return 7;
-  return idEstado;
-};
-
-export const isTrackingStepActive = (
-  threshold: number,
-  idEstado: number,
-): boolean => {
-  if (idEstado === 2) return false;
-  return getDisplayEstado(idEstado) >= threshold;
-};

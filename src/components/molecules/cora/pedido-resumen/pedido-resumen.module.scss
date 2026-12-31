@@ -1,0 +1,107 @@
+.resumen,
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.resumen {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-text);
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--tone-border);
+}
+
+.editar {
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tone-primary);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.titulo {
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+}
+
+.productos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.producto {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tone-border);
+  border-radius: 0.9rem;
+}
+
+.cantidad {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--tone-primary);
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.vacio {
+  color: var(--tone-muted);
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dato {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  dt {
+    color: var(--tone-muted);
+  }
+
+  dd {
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+/* En celular alcanza con los botones: lo elegido ya está arriba. */
+@media (max-width: 1279px) {
+  .detalle {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .resumen {
+    padding: 1.25rem;
+    border: 1px solid var(--tone-border);
+    border-radius: 1.5rem;
+    background: #ffffff;
+  }
+}

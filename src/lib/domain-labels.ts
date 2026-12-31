@@ -1,8 +1,3 @@
-export const SEND_TYPE_LABELS = {
-  RETIRA_SUCURSAL: "Retira en la sucursal",
-  ENVIO_DOMICILIO: "Envio a domicilio",
-} as const;
-
 export const TIME_CONTACT_LABELS = {
   MAÑANA: "Solo mañana",
   MANANA: "Solo mañana",
@@ -15,12 +10,6 @@ export const PAY_TYPE_LABELS = {
   TARJETA: "Tarjeta",
   OBRA_SOCIAL: "Obra social",
   CUENTA_CORRIENTE: "Cuenta corriente",
-} as const;
-
-export const CICLOS_STATE_TYPE_LABELS = {
-  PENDIENTE: "PENDIENTE",
-  EN_GESTION: "EN GESTIÓN",
-  HECHO: "COMPLETADO",
 } as const;
 
 export const formatFriendlyLabel = (value: string | null | undefined) => {

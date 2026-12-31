@@ -1,0 +1,61 @@
+.vista,
+.columna,
+.columnas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.titulo {
+  font-size: var(--fs-cora-title-page, 1.75rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.subtitulo {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-card-subtitle, 1.05rem);
+  font-weight: 700;
+  color: var(--tone-text);
+}
+
+.texto,
+.falta,
+.ayuda {
+  font-family: var(--font-cora-body, inherit);
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-muted);
+}
+
+.falta,
+.ayuda {
+  text-align: center;
+}
+
+.ayuda {
+  font-weight: 700;
+  color: var(--tone-primary);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (min-width: 1280px) {
+  .columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+
+  .columnas > aside {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
