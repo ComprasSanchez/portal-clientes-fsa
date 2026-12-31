@@ -44,3 +44,14 @@
     background: var(--tone-soft);
   }
 }
+
+@media (max-width: 1279px) {
+  .enCarrito {
+    display: none;
+  }
+
+  .sinLista {
+    padding-top: 0.5rem;
+    border-top: 0;
+  }
+}

@@ -2,7 +2,11 @@
 import type { EntregaElegida } from "@/lib/cora-pedido-mensual";
 import { hoyArgentina, type ProductoRepetido } from "@/lib/cora-pedidos";
 import type { PortalCreateExpedienteRequest } from "@/types/portal-expediente-mutations";
-import type { PortalProductoOption, PortalProductoRecurrente } from "@/types/portal-productos";
+import type {
+  PortalPrecioProducto,
+  PortalProductoOption,
+  PortalProductoRecurrente,
+} from "@/types/portal-productos";
 import type { PortalPerfilContacto } from "@/types/portal-profile";
 
 export const PASOS_NUEVO_PEDIDO = ["Tu pedido", "Entrega", "Revisá y confirmá"];
@@ -45,6 +49,15 @@ export const desdeBuscador = (p: PortalProductoOption): ProductoElegido => ({
   precioBase: p.precioBase,
   descuentoPct: p.descuentoPct,
 });
+
+/** Completa el precio de los que llegaron sin él (los de siempre y los de "Repetir"). */
+export const conPrecios = (
+  productos: ProductoElegido[],
+  precios: PortalPrecioProducto[],
+): ProductoElegido[] =>
+  productos.map((p) =>
+    typeof p.precio === "number" ? p : { ...p, ...precios.find((precio) => precio.id === p.id) },
+  );
 
 /** Suma de los que tienen precio; `parcial` si a alguno le falta. Sin precios, `null`. */
 export function totalConPrecio(productos: ProductoElegido[]) {

@@ -39,3 +39,14 @@ export type PortalProductoRecurrente = {
 export type PortalProductosRecurrentesResponse = {
   data?: PortalProductoRecurrente[];
 };
+
+export type PortalPrecioProducto = {
+  id: string;
+  precio: number;
+  precioBase: number;
+  descuentoPct: number;
+};
+
+export type PortalPreciosProductosResponse = {
+  data?: PortalPrecioProducto[];
+};

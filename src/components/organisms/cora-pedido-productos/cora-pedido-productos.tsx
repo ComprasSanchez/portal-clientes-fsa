@@ -34,6 +34,8 @@ type CoraPedidoProductosProps = {
   /** Ids del catálogo que ya están en el pedido. */
   yaElegidos: string[];
   soloLectura: boolean;
+  /** En celular los productos van en el carrito, no en esta lista. */
+  conCarrito?: boolean;
 };
 
 /** Productos de un pedido: cambiar cantidades, quitar y sumar. */
@@ -48,12 +50,13 @@ export default function CoraPedidoProductos({
   onBuscado,
   yaElegidos,
   soloLectura,
+  conCarrito = false,
 }: CoraPedidoProductosProps) {
   return (
     <Card tone="cora">
       <h2 className={styles.subtitulo}>{titulo}</h2>
       {productos.length > 0 ? (
-        <ul>
+        <ul className={conCarrito ? styles.enCarrito : undefined}>
           {productos.map((p) => {
             const editable = !soloLectura && !p.pagado;
             return (
@@ -88,7 +91,7 @@ export default function CoraPedidoProductos({
       )}
 
       {!soloLectura ? (
-        <div className={styles.sumar}>
+        <div className={`${styles.sumar} ${conCarrito ? styles.sinLista : ""}`}>
           {sugeridos.length > 0 ? (
             <div>
               <p className={styles.texto}>Lo pediste antes:</p>
@@ -107,7 +110,19 @@ export default function CoraPedidoProductos({
               </div>
             </div>
           ) : null}
-          <ProductSearchField excluidos={yaElegidos} onAdd={onBuscado} />
+          <ProductSearchField
+            excluidos={yaElegidos}
+            onAdd={onBuscado}
+            carrito={
+              conCarrito
+                ? {
+                    cantidades: Object.fromEntries(productos.map((p) => [p.id, p.cantidad])),
+                    onCantidad: (id, cantidad) =>
+                      cantidad > 0 ? onCantidad(id, cantidad) : onQuitar(id),
+                  }
+                : undefined
+            }
+          />
         </div>
       ) : null}
     </Card>

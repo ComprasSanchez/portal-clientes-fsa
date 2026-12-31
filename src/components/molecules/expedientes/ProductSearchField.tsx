@@ -7,6 +7,7 @@ import type {
   PortalProductoOption,
   PortalProductosResponse,
 } from "@/types/portal-productos";
+import CantidadStepper from "@/components/atoms/cantidad-stepper/cantidad-stepper";
 import PriceTag from "@/components/atoms/price-tag/price-tag";
 import Pagination from "@/components/molecules/pagination/pagination";
 import SearchInput from "@/components/molecules/search-input/search-input";
@@ -42,11 +43,17 @@ interface ProductSearchFieldProps {
   onAdd: (product: PortalProductoOption) => void;
   /** Productos que ya están en el pedido y no se ofrecen al buscar. */
   excluidos?: string[];
+  /** Con valor, los ya sumados se siguen viendo y se les cambia la cantidad acá (0 = quitar). */
+  carrito?: {
+    cantidades: Record<string, number>;
+    onCantidad: (id: string, cantidad: number) => void;
+  };
 }
 
 export function ProductSearchField({
   onAdd,
   excluidos = [],
+  carrito,
 }: ProductSearchFieldProps) {
   const { pushToast } = useGlobalToast();
   const [productQuery, setProductQuery] = useState("");
@@ -213,7 +220,7 @@ export function ProductSearchField({
     totalPages ?? page + (productResults.length === PAGE_SIZE ? 1 : 0);
 
   const addableResults = productResults.filter(
-    (product) => !excluidos.includes(product.id),
+    (product) => carrito || !excluidos.includes(product.id),
   );
 
   return (
@@ -272,13 +279,24 @@ export function ProductSearchField({
                             descuentoPct={product.descuentoPct}
                           />
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onAdd(product)}
-                          className="rounded-xl bg-(--tone-primary) px-3 py-2 text-xs font-semibold text-white transition hover:bg-(--tone-primary-hover)"
-                        >
-                          Agregar
-                        </button>
+                        {carrito?.cantidades[product.id] ? (
+                          <CantidadStepper
+                            producto={product.nombre}
+                            cantidad={carrito.cantidades[product.id]}
+                            onChange={(cantidad) =>
+                              carrito.onCantidad(product.id, cantidad)
+                            }
+                            onQuitar={() => carrito.onCantidad(product.id, 0)}
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onAdd(product)}
+                            className="rounded-xl bg-(--tone-primary) px-3 py-2 text-xs font-semibold text-white transition hover:bg-(--tone-primary-hover)"
+                          >
+                            Agregar
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>

@@ -1,38 +1,116 @@
-.fila {
+.partes {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 1rem;
-  padding: 1rem 0;
+  margin-top: 1rem;
   font-family: var(--font-cora-body, inherit);
 }
 
-.fila + .fila {
-  border-top: 1px solid var(--tone-border);
+.parte {
+  overflow: hidden;
+  border: 1px solid var(--tone-border);
+  border-radius: 1rem;
 }
 
-.textos {
-  flex: 1;
-  min-width: 0;
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 1rem;
+  background: var(--tone-soft);
+}
+
+.icono {
+  flex-shrink: 0;
+  color: var(--tone-primary);
 }
 
 .titulo {
-  font-size: 0.875rem;
-  color: var(--tone-muted);
-}
-
-.valor {
+  flex: 1;
   font-weight: 700;
-  overflow-wrap: anywhere;
   color: var(--tone-text);
 }
 
 .editar {
   min-height: 2.75rem;
   cursor: pointer;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--tone-primary);
 
   &:hover {
     text-decoration: underline;
   }
+}
+
+.lineas {
+  padding: 0 1rem;
+}
+
+.linea {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-cora-read, 0.95rem);
+  color: var(--tone-text);
+}
+
+.linea + .linea {
+  border-top: 1px solid var(--tone-border);
+}
+
+.textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.precio {
+  flex-shrink: 0;
+}
+
+.quitar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--tone-primary);
+
+  &:hover {
+    background: var(--tone-soft);
+  }
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--tone-border);
+  color: var(--tone-text);
+
+  strong {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1280px) {
+  .precio,
+  .total {
+    display: none;
+  }
+}
+
+.detalle {
+  font-size: 0.875rem;
+  color: var(--tone-muted);
 }

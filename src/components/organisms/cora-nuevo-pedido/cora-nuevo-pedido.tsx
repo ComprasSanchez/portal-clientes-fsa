@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FileText, MessageCircle, Pill, Store, Truck } from "lucide-react";
 import Alert from "@/components/atoms/alert/alert";
 import PortalButton from "@/components/atoms/button/button";
 import Card from "@/components/atoms/card/card";
+import PriceTag from "@/components/atoms/price-tag/price-tag";
 import AvisoAhora from "@/components/molecules/cora/aviso-ahora/aviso-ahora";
+import BarraCarrito from "@/components/molecules/cora/barra-carrito/barra-carrito";
 import FrecuenciaSelect from "@/components/molecules/cora/frecuencia-select/frecuencia-select";
 import PedidoPasos from "@/components/molecules/cora/pedido-pasos/pedido-pasos";
 import PedidoResumen from "@/components/molecules/cora/pedido-resumen/pedido-resumen";
 import PedidoRevision from "@/components/molecules/cora/pedido-revision/pedido-revision";
 import { fetchAllSucursales } from "@/components/molecules/expedientes/SucursalPickerField";
 import { RecetaDropzone } from "@/components/molecules/receta-dropzone/receta-dropzone";
+import CoraCarrito from "@/components/organisms/cora-carrito/cora-carrito";
 import CoraPedidoContacto from "@/components/organisms/cora-pedido-contacto/cora-pedido-contacto";
 import CoraPedidoEntrega from "@/components/organisms/cora-pedido-entrega/cora-pedido-entrega";
 import CoraPedidoListo from "@/components/organisms/cora-pedido-listo/cora-pedido-listo";
@@ -19,6 +23,7 @@ import { getDomicilioLabel } from "@/helpers/expedientes-management.helpers";
 import { trackEvent } from "@/lib/analytics";
 import {
   armarPedido,
+  conPrecios,
   contactosParaEscribir,
   desdeBuscador,
   desdeRecurrente,
@@ -39,6 +44,7 @@ import { usePortalPerfilContext } from "@/lib/portal-perfil-context";
 import { pickPreferredAfiliacion, pickPreferredDomicilio } from "@/lib/portal-profile";
 import { usePortalExpedienteActual } from "@/lib/use-portal-expediente-actual";
 import { subirRecetaPedido } from "@/lib/use-portal-recetas";
+import { usePreciosProductos } from "@/lib/use-precios-productos";
 import { useProductosRecurrentes } from "@/lib/use-productos-recurrentes";
 import type { NavigateHome } from "@/types/home";
 import type { PortalSucursalOption } from "@/types/portal-sucursales";
@@ -60,9 +66,11 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
   const expedientes = usePortalExpedientesContext();
   const { refresh: refreshActual } = usePortalExpedienteActual({ enabled: true });
   const recurrentes = useProductosRecurrentes();
+  const precios = usePreciosProductos([...repetir, ...recurrentes.data].map((p) => p.id));
 
   const [paso, setPaso] = useState(0);
-  const [productos, setProductos] = useState<ProductoElegido[]>(() => desdeRepetidos(repetir));
+  const [elegidos, setProductos] = useState<ProductoElegido[]>(() => desdeRepetidos(repetir));
+  const [verCarrito, setVerCarrito] = useState(false);
   const [receta, setReceta] = useState<File | null>(null);
   // null = todavía no tocó nada: se ofrece retirar en su sucursal favorita.
   const [entregaElegida, setEntrega] = useState<EntregaElegida | null>(null);
@@ -83,6 +91,7 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
     };
   }, []);
 
+  const productos = conPrecios(elegidos, precios.data);
   const favorita = perfil?.sucursalFavorita
     ? sucursales.find((s) => String(s.cod_sucursal) === perfil.sucursalFavorita)
     : undefined;
@@ -108,21 +117,32 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
     ? undefined
     : perfil?.domicilios?.find((d) => d.id === entrega.domicilioId);
   const lugar = entrega.retiro
-    ? [sucursal?.nombre, sucursal?.direccion].filter(Boolean).join(" · ")
-    : domicilio
-      ? getDomicilioLabel(domicilio)
-      : "";
+    ? { texto: sucursal?.nombre ?? "", detalle: sucursal?.direccion }
+    : { texto: domicilio ? getDomicilioLabel(domicilio) : "" };
   const suma = totalConPrecio(productos);
+  const total = suma
+    ? {
+        titulo: suma.parcial ? "Total de los que tienen precio" : "Total",
+        valor: formatPortalCurrency(suma.total),
+      }
+    : undefined;
   const phone = process.env.NEXT_PUBLIC_FSA_PHONE_PORTAL;
 
   const irA = (n: number) => {
     setError(null);
+    setVerCarrito(false);
     setPaso(n);
     window.scrollTo(0, 0);
   };
 
   const cambiar = (id: string, cambio: Partial<ProductoElegido>) =>
     setProductos((lista) => lista.map((p) => (p.id === id ? { ...p, ...cambio } : p)));
+  const quitar = (id: string) => setProductos((lista) => lista.filter((p) => p.id !== id));
+  // Sin productos ni receta no queda nada para revisar: vuelve a elegir.
+  const quitarEnRevision = (id: string) => {
+    quitar(id);
+    if (productos.length === 1 && !receta) irA(0);
+  };
   const sumar = (producto: ProductoElegido) =>
     setProductos((lista) =>
       lista.some((p) => p.id === producto.id) ? lista : [...lista, producto],
@@ -210,7 +230,7 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
                   ),
                 }))}
                 onCantidad={(id, cantidad) => cambiar(id, { cantidad })}
-                onQuitar={(id) => setProductos((lista) => lista.filter((p) => p.id !== id))}
+                onQuitar={quitar}
                 sugeridos={recurrentes.data.filter((r) => !productos.some((p) => p.id === r.id))}
                 onSugerido={(id) => {
                   const recurrente = recurrentes.data.find((r) => r.id === id);
@@ -219,6 +239,7 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
                 onBuscado={(producto) => sumar(desdeBuscador(producto))}
                 yaElegidos={productos.map((p) => p.id)}
                 soloLectura={false}
+                conCarrito
               />
               {RECETA_UPLOAD_ENABLED ? (
                 <Card tone="cora">
@@ -233,6 +254,26 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
                   </div>
                 </Card>
               ) : null}
+              {productos.length > 0 ? (
+                <BarraCarrito
+                  productos={productos.length}
+                  total={total && (suma?.parcial ? `Parcial: ${total.valor}` : total.valor)}
+                  onVer={() => setVerCarrito(true)}
+                />
+              ) : null}
+              <CoraCarrito
+                open={verCarrito && productos.length > 0}
+                onClose={() => setVerCarrito(false)}
+                productos={productos}
+                total={total}
+                onCambiar={cambiar}
+                onQuitar={(id) => {
+                  if (productos.length === 1) setVerCarrito(false);
+                  quitar(id);
+                }}
+                falta={falta}
+                onContinuar={() => irA(1)}
+              />
             </>
           ) : null}
 
@@ -261,27 +302,56 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
               <Card tone="cora">
                 <h2 className={styles.subtitulo}>Revisá que esté todo bien</h2>
                 <PedidoRevision
-                  filas={[
+                  partes={[
                     {
-                      titulo: "Productos",
+                      titulo: productos.length > 1 ? `Productos (${productos.length})` : "Productos",
+                      icono: Pill,
                       lineas: productos.length
-                        ? productos.map(
-                            (p) => `${p.nombre} · x${p.cantidad}, cada ${p.periodoDias} días`,
-                          )
-                        : ["Lo de tu receta"],
+                        ? productos.map((p) => ({
+                            texto: p.nombre,
+                            detalle: `${p.cantidad === 1 ? "1 envase" : `${p.cantidad} envases`} · cada ${p.periodoDias} días`,
+                            precio: (
+                              <PriceTag
+                                precio={p.precio}
+                                precioBase={p.precioBase}
+                                descuentoPct={p.descuentoPct}
+                                cantidad={p.cantidad}
+                                align="end"
+                                showBadge={false}
+                                tone="cora"
+                              />
+                            ),
+                            onQuitar: enviando ? undefined : () => quitarEnRevision(p.id),
+                          }))
+                        : [{ texto: "Lo de tu receta" }],
+                      total,
                       onEditar: () => irA(0),
                     },
                     ...(receta
-                      ? [{ titulo: "Receta", lineas: [receta.name], onEditar: () => irA(0) }]
+                      ? [
+                          {
+                            titulo: "Receta",
+                            icono: FileText,
+                            lineas: [{ texto: receta.name }],
+                            onEditar: () => irA(0),
+                          },
+                        ]
                       : []),
                     {
-                      titulo: entrega.retiro ? "Retirás en" : "Te lo envío a",
+                      titulo: entrega.retiro ? "Dónde lo retirás" : "A dónde te lo envío",
+                      icono: entrega.retiro ? Store : Truck,
                       lineas: [lugar],
                       onEditar: () => irA(1),
                     },
                     {
-                      titulo: "Te escribo",
-                      lineas: [`${cuando ?? ""} · ${contacto ? textoContacto(contacto) : ""}`],
+                      titulo: "Cuándo te escribo",
+                      icono: MessageCircle,
+                      lineas: [
+                        {
+                          texto: cuando ? cuando.charAt(0).toUpperCase() + cuando.slice(1) : "",
+                          detalle: contacto ? textoContacto(contacto) : undefined,
+                        },
+                      ],
                       onEditar: () => irA(1),
                     },
                   ]}
@@ -299,14 +369,7 @@ export default function CoraNuevoPedido({ repetir, onNavigate }: CoraNuevoPedido
           productos={productos}
           onEditar={paso > 0 && !enviando ? () => irA(0) : undefined}
           datos={[
-            ...(suma
-              ? [
-                  {
-                    titulo: suma.parcial ? "Total de los que tienen precio" : "Total",
-                    valor: formatPortalCurrency(suma.total),
-                  },
-                ]
-              : []),
+            ...(total ? [total] : []),
             ...(receta ? [{ titulo: "Receta", valor: "lista para mandar" }] : []),
             ...(paso > 0
               ? [

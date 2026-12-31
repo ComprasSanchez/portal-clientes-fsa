@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Minus, Pill, Plus } from "lucide-react";
+import { Pill } from "lucide-react";
+import CantidadStepper from "@/components/atoms/cantidad-stepper/cantidad-stepper";
 import styles from "./producto-mes.module.scss";
 
 type ProductoMesProps = {
@@ -34,24 +35,7 @@ export default function ProductoMes({
       </div>
       <div className={styles.acciones}>
         {onCantidad ? (
-          <div className={styles.cantidad} role="group" aria-label={`Envases de ${nombre}`}>
-            <button
-              type="button"
-              aria-label={`Un envase menos de ${nombre}`}
-              disabled={cantidad <= 1}
-              onClick={() => onCantidad(cantidad - 1)}
-            >
-              <Minus size={16} aria-hidden="true" />
-            </button>
-            <span aria-live="polite">{cantidad}</span>
-            <button
-              type="button"
-              aria-label={`Un envase más de ${nombre}`}
-              onClick={() => onCantidad(cantidad + 1)}
-            >
-              <Plus size={16} aria-hidden="true" />
-            </button>
-          </div>
+          <CantidadStepper producto={nombre} cantidad={cantidad} onChange={onCantidad} />
         ) : (
           <p className={styles.detalle}>{cantidad === 1 ? "1 envase" : `${cantidad} envases`}</p>
         )}

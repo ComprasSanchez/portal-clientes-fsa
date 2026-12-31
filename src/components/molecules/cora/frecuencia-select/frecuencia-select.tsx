@@ -9,15 +9,23 @@ type FrecuenciaSelectProps = {
   producto: string;
   dias: number;
   onChange: (dias: number) => void;
+  /** "Cada" en vez de "Lo necesito cada". */
+  corto?: boolean;
 };
 
 /** Cada cuántos días necesita un producto; "Otra" deja escribir el número. */
-export default function FrecuenciaSelect({ producto, dias, onChange }: FrecuenciaSelectProps) {
-  const [otra, setOtra] = useState(!FRECUENCIAS.includes(dias));
+export default function FrecuenciaSelect({
+  producto,
+  dias,
+  onChange,
+  corto = false,
+}: FrecuenciaSelectProps) {
+  const [eligioOtra, setOtra] = useState(false);
+  const otra = eligioOtra || !FRECUENCIAS.includes(dias);
 
   return (
     <span className={styles.frecuencia}>
-      Lo necesito cada
+      {corto ? "Cada" : "Lo necesito cada"}
       <select
         aria-label={`Cada cuánto necesitás ${producto}`}
         value={otra ? "otra" : String(dias)}
