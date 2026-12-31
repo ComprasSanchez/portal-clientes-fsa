@@ -9,16 +9,22 @@
   width: 100%;
   min-height: 3.5rem;
   padding: 0.5rem 1rem;
+  border: 1px solid var(--tone-primary);
   border-radius: 1.1rem;
-  background: var(--tone-primary);
+  background: var(--tone-soft);
   box-shadow: 0 10px 30px var(--tone-focus-ring);
   cursor: pointer;
   font-family: var(--font-cora-body, inherit);
   font-size: var(--fs-cora-read, 0.95rem);
-  color: #ffffff;
+  color: var(--tone-text);
+
+  > svg {
+    flex-shrink: 0;
+    color: var(--tone-primary);
+  }
 
   &:hover {
-    background: var(--tone-primary-hover);
+    background: var(--tone-soft-hover);
   }
 }
 
@@ -37,6 +43,7 @@
   align-items: center;
   gap: 0.25rem;
   font-weight: 700;
+  color: var(--tone-primary);
 }
 
 @media (min-width: 1024px) {
