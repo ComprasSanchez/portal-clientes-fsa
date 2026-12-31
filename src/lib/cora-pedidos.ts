@@ -83,6 +83,16 @@ const isExpedienteActivo = (e: PortalExpedienteItem) => {
 export const pedidosActivos = (expedientes: PortalExpedienteItem[]) =>
   expedientes.filter(isExpedienteActivo);
 
+/** Primero los que tienen el contacto más cerca de hoy (antes o después); sin fecha, al final. */
+export function porCercania(expedientes: PortalExpedienteItem[], ahora = Date.now()) {
+  const hoy = hoyArgentina(ahora).getTime();
+  const distancia = (e: PortalExpedienteItem) => {
+    const dia = diaArgentina(e.nextActionAt);
+    return dia ? Math.abs(dia.getTime() - hoy) : Number.MAX_SAFE_INTEGER;
+  };
+  return [...expedientes].sort((a, b) => distancia(a) - distancia(b));
+}
+
 /** Pausados y terminados (los cancelados no se muestran). */
 export const otrosPedidos = (expedientes: PortalExpedienteItem[]) =>
   expedientes.filter((e) => !isExpedienteActivo(e) && e.estado?.toUpperCase() !== "CANCELADO");

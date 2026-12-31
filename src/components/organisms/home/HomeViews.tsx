@@ -370,7 +370,7 @@ export function HomeViews({
           {resumenPedidos ? <p className={styles.welcomeSubtitle}>{resumenPedidos}</p> : null}
         </div>
 
-        <CoraPedidosEnCurso onNavigate={onNavigate} />
+        <CoraPedidosEnCurso maximo={4} onNavigate={onNavigate} />
 
         {/* Desktop */}
         <div className="hidden sm:block">

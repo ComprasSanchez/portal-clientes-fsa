@@ -72,7 +72,7 @@ export function BannerCoraCarousel() {
             alt=""
             width={SLIDES[0].src.width}
             height={SLIDES[0].src.height}
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) calc(100vw - 16rem), 80rem"
+            sizes="(max-width: 768px) 100vw, (max-width: 2016px) calc(100vw - 16rem), 107rem"
             style={{ width: "100%", height: "auto", display: "block" }}
           />
         </div>
@@ -95,7 +95,7 @@ export function BannerCoraCarousel() {
                   alt={SLIDES[current].alt}
                   fill
                   draggable={false}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) calc(100vw - 16rem), 80rem"
+                  sizes="(max-width: 768px) 100vw, (max-width: 2016px) calc(100vw - 16rem), 107rem"
                   className={styles.image}
                   priority={current === 0}
                 />
@@ -106,7 +106,7 @@ export function BannerCoraCarousel() {
                 alt={SLIDES[current].alt}
                 fill
                 draggable={false}
-                sizes="(max-width: 768px) 100vw, (max-width: 1280px) calc(100vw - 16rem), 80rem"
+                sizes="(max-width: 768px) 100vw, (max-width: 2016px) calc(100vw - 16rem), 107rem"
                 className={styles.image}
                 priority={current === 0}
               />

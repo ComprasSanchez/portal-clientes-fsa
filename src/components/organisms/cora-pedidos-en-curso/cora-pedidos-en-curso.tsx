@@ -6,19 +6,26 @@ import PortalButton from "@/components/atoms/button/button";
 import EmptyState from "@/components/molecules/empty-state/empty-state";
 import CoraPedidoEnCurso from "@/components/organisms/cora-pedido-en-curso/cora-pedido-en-curso";
 import { PedidosCoraSkeleton } from "@/components/organisms/loading/ViewSkeletons";
-import { pedidosActivos } from "@/lib/cora-pedidos";
+import { pedidosActivos, porCercania } from "@/lib/cora-pedidos";
 import { usePortalExpedientesContext } from "@/lib/portal-expedientes-context";
 import { useCoraRecetas } from "@/lib/use-cora-recetas";
 import { usePortalExpedienteActual } from "@/lib/use-portal-expediente-actual";
 import type { NavigateHome } from "@/types/home";
 import styles from "./cora-pedidos-en-curso.module.scss";
 
+type CoraPedidosEnCursoProps = {
+  /** Muestra solo los más próximos, con "Ver todos" si hay más. */
+  maximo?: number;
+  onNavigate: NavigateHome;
+};
+
 /** Los pedidos de CORA en curso, para el Inicio y para "Mis pedidos". */
-export default function CoraPedidosEnCurso({ onNavigate }: { onNavigate: NavigateHome }) {
+export default function CoraPedidosEnCurso({ maximo, onNavigate }: CoraPedidosEnCursoProps) {
   const { items, isLoading, error } = usePortalExpedientesContext();
   const { expedienteData } = usePortalExpedienteActual({ enabled: true });
   const recetas = useCoraRecetas();
   const activos = pedidosActivos(items);
+  const visibles = maximo ? porCercania(activos).slice(0, maximo) : activos;
 
   if (isLoading) return <PedidosCoraSkeleton variant="cora" />;
 
@@ -50,7 +57,7 @@ export default function CoraPedidosEnCurso({ onNavigate }: { onNavigate: Navigat
 
   return (
     <div className={`${styles.grilla} ${activos.length > 1 ? styles.varios : ""}`}>
-      {activos.map((expediente) => (
+      {visibles.map((expediente) => (
         <CoraPedidoEnCurso
           key={expediente.expedienteId}
           expediente={expediente}
@@ -62,6 +69,18 @@ export default function CoraPedidosEnCurso({ onNavigate }: { onNavigate: Navigat
           onNavigate={onNavigate}
         />
       ))}
+      {visibles.length < activos.length ? (
+        <div className={styles.verTodos}>
+          <PortalButton
+            tone="cora"
+            size="sm"
+            variant="secondary"
+            onClick={() => onNavigate("mi-historial")}
+          >
+            {`Ver todos (${activos.length})`}
+          </PortalButton>
+        </div>
+      ) : null}
     </div>
   );
 }
