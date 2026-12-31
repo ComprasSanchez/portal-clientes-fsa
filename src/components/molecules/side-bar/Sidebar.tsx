@@ -115,13 +115,14 @@ export function Sidebar({
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-45 bg-black/50 lg:hidden"
           onClick={() => onMobileOpenChange(false)}
         />
       )}
 
+      {/* z-45: por encima de BottomNavBar (z-40), que si no tapa "Cerrar sesión". */}
       <aside
-        className={`fixed left-0 z-40 border-r border-(--tone-border) bg-(--cora-surface) transition-all duration-300
+        className={`fixed left-0 z-45 border-r border-(--tone-border) bg-(--cora-surface) transition-all duration-300
           ${isCollapsed ? "w-20" : "w-64"}
           lg:top-0 lg:h-screen
           ${showMobileTopBar ? "top-16 h-[calc(100dvh-4rem)]" : "top-0 h-dvh"}
